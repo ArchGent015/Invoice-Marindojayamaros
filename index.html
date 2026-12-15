@@ -2940,15 +2940,33 @@
 
         let invFirestoreDb = null;
         const INV_APP_ID = 'marindo-invoice-app';
+        function setCloudSyncPill(active, label) {
+            const pill = document.getElementById('cloud-sync-pill');
+            if (!pill) return;
+            if (active) {
+                pill.className = 'hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700 whitespace-nowrap';
+                pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>${label || 'Cloud Sync Aktif'}</span>`;
+            } else {
+                pill.className = 'hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 whitespace-nowrap';
+                pill.innerHTML = `<span>${label || 'Mode Lokal'}</span>`;
+            }
+        }
         function getInvFirestore() {
             if (invFirestoreDb) return invFirestoreDb;
             try {
                 const cfg = window.getMjmFirebaseConfig?.();
-                if (!cfg || typeof firebase === 'undefined') return null;
+                if (!cfg || typeof firebase === 'undefined') {
+                    setCloudSyncPill(false, 'Mode Lokal');
+                    return null;
+                }
                 if (!firebase.apps.length) firebase.initializeApp(cfg);
                 invFirestoreDb = firebase.firestore();
+                setCloudSyncPill(true, cfg.projectId || 'Cloud Sync Aktif');
                 return invFirestoreDb;
-            } catch (e) { return null; }
+            } catch (e) {
+                setCloudSyncPill(false, 'Mode Lokal');
+                return null;
+            }
         }
         function invDocKey(rawKey) {
             return encodeURIComponent(String(rawKey || '').trim()).replace(/\./g, '%2E');
