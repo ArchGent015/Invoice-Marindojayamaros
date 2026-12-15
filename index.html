@@ -2656,6 +2656,22 @@
     </div>
 
     <!-- ===================================================================== -->
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="no-print fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="no-print hidden pointer-events-none fixed inset-0 z-[9998] bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 space-y-4">
+            <h3 id="confirm-title" class="font-display font-bold text-base text-navy-950">Konfirmasi</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed">Apakah Anda yakin?</p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" id="confirm-cancel" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">Batal</button>
+                <button type="button" id="confirm-ok" class="px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
     <!-- JAVASCRIPT LOGIC (LOCAL PORTAL AUTH + SECURITY CODE Marindo888 + INVOICE)  -->
     <!-- ===================================================================== -->
     <script>
@@ -7422,7 +7438,12 @@
             const msgEl = document.getElementById('confirm-message');
             const okBtn = document.getElementById('confirm-ok');
             const cancelBtn = document.getElementById('confirm-cancel');
-            if (!modal || !okBtn || !cancelBtn) return;
+            if (!modal || !okBtn || !cancelBtn) {
+                if (typeof onConfirm === 'function' && window.confirm(`${title}\n\n${message}`)) {
+                    Promise.resolve(onConfirm()).catch(() => {});
+                }
+                return;
+            }
 
             if (titleEl) titleEl.textContent = title;
             if (msgEl) msgEl.textContent = message;
@@ -7478,6 +7499,8 @@
 
             updateActiveChecklistCount();
             initAutoResizeTextareas();
+            if (typeof switchTab === 'function') switchTab('editor');
+            else document.getElementById('view-editor')?.classList.remove('hidden');
             if (window.lucide) window.lucide.createIcons();
         });
     </script>
