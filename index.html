@@ -3143,6 +3143,15 @@
             } catch (e) {}
         })();
 
+        
+        window.addEventListener('load', () => {
+            try { getInvFirestore(); } catch (e) {}
+            if (typeof window.initInvoiceAppOnce === 'function') {
+                const appShell = document.getElementById('app-shell-wrap');
+                if (appShell && !appShell.classList.contains('hidden')) window.initInvoiceAppOnce();
+            }
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             updateAuthGateUI(currentUser);
         });
