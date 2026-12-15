@@ -3041,7 +3041,7 @@
                 const fdb = getInvFirestore();
                 if (fdb) {
                     try {
-                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(record.invNumber)).set(payload, { merge: true }).catch(() => {});
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(record.invNumber)).set(payload, { merge: true }).catch((err) => { window.showToast?.("Simpan lokal OK; sync Firestore gagal: " + (err?.code || err?.message || "izin"), "warning"); });
                     } catch (e) {}
                 }
                 return true;
@@ -3052,7 +3052,7 @@
                 const fdb = getInvFirestore();
                 if (fdb) {
                     try {
-                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(invNumber)).delete().catch(() => {});
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(invNumber)).delete().catch((err) => { window.showToast?.("Hapus lokal OK; sync Firestore gagal: " + (err?.code || err?.message || "izin"), "warning"); });
                     } catch (e) {}
                 }
                 return true;
@@ -3076,7 +3076,7 @@
                 const fdb = getInvFirestore();
                 if (fdb) {
                     try {
-                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('buyers').doc(String(buyerId)).delete().catch(() => {});
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('buyers').doc(String(buyerId)).delete().catch((err) => { window.showToast?.("Hapus lokal OK; sync Firestore gagal: " + (err?.code || err?.message || "izin"), "warning"); });
                     } catch (e) {}
                 }
                 return true;
@@ -3100,7 +3100,7 @@
                 const fdb = getInvFirestore();
                 if (fdb) {
                     try {
-                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('products').doc(String(productId)).delete().catch(() => {});
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('products').doc(String(productId)).delete().catch((err) => { window.showToast?.("Hapus lokal OK; sync Firestore gagal: " + (err?.code || err?.message || "izin"), "warning"); });
                     } catch (e) {}
                 }
                 return true;
@@ -3129,6 +3129,19 @@
                 return true;
             }
         };
+
+        
+        (function guardInvoiceRole() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('view') === 'verify' || params.get('view') === 'pdf') return;
+                const u = params.get('mjm_user') || sessionStorage.getItem('mjm_auth_user_label') || '';
+                if (u && typeof window.isMjmSystemAllowedForUser === 'function' && !window.isMjmSystemAllowedForUser(u, 'invoice')) {
+                    setSessionHint(false);
+                    window.location.replace('https://portal.marindojayamaros.com/?target=absensi');
+                }
+            } catch (e) {}
+        })();
 
         window.addEventListener('DOMContentLoaded', () => {
             updateAuthGateUI(currentUser);
