@@ -2954,19 +2954,47 @@
             return encodeURIComponent(String(rawKey || '').trim()).replace(/\./g, '%2E');
         }
         async function syncInvFromCloudOnce() {
+            window.updateRekapBadge?.();
+            window.updateBuyerBadge?.();
+            window.updateProductBadge?.();
             const fdb = getInvFirestore();
             if (!fdb) return;
             try {
-                const snap = await fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').get();
-                if (!snap.empty) {
+                const baseCol = fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data');
+                const [snapInv, snapBuy, snapProd] = await Promise.all([
+                    baseCol.collection('invoices').get().catch(() => null),
+                    baseCol.collection('buyers').get().catch(() => null),
+                    baseCol.collection('products').get().catch(() => null)
+                ]);
+                if (snapInv && !snapInv.empty) {
                     const cloudItems = [];
-                    snap.forEach(d => { const data = d.data(); if (data && data.invNumber) cloudItems.push(data); });
+                    snapInv.forEach(d => { const data = d.data(); if (data && data.invNumber) cloudItems.push(data); });
                     cloudItems.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
                     localRekapList = cloudItems;
                     try { localStorage.setItem('mjm_cloud_rekap_cache_v1', JSON.stringify(localRekapList)); } catch (e) {}
-                    window.updateRekapBadge?.();
-                    window.renderRekapTable?.();
                 }
+                if (snapBuy && !snapBuy.empty) {
+                    const cloudBuyers = [];
+                    snapBuy.forEach(d => { const data = d.data(); if (data && data.name) cloudBuyers.push(data); });
+                    cloudBuyers.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+                    localBuyerList = cloudBuyers;
+                    try { localStorage.setItem('mjm_cloud_buyers_cache_v1', JSON.stringify(localBuyerList)); } catch (e) {}
+                }
+                if (snapProd && !snapProd.empty) {
+                    const cloudProds = [];
+                    snapProd.forEach(d => { const data = d.data(); if (data && data.name) cloudProds.push(data); });
+                    cloudProds.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+                    localProductList = cloudProds;
+                    try { localStorage.setItem('mjm_cloud_products_cache_v1', JSON.stringify(localProductList)); } catch (e) {}
+                }
+                window.updateRekapBadge?.();
+                window.updateBuyerBadge?.();
+                window.updateProductBadge?.();
+                window.populateBuyerDropdown?.();
+                window.populateProductDropdown?.();
+                window.renderRekapTable?.();
+                window.renderBuyersTable?.();
+                window.renderProductsTable?.();
             } catch (e) {}
         }
         window.CloudBridge = {
