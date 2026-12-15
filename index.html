@@ -3081,23 +3081,48 @@
             }
         };
 
-        window.confirmUserLogout = function() {
-            if (typeof window.openConfirmModal === 'function') {
-                window.openConfirmModal(
-                    'Keluar dari Sistem?',
-                    'Anda akan keluar dari akun aktif dan kembali ke halaman Login.',
-                    async () => {
-                        try {
-                            setSessionHint(false);
-                            try { sessionStorage.removeItem('mjm_auth_user_label'); } catch (e) {}
-                            try { await signOut(auth); } catch (e) {}
-                            window.location.replace('https://portal.marindojayamaros.com/?action=logout&target=invoice');
-                        } catch (err) {
-                            window.location.replace('https://portal.marindojayamaros.com/?action=logout&target=invoice');
-                        }
+        window.performInvoiceLogoutNow = async function() {
+            try {
+                setSessionHint(false);
+                try {
+                    sessionStorage.removeItem('mjm_auth_user_label');
+                    localStorage.removeItem('mjm_auth_session_active_v1');
+                } catch (e) {}
+                try {
+                    const sec = location.protocol === 'https:' ? '; Secure' : '';
+                    document.cookie = `mjm_portal_auth=; Path=/; Max-Age=0; SameSite=Lax${sec}`;
+                    if (location.hostname.endsWith('marindojayamaros.com')) {
+                        document.cookie = `mjm_portal_auth=; Path=/; Domain=.marindojayamaros.com; Max-Age=0; SameSite=Lax${sec}`;
                     }
-                );
+                } catch (e) {}
+                try { if (auth) await signOut(auth); } catch (e) {}
+            } finally {
+                window.location.href = 'https://portal.marindojayamaros.com/?action=logout&target=invoice';
             }
+        };
+        window.confirmUserLogout = function() {
+            const modal = document.getElementById('confirm-modal');
+            const titleEl = document.getElementById('confirm-title');
+            const msgEl = document.getElementById('confirm-message');
+            const okBtn = document.getElementById('confirm-ok');
+            const cancelBtn = document.getElementById('confirm-cancel');
+            if (modal && okBtn && cancelBtn) {
+                if (titleEl) titleEl.textContent = 'Keluar dari Sistem?';
+                if (msgEl) msgEl.textContent = 'Anda akan keluar dari akun aktif dan kembali ke halaman Login.';
+                const closeModal = () => {
+                    modal.classList.add('hidden', 'pointer-events-none');
+                    modal.classList.remove('flex');
+                };
+                okBtn.onclick = async () => {
+                    closeModal();
+                    await window.performInvoiceLogoutNow();
+                };
+                cancelBtn.onclick = closeModal;
+                modal.classList.remove('hidden', 'pointer-events-none');
+                modal.classList.add('flex');
+                return;
+            }
+            window.performInvoiceLogoutNow();
         };
 
         async function initCloudSync() {
