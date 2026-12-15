@@ -2678,7 +2678,8 @@
       (function consumePortalHandoff() {
         try {
           const params = new URLSearchParams(window.location.search);
-          if (params.get('mjm_handoff') === '1') {
+          const hashAuth = (window.location.hash || '').includes('mjm_auth=1');
+          if (params.get('mjm_handoff') === '1' || hashAuth) {
             const exp = Number(params.get('mjm_exp') || 0);
             if (!exp || Date.now() <= exp + 300000) {
               sessionStorage.setItem('mjm_auth_session_active_v1', '1');
@@ -3194,7 +3195,7 @@
 
                         const vp = new URLSearchParams(window.location.search).get('view');
                         if (vp !== 'verify' && vp !== 'pdf') {
-                            window.location.replace('https://portal.marindojayamaros.com/?target=invoice');
+                            window.location.replace('https://portal.marindojayamaros.com/?target=invoice&from=app');
                             return;
                         }
                         appShellWrap?.classList.add('hidden');
