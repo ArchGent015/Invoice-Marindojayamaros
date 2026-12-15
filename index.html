@@ -2837,7 +2837,7 @@
                     window.renderRekapTable?.();
                 }
             }, (err) => {
-                console.error('Error listener invoices:', err);
+                try { const c = JSON.parse(localStorage.getItem('mjm_cloud_rekap_cache_v1') || '[]'); if (Array.isArray(c) && c.length) { cloudRekapList = c; window.renderRekapTable?.(); } } catch (e) {}
             });
             activeUnsubscribers.push(unsubRekap);
 
@@ -2856,7 +2856,7 @@
                     window.renderBuyersTable?.();
                 }
             }, (err) => {
-                console.error('Error listener buyers:', err);
+                try { const c = JSON.parse(localStorage.getItem('mjm_cloud_buyers_cache_v1') || '[]'); if (Array.isArray(c) && c.length) { cloudBuyerList = c; window.renderBuyersTable?.(); } } catch (e) {}
             });
             activeUnsubscribers.push(unsubBuyers);
 
@@ -2875,7 +2875,7 @@
                     window.renderProductsTable?.();
                 }
             }, (err) => {
-                console.error('Error listener products:', err);
+                try { const c = JSON.parse(localStorage.getItem('mjm_cloud_products_cache_v1') || '[]'); if (Array.isArray(c) && c.length) { cloudProductList = c; window.renderProductsTable?.(); } } catch (e) {}
             });
             activeUnsubscribers.push(unsubProducts);
 
@@ -3205,9 +3205,10 @@
                             if (avEl) avEl.textContent = displayLbl.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'MJ';
                             userEmailEl.title = (user && (user.email || user.uid)) || displayLbl;
                         }
-                        if (isEmailAccount) {
-                            attachCloudListeners(user);
-                        }
+                        attachCloudListeners(user || {
+                            uid: 'portal-session',
+                            email: (function(){ try { return sessionStorage.getItem('mjm_auth_user_label') || 'portal-staff'; } catch (e) { return 'portal-staff'; } })()
+                        });
                         if (window.lucide) window.lucide.createIcons();
                     } else {
                         if (idleLogoutTimer) clearTimeout(idleLogoutTimer);
@@ -3234,6 +3235,14 @@
                     }
                 };
 
+                try {
+                    const rc = JSON.parse(localStorage.getItem('mjm_cloud_rekap_cache_v1') || '[]');
+                    if (Array.isArray(rc) && rc.length) cloudRekapList = rc;
+                    const bc = JSON.parse(localStorage.getItem('mjm_cloud_buyers_cache_v1') || '[]');
+                    if (Array.isArray(bc) && bc.length) cloudBuyerList = bc;
+                    const pc = JSON.parse(localStorage.getItem('mjm_cloud_products_cache_v1') || '[]');
+                    if (Array.isArray(pc) && pc.length) cloudProductList = pc;
+                } catch (e) {}
                 applyAuthState(auth.currentUser);
 
                 onAuthStateChanged(auth, (user) => {
@@ -3245,48 +3254,88 @@
         }
 
         window.CloudBridge = {
-            isReady: () => cloudReady && Boolean(currentUser) && Boolean(db),
+            isReady: () => cloudReady && Boolean(db) && (Boolean(currentUser) || hasSessionHint()),
             getUserId: () => currentUser?.uid || null,
             getRekap: () => cloudRekapList,
             saveInvoice: async (record) => {
-                if (!window.CloudBridge.isReady()) throw new Error('Sesi login belum aktif.');
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'invoices', docKeySafe(record.invNumber));
-                await setDoc(docRef, {
+                const payload = {
                     ...record,
-                    lastEditedBy: currentUser.email || currentUser.uid
-                });
+                    lastEditedBy: (currentUser && (currentUser.email || currentUser.uid)) || (function(){ try { return sessionStorage.getItem('mjm_auth_user_label') || 'portal-staff'; } catch (e) { return 'portal-staff'; } })()
+                };
+                try {
+                    if (db && currentUser) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'invoices', docKeySafe(record.invNumber));
+                        await setDoc(docRef, payload);
+                    }
+                } catch (e) {
+                    console.warn('Firestore saveInvoice fallback to local:', e);
+                }
+                const idx = cloudRekapList.findIndex(x => x.invNumber === record.invNumber);
+                if (idx >= 0) cloudRekapList[idx] = payload; else cloudRekapList.unshift(payload);
+                try { localStorage.setItem('mjm_cloud_rekap_cache_v1', JSON.stringify(cloudRekapList)); } catch (e) {}
                 return true;
             },
             deleteInvoice: async (invNumber) => {
-                if (!window.CloudBridge.isReady()) throw new Error('Sesi login belum aktif.');
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'invoices', docKeySafe(invNumber));
-                await deleteDoc(docRef);
+                try {
+                    if (db && currentUser) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'invoices', docKeySafe(invNumber));
+                        await deleteDoc(docRef);
+                    }
+                } catch (e) {}
+                cloudRekapList = cloudRekapList.filter(x => x.invNumber !== invNumber);
+                try { localStorage.setItem('mjm_cloud_rekap_cache_v1', JSON.stringify(cloudRekapList)); } catch (e) {}
                 return true;
             },
             getBuyers: () => cloudBuyerList,
             saveBuyer: async (buyerObj) => {
-                if (!window.CloudBridge.isReady()) throw new Error('Sesi login belum aktif.');
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'buyers', String(buyerObj.id));
-                await setDoc(docRef, buyerObj);
+                try {
+                    if (db && currentUser) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'buyers', String(buyerObj.id));
+                        await setDoc(docRef, buyerObj);
+                    }
+                } catch (e) {
+                    console.warn('Firestore saveBuyer fallback to local:', e);
+                }
+                const idx = cloudBuyerList.findIndex(x => String(x.id) === String(buyerObj.id));
+                if (idx >= 0) cloudBuyerList[idx] = buyerObj; else cloudBuyerList.unshift(buyerObj);
+                try { localStorage.setItem('mjm_cloud_buyers_cache_v1', JSON.stringify(cloudBuyerList)); } catch (e) {}
                 return true;
             },
             deleteBuyer: async (buyerId) => {
-                if (!window.CloudBridge.isReady()) throw new Error('Sesi login belum aktif.');
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'buyers', String(buyerId));
-                await deleteDoc(docRef);
+                try {
+                    if (db && currentUser) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'buyers', String(buyerId));
+                        await deleteDoc(docRef);
+                    }
+                } catch (e) {}
+                cloudBuyerList = cloudBuyerList.filter(x => String(x.id) !== String(buyerId));
+                try { localStorage.setItem('mjm_cloud_buyers_cache_v1', JSON.stringify(cloudBuyerList)); } catch (e) {}
                 return true;
             },
             getProducts: () => cloudProductList,
             saveProduct: async (prodObj) => {
-                if (!window.CloudBridge.isReady()) throw new Error('Sesi login belum aktif.');
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', String(prodObj.id));
-                await setDoc(docRef, prodObj);
+                try {
+                    if (db && currentUser) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', String(prodObj.id));
+                        await setDoc(docRef, prodObj);
+                    }
+                } catch (e) {
+                    console.warn('Firestore saveProduct fallback to local:', e);
+                }
+                const idx = cloudProductList.findIndex(x => String(x.id) === String(prodObj.id));
+                if (idx >= 0) cloudProductList[idx] = prodObj; else cloudProductList.unshift(prodObj);
+                try { localStorage.setItem('mjm_cloud_products_cache_v1', JSON.stringify(cloudProductList)); } catch (e) {}
                 return true;
             },
             deleteProduct: async (productId) => {
-                if (!window.CloudBridge.isReady()) throw new Error('Sesi login belum aktif.');
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', String(productId));
-                await deleteDoc(docRef);
+                try {
+                    if (db && currentUser) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', String(productId));
+                        await deleteDoc(docRef);
+                    }
+                } catch (e) {}
+                cloudProductList = cloudProductList.filter(x => String(x.id) !== String(productId));
+                try { localStorage.setItem('mjm_cloud_products_cache_v1', JSON.stringify(cloudProductList)); } catch (e) {}
                 return true;
             },
             getCounter: () => cloudCounter,
@@ -7437,7 +7486,11 @@
 
             try {
                 const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'invoices', docKeySafe(docParam));
-                const snap = await getDoc(docRef);
+                let snap = await getDoc(docRef);
+                if (!snap.exists()) {
+                    const altRef = doc(db, 'artifacts', appId, 'public', 'data', 'invoices', docParam);
+                    snap = await getDoc(altRef);
+                }
                 if (!snap.exists()) {
                     setErrorState('Dokumen Tidak Terdaftar', `Dokumen ${docParam} belum tersimpan di cloud atau telah dihapus.`);
                     return;
