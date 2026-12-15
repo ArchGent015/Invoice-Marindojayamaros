@@ -3136,10 +3136,11 @@
 
                 const applyAuthState = (user) => {
                     const isEmailAccount = Boolean(user && !user.isAnonymous && user.email);
+                    const hasPortalCookie = hasSessionHint();
                     currentUser = isEmailAccount ? user : null;
 
-                    if (isEmailAccount) {
-                        setSessionHint(true);
+                    if (isEmailAccount || hasPortalCookie) {
+                        if (isEmailAccount) setSessionHint(true);
                         resetIdleLogoutTimer();
                         authOverlay?.classList.add('hidden', 'pointer-events-none');
                         authOverlay?.classList.remove('flex');
@@ -3147,13 +3148,17 @@
                         appHeader?.classList.remove('hidden');
                         viewEditor?.classList.remove('hidden');
                         if (userEmailEl) {
-                            const displayLbl = user.displayName || user.email || 'Staf Marindo';
+                            let storedLbl = '';
+                            try { storedLbl = sessionStorage.getItem('mjm_auth_user_label') || ''; } catch (e) {}
+                            const displayLbl = (user && (user.displayName || user.email)) || storedLbl || 'Staf Marindo';
                             userEmailEl.textContent = displayLbl;
                             const avEl = document.getElementById('sidebar-user-avatar');
                             if (avEl) avEl.textContent = displayLbl.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'MJ';
-                            userEmailEl.title = user.email || user.uid;
+                            userEmailEl.title = (user && (user.email || user.uid)) || displayLbl;
                         }
-                        attachCloudListeners(user);
+                        if (isEmailAccount) {
+                            attachCloudListeners(user);
+                        }
                         if (window.lucide) window.lucide.createIcons();
                     } else {
                         if (idleLogoutTimer) clearTimeout(idleLogoutTimer);
