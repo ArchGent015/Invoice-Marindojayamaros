@@ -2674,6 +2674,29 @@
 
         const REGISTRATION_SECURITY_CODE = 'Marindo888';
         const SESSION_HINT_KEY = 'mjm_auth_session_active_v1';
+
+      (function consumePortalHandoff() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('mjm_handoff') === '1') {
+            const exp = Number(params.get('mjm_exp') || 0);
+            if (!exp || Date.now() <= exp + 300000) {
+              sessionStorage.setItem('mjm_auth_session_active_v1', '1');
+              const u = (params.get('mjm_user') || '').trim();
+              if (u) sessionStorage.setItem('mjm_auth_user_label', u);
+              const d = location.hostname.endsWith('marindojayamaros.com') ? '; Domain=.marindojayamaros.com' : '';
+              const sec = location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = `mjm_portal_auth=1; Path=/${d}; Max-Age=28800; SameSite=Lax${sec}`;
+            }
+            params.delete('mjm_handoff');
+            params.delete('mjm_exp');
+            params.delete('mjm_user');
+            const qs = params.toString();
+            window.history.replaceState({}, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+          }
+        } catch (e) {}
+      })();
+
         const IDLE_LOGOUT_MINUTES = 30;
         let idleLogoutTimer = null;
 
