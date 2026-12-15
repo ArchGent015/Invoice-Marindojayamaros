@@ -2675,6 +2675,27 @@
     <!-- JAVASCRIPT LOGIC (LOCAL PORTAL AUTH + SECURITY CODE Marindo888 + INVOICE)  -->
     <!-- ===================================================================== -->
     <script>
+        
+        (function earlyVerifyModeCheck() {
+            try {
+                const p = new URLSearchParams(window.location.search);
+                const v = (p.get('view') || '').toLowerCase();
+                if (v === 'verify' || v === 'pdf') {
+                    window.__MJM_VERIFY_MODE__ = true;
+                    document.documentElement.classList.add('mjm-verify-mode');
+                    const applyCls = () => {
+                        document.body?.classList.add('cloud-verify-view');
+                        const gate = document.getElementById('auth-gate-overlay');
+                        const shell = document.getElementById('app-shell-wrap');
+                        if (gate) { gate.classList.add('hidden'); gate.classList.remove('flex'); }
+                        if (shell) shell.classList.add('hidden');
+                    };
+                    applyCls();
+                    document.addEventListener('DOMContentLoaded', applyCls, { once: true });
+                }
+            } catch (e) {}
+        })();
+
         const REGISTRATION_SECURITY_CODE = 'Marindo888';
         const SESSION_HINT_KEY = 'mjm_auth_session_active_v1';
         const LOCAL_ACCOUNTS_KEY = 'mjm_portal_accounts_v1';
@@ -2961,7 +2982,7 @@
             if (!pill) return;
             if (active) {
                 pill.className = 'hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700 whitespace-nowrap';
-                pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>${label || 'Cloud Sync Aktif'}</span>`;
+                pill.title = `Project: ${label || 'marindojayamaros-8570a'}`; pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Cloud Sync Aktif</span>`;
             } else {
                 pill.className = 'hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 whitespace-nowrap';
                 pill.innerHTML = `<span>${label || 'Mode Lokal'}</span>`;
