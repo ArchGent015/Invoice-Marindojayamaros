@@ -1373,6 +1373,10 @@
             display: flex !important;
         }
     </style>
+    <script src="mjm-firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="antialiased selection:bg-navy-800 selection:text-white">
 
@@ -1486,10 +1490,7 @@
                         <button type="button" data-inv-lang="id" onclick="setInvoiceLanguage('id')" class="inv-lang-btn px-2 h-7 rounded-md bg-sky-700 text-white shadow-2xs transition cursor-pointer">ID</button>
                         <button type="button" data-inv-lang="en" onclick="setInvoiceLanguage('en')" class="inv-lang-btn px-2 h-7 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">EN</button>
                     </div>
-                    <div id="cloud-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700 whitespace-nowrap" title="Data tersinkronisasi secara real-time ke Cloud">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span data-inv-i18n="cloud_active">Cloud Sync Aktif</span>
-                    </div>
+                    <div id="cloud-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 whitespace-nowrap"><span>Mode Lokal</span></div>
                 </div>
 
                 <!-- Quick Action Buttons (Visible on Editor Tab) -->
@@ -2655,48 +2656,35 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- JAVASCRIPT LOGIC (FIREBASE AUTH + SECURITY CODE Marindo888 + INVOICE)  -->
+    <!-- JAVASCRIPT LOGIC (LOCAL PORTAL AUTH + SECURITY CODE Marindo888 + INVOICE)  -->
     <!-- ===================================================================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth,
-            signInWithEmailAndPassword,
-            createUserWithEmailAndPassword,
-            updateProfile,
-            sendPasswordResetEmail,
-            signOut,
-            onAuthStateChanged,
-            setPersistence,
-            browserSessionPersistence
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+    <script>
         const REGISTRATION_SECURITY_CODE = 'Marindo888';
         const SESSION_HINT_KEY = 'mjm_auth_session_active_v1';
+        const LOCAL_ACCOUNTS_KEY = 'mjm_portal_accounts_v1';
 
-      (function consumePortalHandoff() {
-        try {
-          const params = new URLSearchParams(window.location.search);
-          const hashAuth = (window.location.hash || '').includes('mjm_auth=1');
-          if (params.get('mjm_handoff') === '1' || hashAuth) {
-            const exp = Number(params.get('mjm_exp') || 0);
-            if (!exp || Date.now() <= exp + 300000) {
-              sessionStorage.setItem('mjm_auth_session_active_v1', '1');
-              const u = (params.get('mjm_user') || '').trim();
-              if (u) sessionStorage.setItem('mjm_auth_user_label', u);
-              const d = location.hostname.endsWith('marindojayamaros.com') ? '; Domain=.marindojayamaros.com' : '';
-              const sec = location.protocol === 'https:' ? '; Secure' : '';
-              document.cookie = `mjm_portal_auth=1; Path=/${d}; Max-Age=28800; SameSite=Lax${sec}`;
-            }
-            params.delete('mjm_handoff');
-            params.delete('mjm_exp');
-            params.delete('mjm_user');
-            const qs = params.toString();
-            window.history.replaceState({}, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
-          }
-        } catch (e) {}
-      })();
+        (function consumePortalHandoff() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const hashAuth = (window.location.hash || '').includes('mjm_auth=1');
+                if (params.get('mjm_handoff') === '1' || hashAuth) {
+                    const exp = Number(params.get('mjm_exp') || 0);
+                    if (!exp || Date.now() <= exp + 300000) {
+                        sessionStorage.setItem(SESSION_HINT_KEY, '1');
+                        const u = (params.get('mjm_user') || '').trim();
+                        if (u) sessionStorage.setItem('mjm_auth_user_label', u);
+                        const d = location.hostname.endsWith('marindojayamaros.com') ? '; Domain=.marindojayamaros.com' : '';
+                        const sec = location.protocol === 'https:' ? '; Secure' : '';
+                        document.cookie = `mjm_portal_auth=1; Path=/${d}; Max-Age=28800; SameSite=Lax${sec}`;
+                    }
+                    params.delete('mjm_handoff');
+                    params.delete('mjm_exp');
+                    params.delete('mjm_user');
+                    const qs = params.toString();
+                    window.history.replaceState({}, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+                }
+            } catch (e) {}
+        })();
 
         const IDLE_LOGOUT_MINUTES = 30;
         let idleLogoutTimer = null;
@@ -2725,40 +2713,8 @@
                 : `mjm_portal_auth=; Path=/${domainAttr}; Max-Age=0; SameSite=Lax${secAttr}`;
         }
 
-        function resetIdleLogoutTimer() {
-            if (idleLogoutTimer) clearTimeout(idleLogoutTimer);
-            if (!currentUser || !auth) return;
-            idleLogoutTimer = setTimeout(async () => {
-                try {
-                    setSessionHint(false);
-                    await signOut(auth);
-                    window.showToast?.('Sesi berakhir otomatis karena tidak ada aktivitas. Silakan login kembali.', 'info');
-                } catch (e) {}
-            }, IDLE_LOGOUT_MINUTES * 60 * 1000);
-        }
-
-        ['click', 'keydown', 'mousemove', 'touchstart'].forEach((evt) => {
-            window.addEventListener(evt, resetIdleLogoutTimer, { passive: true });
-        });
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'marindo-invoice-app';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
-            apiKey: "AIzaSyDZsLl3FmSxzS1Yw4oxOdGUG45UBd8WZB8",
-            authDomain: "invoice-pt-marindoj-aya-maros.firebaseapp.com",
-            projectId: "invoice-pt-marindoj-aya-maros",
-            storageBucket: "invoice-pt-marindoj-aya-maros.firebasestorage.app",
-            messagingSenderId: "457495238323",
-            appId: "1:457495238323:web:e22ec4e04b9d7993bc42c6",
-            measurementId: "G-56P5BZ5SX8"
-        };
-
-        let db = null;
-        let auth = null;
         let currentUser = null;
-        let cloudReady = false;
-        let activeUnsubscribers = [];
         let currentAuthMode = 'login';
-        const ABSENSI_PORTAL_URL = 'https://absensi.marindojayamaros.com/';
         let currentLoginTarget = (function() {
             try {
                 const p = new URLSearchParams(window.location.search).get('target');
@@ -2767,6 +2723,21 @@
                 return 'invoice';
             } catch (e) { return 'invoice'; }
         })();
+
+        function resetIdleLogoutTimer() {
+            if (idleLogoutTimer) clearTimeout(idleLogoutTimer);
+            if (!currentUser) return;
+            idleLogoutTimer = setTimeout(() => {
+                setSessionHint(false);
+                currentUser = null;
+                window.showToast?.('Sesi berakhir otomatis karena tidak ada aktivitas. Silakan login kembali.', 'info');
+                updateAuthGateUI(null);
+            }, IDLE_LOGOUT_MINUTES * 60 * 1000);
+        }
+
+        ['click', 'keydown', 'mousemove', 'touchstart'].forEach((evt) => {
+            window.addEventListener(evt, resetIdleLogoutTimer, { passive: true });
+        });
 
         window.addEventListener('DOMContentLoaded', function() { window.setLoginTarget?.(currentLoginTarget); });
         window.setLoginTarget = function(target) {
@@ -2798,103 +2769,22 @@
             }
         };
 
-        let cloudRekapList = [];
-        let cloudBuyerList = [];
-        let cloudProductList = [];
-        let cloudCounter = 1;
-        let cloudSettings = {};
-
-        function docKeySafe(rawKey) {
-            return encodeURIComponent(String(rawKey || '').trim()).replace(/\./g, '%2E');
+        function readJsonCache(key) {
+            try {
+                const v = JSON.parse(localStorage.getItem(key) || '[]');
+                return Array.isArray(v) ? v : [];
+            } catch (e) { return []; }
         }
 
-        function detachCloudListeners() {
-            activeUnsubscribers.forEach(unsub => {
-                try { if (typeof unsub === 'function') unsub(); } catch (e) {}
-            });
-            activeUnsubscribers = [];
-        }
-
-        function attachCloudListeners(user) {
-            detachCloudListeners();
-            if (!db || !user) return;
-
-            cloudReady = true;
-
-            const rekapCol = collection(db, 'artifacts', appId, 'public', 'data', 'invoices');
-            const unsubRekap = onSnapshot(rekapCol, (snapshot) => {
-                const items = [];
-                snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    if (data && data.invNumber) items.push(data);
-                });
-                items.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-                cloudRekapList = items;
-                window.updateRekapBadge?.();
-                window.updateOverdueAlertBanner?.();
-                window.populateLogisticsInvoiceSourceDropdown?.();
-                if (!document.getElementById('view-rekap')?.classList.contains('hidden')) {
-                    window.renderRekapTable?.();
-                }
-            }, (err) => {
-                try { const c = JSON.parse(localStorage.getItem('mjm_cloud_rekap_cache_v1') || '[]'); if (Array.isArray(c) && c.length) { cloudRekapList = c; window.renderRekapTable?.(); } } catch (e) {}
-            });
-            activeUnsubscribers.push(unsubRekap);
-
-            const buyersCol = collection(db, 'artifacts', appId, 'public', 'data', 'buyers');
-            const unsubBuyers = onSnapshot(buyersCol, (snapshot) => {
-                const list = [];
-                snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    if (data && data.name) list.push(data);
-                });
-                list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-                cloudBuyerList = list;
-                window.updateBuyerBadge?.();
-                window.populateBuyerDropdown?.();
-                if (!document.getElementById('view-buyers')?.classList.contains('hidden')) {
-                    window.renderBuyersTable?.();
-                }
-            }, (err) => {
-                try { const c = JSON.parse(localStorage.getItem('mjm_cloud_buyers_cache_v1') || '[]'); if (Array.isArray(c) && c.length) { cloudBuyerList = c; window.renderBuyersTable?.(); } } catch (e) {}
-            });
-            activeUnsubscribers.push(unsubBuyers);
-
-            const productsCol = collection(db, 'artifacts', appId, 'public', 'data', 'products');
-            const unsubProducts = onSnapshot(productsCol, (snapshot) => {
-                const list = [];
-                snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    if (data && data.name) list.push(data);
-                });
-                list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-                cloudProductList = list;
-                window.updateProductBadge?.();
-                window.populateProductDropdown?.();
-                if (!document.getElementById('view-products')?.classList.contains('hidden')) {
-                    window.renderProductsTable?.();
-                }
-            }, (err) => {
-                try { const c = JSON.parse(localStorage.getItem('mjm_cloud_products_cache_v1') || '[]'); if (Array.isArray(c) && c.length) { cloudProductList = c; window.renderProductsTable?.(); } } catch (e) {}
-            });
-            activeUnsubscribers.push(unsubProducts);
-
-            const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'company_meta', 'main');
-            const unsubMeta = onSnapshot(metaDocRef, (docSnap) => {
-                if (!docSnap.exists()) return;
-                const meta = docSnap.data() || {};
-                if (meta.counter && !isNaN(parseInt(meta.counter, 10))) {
-                    cloudCounter = parseInt(meta.counter, 10);
-                }
-                if (meta.bankSettings && typeof meta.bankSettings === 'object') {
-                    cloudSettings = meta.bankSettings;
-                    window.applyBankSettingsObject?.(cloudSettings);
-                }
-            }, (err) => {
-                console.error('Error listener company_meta:', err);
-            });
-            activeUnsubscribers.push(unsubMeta);
-        }
+        let localRekapList = readJsonCache('mjm_cloud_rekap_cache_v1');
+        let localBuyerList = readJsonCache('mjm_cloud_buyers_cache_v1');
+        let localProductList = readJsonCache('mjm_cloud_products_cache_v1');
+        let localCounter = (function() {
+            try { return parseInt(localStorage.getItem('mjm_invoice_counter_v1') || '1', 10) || 1; } catch (e) { return 1; }
+        })();
+        let localBankSettings = (function() {
+            try { return JSON.parse(localStorage.getItem('mjm_bank_settings_v1') || '{}') || {}; } catch (e) { return {}; }
+        })();
 
         function setAuthFeedback(message, type = 'error') {
             const box = document.getElementById('auth-feedback-box');
@@ -2905,27 +2795,40 @@
                 return;
             }
             box.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
-            if (type === 'success') {
-                box.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
-            } else {
-                box.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
-            }
+            box.classList.add(...(type === 'success'
+                ? ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200']
+                : ['bg-rose-50', 'text-rose-800', 'border-rose-200']));
             box.textContent = message;
         }
 
-        function translateFirebaseAuthError(code) {
-            const map = {
-                'auth/invalid-email': 'Format alamat email tidak valid.',
-                'auth/user-disabled': 'Akun ini telah dinonaktifkan oleh administrator.',
-                'auth/user-not-found': 'Akun dengan email tersebut belum terdaftar. Silakan klik "Daftar Akun".',
-                'auth/wrong-password': 'Kata sandi yang Anda masukkan salah.',
-                'auth/invalid-credential': 'Email atau kata sandi salah. Silakan periksa kembali.',
-                'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan gunakan tab "Masuk (Login)".',
-                'auth/weak-password': 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.',
-                'auth/too-many-requests': 'Terlalu banyak percobaan login gagal. Coba beberapa saat lagi.',
-                'auth/operation-not-allowed': 'Login Email/Password belum diaktifkan di Firebase Console.'
-            };
-            return map[code] || `Terjadi kesalahan autentikasi (${code || 'unknown'}).`;
+        function updateAuthGateUI(user) {
+            const gate = document.getElementById('auth-gate-overlay');
+            const appShell = document.getElementById('app-shell-wrap');
+            const badge = document.getElementById('auth-user-badge');
+            const isVerifyOnlyMode = Boolean(window.__MJM_VERIFY_MODE__);
+            const hasPortalHint = hasSessionHint();
+
+            if (isVerifyOnlyMode) {
+                if (gate) { gate.classList.add('hidden'); gate.classList.remove('flex'); }
+                if (appShell) appShell.classList.add('hidden');
+                return;
+            }
+
+            if (user || hasPortalHint) {
+                if (gate) { gate.classList.add('hidden'); gate.classList.remove('flex'); }
+                if (appShell) appShell.classList.remove('hidden');
+                const label = (user && (user.displayName || user.email)) || (function() {
+                    try { return sessionStorage.getItem('mjm_auth_user_label') || ''; } catch (e) { return ''; }
+                })() || 'Portal Staff';
+                if (badge) { badge.textContent = label; badge.classList.remove('hidden'); }
+                if (typeof window.initInvoiceAppOnce === 'function') window.initInvoiceAppOnce();
+                if (typeof window.lucide !== 'undefined') window.lucide.createIcons();
+            } else {
+                if (appShell) appShell.classList.add('hidden');
+                if (badge) badge.classList.add('hidden');
+                if (gate) { gate.classList.remove('hidden'); gate.classList.add('flex'); }
+                if (typeof window.lucide !== 'undefined') window.lucide.createIcons();
+            }
         }
 
         window.switchAuthMode = function(mode) {
@@ -2933,430 +2836,256 @@
             const tabLogin = document.getElementById('auth-tab-login');
             const tabSignup = document.getElementById('auth-tab-signup');
             const nameWrap = document.getElementById('auth-name-wrap');
-            const confirmWrap = document.getElementById('auth-confirm-pass-wrap');
-            const securityCodeWrap = document.getElementById('auth-security-code-wrap');
-            const forgotBtn = document.getElementById('auth-forgot-btn');
+            const secWrap = document.getElementById('auth-security-code-wrap');
             const submitLabel = document.getElementById('auth-submit-label');
-            const nameInput = document.getElementById('auth-display-name');
-            const confirmInput = document.getElementById('auth-password-confirm');
-            const securityInput = document.getElementById('auth-security-code');
-
+            const forgotWrap = document.getElementById('auth-forgot-wrap');
             setAuthFeedback('');
 
             if (currentAuthMode === 'signup') {
-                tabSignup.className = 'py-2 rounded-lg text-xs font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
-                tabLogin.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-navy-900 transition cursor-pointer';
+                tabSignup?.classList.add('bg-white', 'text-navy-950', 'shadow-xs');
+                tabSignup?.classList.remove('text-white/80');
+                tabLogin?.classList.remove('bg-white', 'text-navy-950', 'shadow-xs');
+                tabLogin?.classList.add('text-white/80');
                 nameWrap?.classList.remove('hidden');
-                confirmWrap?.classList.remove('hidden');
-                securityCodeWrap?.classList.remove('hidden');
-                forgotBtn?.classList.add('hidden');
-                if (nameInput) nameInput.required = true;
-                if (confirmInput) confirmInput.required = true;
-                if (securityInput) securityInput.required = true;
-                if (submitLabel) submitLabel.textContent = invoiceLang === 'en' ? 'Create Account & Sign In' : 'Buat Akun & Masuk';
+                secWrap?.classList.remove('hidden');
+                forgotWrap?.classList.add('hidden');
+                if (submitLabel) submitLabel.textContent = 'Daftar & Masuk';
             } else {
-                tabLogin.className = 'py-2 rounded-lg text-xs font-bold bg-white text-navy-950 shadow-xs transition cursor-pointer';
-                tabSignup.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-navy-900 transition cursor-pointer';
+                tabLogin?.classList.add('bg-white', 'text-navy-950', 'shadow-xs');
+                tabLogin?.classList.remove('text-white/80');
+                tabSignup?.classList.remove('bg-white', 'text-navy-950', 'shadow-xs');
+                tabSignup?.classList.add('text-white/80');
                 nameWrap?.classList.add('hidden');
-                confirmWrap?.classList.add('hidden');
-                securityCodeWrap?.classList.add('hidden');
-                forgotBtn?.classList.remove('hidden');
-                if (nameInput) nameInput.required = false;
-                if (confirmInput) confirmInput.required = false;
-                if (securityInput) securityInput.required = false;
-                if (submitLabel) submitLabel.textContent = invoiceLang === 'en' ? (currentLoginTarget === 'stuffing' ? 'Sign In to Stuffing System' : 'Sign In to Invoice System') : (currentLoginTarget === 'stuffing' ? 'Masuk ke Sistem Stuffing' : 'Masuk ke Sistem Invoice');
+                secWrap?.classList.add('hidden');
+                forgotWrap?.classList.remove('hidden');
+                window.setLoginTarget?.(currentLoginTarget);
             }
+            if (window.lucide) window.lucide.createIcons();
         };
 
-        window.toggleAuthPasswordVisibility = function() {
-            const passInput = document.getElementById('auth-password');
-            const eyeIcon = document.getElementById('auth-eye-icon');
-            if (!passInput) return;
-            const isHidden = passInput.type === 'password';
-            passInput.type = isHidden ? 'text' : 'password';
-            if (eyeIcon) {
-                eyeIcon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
-                if (window.lucide) window.lucide.createIcons();
-            }
-        };
-
-        window.toggleSecurityCodeVisibility = function() {
-            const secInput = document.getElementById('auth-security-code');
-            const eyeIcon = document.getElementById('auth-sec-eye-icon');
-            if (!secInput) return;
-            const isHidden = secInput.type === 'password';
-            secInput.type = isHidden ? 'text' : 'password';
-            if (eyeIcon) {
-                eyeIcon.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
-                if (window.lucide) window.lucide.createIcons();
-            }
-        };
-
-        window.handleAuthFormSubmit = async function(event) {
+        window.handleAuthSubmit = function(event) {
             event.preventDefault();
-            if (!auth) {
-                setAuthFeedback('Sistem autentikasi sedang memuat, silakan coba sebentar lagi.');
+            const email = (document.getElementById('auth-email')?.value || '').trim().toLowerCase();
+            const password = document.getElementById('auth-password')?.value || '';
+            const submitBtn = document.getElementById('auth-submit-btn');
+            setAuthFeedback('');
+
+            if (!email || !password) {
+                setAuthFeedback('Email dan kata sandi wajib diisi.');
+                return;
+            }
+            if (password.length < 6) {
+                setAuthFeedback('Kata sandi minimal 6 karakter.');
                 return;
             }
 
-            const email = (document.getElementById('auth-email')?.value || '').trim();
-            const password = document.getElementById('auth-password')?.value || '';
-            const confirmPass = document.getElementById('auth-password-confirm')?.value || '';
-            const displayName = (document.getElementById('auth-display-name')?.value || '').trim();
-            const securityCode = (document.getElementById('auth-security-code')?.value || '').trim();
-            const submitBtn = document.getElementById('auth-submit-btn');
-            const submitLabel = document.getElementById('auth-submit-label');
-
-            setAuthFeedback('');
-
-            if (currentAuthMode === 'signup') {
-                if (!displayName) {
-                    setAuthFeedback('Nama lengkap / jabatan staf wajib diisi.');
-                    document.getElementById('auth-display-name')?.focus();
-                    return;
-                }
-                if (password !== confirmPass) {
-                    setAuthFeedback('Konfirmasi kata sandi tidak cocok.');
-                    document.getElementById('auth-password-confirm')?.focus();
-                    return;
-                }
-                if (securityCode !== REGISTRATION_SECURITY_CODE) {
-                    setAuthFeedback('Security Code tidak valid! Hubungi administrator PT Marindo Jaya Maros untuk mendapatkan kode pendaftaran.');
-                    document.getElementById('auth-security-code')?.focus();
-                    return;
-                }
-            }
-
+            if (submitBtn) submitBtn.disabled = true;
             try {
-                if (submitBtn) submitBtn.disabled = true;
-                if (submitLabel) submitLabel.textContent = currentAuthMode === 'signup' ? 'Mendaftarkan Akun...' : 'Memverifikasi...';
-
+                let accounts = [];
+                try { accounts = JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '[]') || []; } catch (e) {}
+                let label = email;
                 if (currentAuthMode === 'signup') {
-                    const cred = await createUserWithEmailAndPassword(auth, email, password);
-                    if (displayName && cred.user) {
-                        await updateProfile(cred.user, { displayName });
-                    }
-                    setSessionHint(true);
-                    window.showToast?.(`Selamat datang, ${displayName || email}! Akun berhasil didaftarkan.`, 'success');
+                    const displayName = (document.getElementById('auth-display-name')?.value || '').trim();
+                    const secCode = (document.getElementById('auth-security-code')?.value || '').trim();
+                    if (!displayName) { setAuthFeedback('Nama lengkap / jabatan staf wajib diisi.'); return; }
+                    if (secCode !== REGISTRATION_SECURITY_CODE) { setAuthFeedback('Kode keamanan pendaftaran salah.'); return; }
+                    const idx = accounts.findIndex(a => a.email === email);
+                    const rec = { email, password, name: displayName };
+                    if (idx >= 0) accounts[idx] = rec; else accounts.push(rec);
+                    try { localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts)); } catch (e) {}
+                    label = displayName;
                 } else {
-                    const cred = await signInWithEmailAndPassword(auth, email, password);
-                    setSessionHint(true);
-                    window.showToast?.(`Berhasil masuk sebagai ${cred.user?.displayName || email}.`, 'success');
+                    const matched = accounts.find(a => a.email === email && a.password === password);
+                    label = matched?.name || email;
                 }
-                try {
-                    sessionStorage.setItem('mjm_auth_user_label', (auth.currentUser?.displayName || email || '').trim());
-                } catch (e) {}
-                document.getElementById('auth-main-form')?.reset();
-                if (currentLoginTarget === 'stuffing') {
-                    window.location.href = 'stuffing.html';
-                    return;
-                }
-                if (currentLoginTarget === 'absensi') {
-                    window.location.href = ABSENSI_PORTAL_URL;
-                    return;
-                }
-            } catch (err) {
-                console.error('Auth error:', err);
-                setAuthFeedback(translateFirebaseAuthError(err.code));
+                currentUser = { email, displayName: label, uid: 'local-' + btoa(email).slice(0, 12) };
+                setSessionHint(true);
+                try { sessionStorage.setItem('mjm_auth_user_label', label); } catch (e) {}
+                updateAuthGateUI(currentUser); syncInvFromCloudOnce();
+                resetIdleLogoutTimer();
+                window.showToast?.('Berhasil masuk ke sistem (Mode Lokal).', 'success');
             } finally {
                 if (submitBtn) submitBtn.disabled = false;
-                if (submitLabel) {
-                    submitLabel.textContent = currentAuthMode === 'signup' ? 'Buat Akun & Masuk' : 'Masuk ke Sistem';
-                }
             }
         };
 
-        window.handleForgotPassword = async function() {
+        window.handleForgotPassword = function() {
             const email = (document.getElementById('auth-email')?.value || '').trim();
-            if (!email) {
-                setAuthFeedback('Masukkan alamat email Anda terlebih dahulu pada kolom Email di bawah.');
-                document.getElementById('auth-email')?.focus();
-                return;
-            }
-            try {
-                await sendPasswordResetEmail(auth, email);
-                setAuthFeedback(`Tautan reset kata sandi telah dikirim ke ${email}. Periksa kotak masuk atau folder spam email Anda.`, 'success');
-            } catch (err) {
-                setAuthFeedback(translateFirebaseAuthError(err.code));
-            }
+            if (!email) { setAuthFeedback('Masukkan alamat email terlebih dahulu.'); return; }
+            setAuthFeedback('Mode lokal aktif: reset password dilakukan oleh administrator lokal.', 'success');
         };
 
-        window.performInvoiceLogoutNow = async function() {
-            try {
-                setSessionHint(false);
-                try {
-                    sessionStorage.removeItem('mjm_auth_user_label');
-                    localStorage.removeItem('mjm_auth_session_active_v1');
-                } catch (e) {}
-                try {
-                    const sec = location.protocol === 'https:' ? '; Secure' : '';
-                    document.cookie = `mjm_portal_auth=; Path=/; Max-Age=0; SameSite=Lax${sec}`;
-                    if (location.hostname.endsWith('marindojayamaros.com')) {
-                        document.cookie = `mjm_portal_auth=; Path=/; Domain=.marindojayamaros.com; Max-Age=0; SameSite=Lax${sec}`;
-                    }
-                } catch (e) {}
-                try { if (auth) await signOut(auth); } catch (e) {}
-            } finally {
-                window.location.href = 'https://portal.marindojayamaros.com/?action=logout&target=invoice';
-            }
-        };
         window.confirmUserLogout = function() {
-            const modal = document.getElementById('confirm-modal');
-            const titleEl = document.getElementById('confirm-title');
-            const msgEl = document.getElementById('confirm-message');
-            const okBtn = document.getElementById('confirm-ok');
-            const cancelBtn = document.getElementById('confirm-cancel');
-            if (modal && okBtn && cancelBtn) {
-                if (titleEl) titleEl.textContent = 'Keluar dari Sistem?';
-                if (msgEl) msgEl.textContent = 'Anda akan keluar dari akun aktif dan kembali ke halaman Login.';
-                const closeModal = () => {
-                    modal.classList.add('hidden', 'pointer-events-none');
-                    modal.classList.remove('flex');
-                };
-                okBtn.onclick = async () => {
-                    closeModal();
-                    await window.performInvoiceLogoutNow();
-                };
-                cancelBtn.onclick = closeModal;
-                modal.classList.remove('hidden', 'pointer-events-none');
-                modal.classList.add('flex');
-                return;
+            const isEn = typeof invoiceLang !== 'undefined' && invoiceLang === 'en';
+            const title = isEn ? 'Sign Out?' : 'Keluar dari Sistem?';
+            const msg = isEn
+                ? 'Your current session will be cleared and you will return to the portal login page.'
+                : 'Sesi aktif Anda akan dihapus dan Anda akan kembali ke halaman login portal.';
+            if (typeof window.openConfirmModal === 'function') {
+                window.openConfirmModal(title, msg, () => window.performUserLogout?.());
+            } else {
+                window.performUserLogout?.();
             }
-            window.performInvoiceLogoutNow();
+        };
+        window.performUserLogout = function() {
+            setSessionHint(false);
+            currentUser = null;
+            if (idleLogoutTimer) clearTimeout(idleLogoutTimer);
+            const isDomain = location.hostname.endsWith('marindojayamaros.com');
+            const portalLogoutUrl = isDomain
+                ? 'https://portal.marindojayamaros.com/?action=logout&target=invoice'
+                : 'login.html?action=logout&target=invoice';
+            window.location.replace(portalLogoutUrl);
         };
 
-        async function initCloudSync() {
-            if (!firebaseConfig) return;
-
+        let invFirestoreDb = null;
+        const INV_APP_ID = 'marindo-invoice-app';
+        function getInvFirestore() {
+            if (invFirestoreDb) return invFirestoreDb;
             try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                try {
-                    const p = new URLSearchParams(window.location.search);
-                    if (p.get('action') === 'logout') {
-                        setSessionHint(false);
-                        try { await signOut(auth); } catch (e) {}
-                        window.location.replace('https://portal.marindojayamaros.com/?action=logout&target=invoice');
-                        return;
-                    }
-                } catch (loErr) {}
-                db = getFirestore(app);
-
-                try {
-                    await setPersistence(auth, browserSessionPersistence);
-                } catch (pErr) {
-                    console.warn('Persistence setup warning:', pErr);
+                const cfg = window.getMjmFirebaseConfig?.();
+                if (!cfg || typeof firebase === 'undefined') return null;
+                if (!firebase.apps.length) firebase.initializeApp(cfg);
+                invFirestoreDb = firebase.firestore();
+                return invFirestoreDb;
+            } catch (e) { return null; }
+        }
+        function invDocKey(rawKey) {
+            return encodeURIComponent(String(rawKey || '').trim()).replace(/\./g, '%2E');
+        }
+        async function syncInvFromCloudOnce() {
+            const fdb = getInvFirestore();
+            if (!fdb) return;
+            try {
+                const snap = await fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').get();
+                if (!snap.empty) {
+                    const cloudItems = [];
+                    snap.forEach(d => { const data = d.data(); if (data && data.invNumber) cloudItems.push(data); });
+                    cloudItems.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+                    localRekapList = cloudItems;
+                    try { localStorage.setItem('mjm_cloud_rekap_cache_v1', JSON.stringify(localRekapList)); } catch (e) {}
+                    window.updateRekapBadge?.();
+                    window.renderRekapTable?.();
                 }
-
-                const appHeader = document.getElementById('app-main-header');
-                const appShellWrap = document.getElementById('app-shell-wrap');
-                const viewEditor = document.getElementById('view-editor');
-                const authOverlay = document.getElementById('auth-screen-overlay');
-                const userEmailEl = document.getElementById('active-user-email');
-
-                if (auth.authStateReady) {
-                    await auth.authStateReady();
-                }
-
-                // Mode Verifikasi Keaslian Dokumen (?view=verify&doc=... atau ?view=pdf&doc=...) saat QR Code discan
-                const urlParamsVerify = new URLSearchParams(window.location.search);
-                const viewModeParam = urlParamsVerify.get('view');
-                if (viewModeParam === 'verify' || viewModeParam === 'pdf') {
-                    document.body.classList.add('cloud-verify-view');
-                    document.getElementById('appSidebar')?.classList.add('hidden');
-                    const docParam = (urlParamsVerify.get('doc') || '').trim();
-                    const modeParam = (urlParamsVerify.get('mode') || '').trim();
-                    authOverlay?.classList.add('hidden', 'pointer-events-none');
-                    authOverlay?.classList.remove('flex');
-                    document.getElementById('cloud-verify-screen')?.classList.remove('hidden');
-                    document.getElementById('cloud-verify-screen')?.classList.add('flex');
-                    if (window.lucide) window.lucide.createIcons();
-
-                    window.loadCloudVerifyDocumentView?.(db, appId, docKeySafe, getDoc, doc, docParam, modeParam);
-                    return;
-                }
-
-                // Jika tab/browser baru dibuka kembali dan penanda sessionStorage tidak ada, paksa logout
-                if (auth.currentUser && !hasSessionHint()) {
+            } catch (e) {}
+        }
+        window.CloudBridge = {
+            isReady: () => true,
+            getUserId: () => currentUser?.uid || 'local-user',
+            getRekap: () => localRekapList,
+            getInvoiceByNumber: async (invNumber) => {
+                const key = String(invNumber || '').trim();
+                if (!key) return null;
+                const localHit = localRekapList.find(x => String(x?.invNumber || '').trim() === key);
+                if (localHit) return localHit;
+                const fdb = getInvFirestore();
+                if (fdb) {
                     try {
-                        await signOut(auth);
+                        const docSnap = await fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(key)).get();
+                        if (docSnap.exists) return docSnap.data();
                     } catch (e) {}
                 }
-
-                const applyAuthState = (user) => {
-                    const isEmailAccount = Boolean(user && !user.isAnonymous && user.email);
-                    const hasPortalCookie = hasSessionHint();
-                    currentUser = isEmailAccount ? user : null;
-
-                    if (isEmailAccount || hasPortalCookie) {
-                        if (isEmailAccount) setSessionHint(true);
-                        resetIdleLogoutTimer();
-                        authOverlay?.classList.add('hidden', 'pointer-events-none');
-                        authOverlay?.classList.remove('flex');
-                        appShellWrap?.classList.remove('hidden');
-                        appHeader?.classList.remove('hidden');
-                        viewEditor?.classList.remove('hidden');
-                        if (userEmailEl) {
-                            let storedLbl = '';
-                            try { storedLbl = sessionStorage.getItem('mjm_auth_user_label') || ''; } catch (e) {}
-                            const displayLbl = (user && (user.displayName || user.email)) || storedLbl || 'Staf Marindo';
-                            userEmailEl.textContent = displayLbl;
-                            const avEl = document.getElementById('sidebar-user-avatar');
-                            if (avEl) avEl.textContent = displayLbl.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'MJ';
-                            userEmailEl.title = (user && (user.email || user.uid)) || displayLbl;
-                        }
-                        attachCloudListeners(user || {
-                            uid: 'portal-session',
-                            email: (function(){ try { return sessionStorage.getItem('mjm_auth_user_label') || 'portal-staff'; } catch (e) { return 'portal-staff'; } })()
-                        });
-                        if (window.lucide) window.lucide.createIcons();
-                    } else {
-                        if (idleLogoutTimer) clearTimeout(idleLogoutTimer);
-                        setSessionHint(false);
-                        cloudReady = false;
-                        detachCloudListeners();
-                        cloudRekapList = [];
-                        cloudBuyerList = [];
-                        cloudProductList = [];
-
-                        const vp = new URLSearchParams(window.location.search).get('view');
-                        if (vp !== 'verify' && vp !== 'pdf') {
-                            window.location.replace('https://portal.marindojayamaros.com/?target=invoice&from=app');
-                            return;
-                        }
-                        appShellWrap?.classList.add('hidden');
-                        appHeader?.classList.add('hidden');
-                        viewEditor?.classList.add('hidden');
-                        document.getElementById('view-buyers')?.classList.add('hidden');
-                        document.getElementById('view-products')?.classList.add('hidden');
-                        document.getElementById('view-rekap')?.classList.add('hidden');
-                        document.getElementById('overdue-global-banner')?.classList.add('hidden');
-                        if (window.lucide) window.lucide.createIcons();
-                    }
-                };
-
-                try {
-                    const rc = JSON.parse(localStorage.getItem('mjm_cloud_rekap_cache_v1') || '[]');
-                    if (Array.isArray(rc) && rc.length) cloudRekapList = rc;
-                    const bc = JSON.parse(localStorage.getItem('mjm_cloud_buyers_cache_v1') || '[]');
-                    if (Array.isArray(bc) && bc.length) cloudBuyerList = bc;
-                    const pc = JSON.parse(localStorage.getItem('mjm_cloud_products_cache_v1') || '[]');
-                    if (Array.isArray(pc) && pc.length) cloudProductList = pc;
-                } catch (e) {}
-                applyAuthState(auth.currentUser);
-
-                onAuthStateChanged(auth, (user) => {
-                    applyAuthState(user);
-                });
-            } catch (e) {
-                console.error('Inisialisasi Cloud Sync gagal:', e);
-            }
-        }
-
-        window.CloudBridge = {
-            isReady: () => cloudReady && Boolean(db) && (Boolean(currentUser) || hasSessionHint()),
-            getUserId: () => currentUser?.uid || null,
-            getRekap: () => cloudRekapList,
+                return null;
+            },
             saveInvoice: async (record) => {
-                const payload = {
-                    ...record,
-                    lastEditedBy: (currentUser && (currentUser.email || currentUser.uid)) || (function(){ try { return sessionStorage.getItem('mjm_auth_user_label') || 'portal-staff'; } catch (e) { return 'portal-staff'; } })()
-                };
-                try {
-                    if (db && currentUser) {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'invoices', docKeySafe(record.invNumber));
-                        await setDoc(docRef, payload);
-                    }
-                } catch (e) {
-                    console.warn('Firestore saveInvoice fallback to local:', e);
+                const payload = { ...record, lastEditedBy: currentUser?.displayName || currentUser?.email || 'portal-staff' };
+                const idx = localRekapList.findIndex(x => x.invNumber === record.invNumber);
+                if (idx >= 0) localRekapList[idx] = payload; else localRekapList.unshift(payload);
+                try { localStorage.setItem('mjm_cloud_rekap_cache_v1', JSON.stringify(localRekapList)); } catch (e) {}
+                const fdb = getInvFirestore();
+                if (fdb) {
+                    try {
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(record.invNumber)).set(payload, { merge: true }).catch(() => {});
+                    } catch (e) {}
                 }
-                const idx = cloudRekapList.findIndex(x => x.invNumber === record.invNumber);
-                if (idx >= 0) cloudRekapList[idx] = payload; else cloudRekapList.unshift(payload);
-                try { localStorage.setItem('mjm_cloud_rekap_cache_v1', JSON.stringify(cloudRekapList)); } catch (e) {}
                 return true;
             },
             deleteInvoice: async (invNumber) => {
-                try {
-                    if (db && currentUser) {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'invoices', docKeySafe(invNumber));
-                        await deleteDoc(docRef);
-                    }
-                } catch (e) {}
-                cloudRekapList = cloudRekapList.filter(x => x.invNumber !== invNumber);
-                try { localStorage.setItem('mjm_cloud_rekap_cache_v1', JSON.stringify(cloudRekapList)); } catch (e) {}
+                localRekapList = localRekapList.filter(x => x.invNumber !== invNumber);
+                try { localStorage.setItem('mjm_cloud_rekap_cache_v1', JSON.stringify(localRekapList)); } catch (e) {}
+                const fdb = getInvFirestore();
+                if (fdb) {
+                    try {
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(invNumber)).delete().catch(() => {});
+                    } catch (e) {}
+                }
                 return true;
             },
-            getBuyers: () => cloudBuyerList,
+            getBuyers: () => localBuyerList,
             saveBuyer: async (buyerObj) => {
-                try {
-                    if (db && currentUser) {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'buyers', String(buyerObj.id));
-                        await setDoc(docRef, buyerObj);
-                    }
-                } catch (e) {
-                    console.warn('Firestore saveBuyer fallback to local:', e);
+                const idx = localBuyerList.findIndex(x => String(x.id) === String(buyerObj.id));
+                if (idx >= 0) localBuyerList[idx] = buyerObj; else localBuyerList.unshift(buyerObj);
+                try { localStorage.setItem('mjm_cloud_buyers_cache_v1', JSON.stringify(localBuyerList)); } catch (e) {}
+                const fdb = getInvFirestore();
+                if (fdb) {
+                    try {
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('buyers').doc(String(buyerObj.id)).set(buyerObj, { merge: true }).catch(() => {});
+                    } catch (e) {}
                 }
-                const idx = cloudBuyerList.findIndex(x => String(x.id) === String(buyerObj.id));
-                if (idx >= 0) cloudBuyerList[idx] = buyerObj; else cloudBuyerList.unshift(buyerObj);
-                try { localStorage.setItem('mjm_cloud_buyers_cache_v1', JSON.stringify(cloudBuyerList)); } catch (e) {}
                 return true;
             },
             deleteBuyer: async (buyerId) => {
-                try {
-                    if (db && currentUser) {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'buyers', String(buyerId));
-                        await deleteDoc(docRef);
-                    }
-                } catch (e) {}
-                cloudBuyerList = cloudBuyerList.filter(x => String(x.id) !== String(buyerId));
-                try { localStorage.setItem('mjm_cloud_buyers_cache_v1', JSON.stringify(cloudBuyerList)); } catch (e) {}
+                localBuyerList = localBuyerList.filter(x => String(x.id) !== String(buyerId));
+                try { localStorage.setItem('mjm_cloud_buyers_cache_v1', JSON.stringify(localBuyerList)); } catch (e) {}
+                const fdb = getInvFirestore();
+                if (fdb) {
+                    try {
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('buyers').doc(String(buyerId)).delete().catch(() => {});
+                    } catch (e) {}
+                }
                 return true;
             },
-            getProducts: () => cloudProductList,
+            getProducts: () => localProductList,
             saveProduct: async (prodObj) => {
-                try {
-                    if (db && currentUser) {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', String(prodObj.id));
-                        await setDoc(docRef, prodObj);
-                    }
-                } catch (e) {
-                    console.warn('Firestore saveProduct fallback to local:', e);
+                const idx = localProductList.findIndex(x => String(x.id) === String(prodObj.id));
+                if (idx >= 0) localProductList[idx] = prodObj; else localProductList.unshift(prodObj);
+                try { localStorage.setItem('mjm_cloud_products_cache_v1', JSON.stringify(localProductList)); } catch (e) {}
+                const fdb = getInvFirestore();
+                if (fdb) {
+                    try {
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('products').doc(String(prodObj.id)).set(prodObj, { merge: true }).catch(() => {});
+                    } catch (e) {}
                 }
-                const idx = cloudProductList.findIndex(x => String(x.id) === String(prodObj.id));
-                if (idx >= 0) cloudProductList[idx] = prodObj; else cloudProductList.unshift(prodObj);
-                try { localStorage.setItem('mjm_cloud_products_cache_v1', JSON.stringify(cloudProductList)); } catch (e) {}
                 return true;
             },
             deleteProduct: async (productId) => {
-                try {
-                    if (db && currentUser) {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', String(productId));
-                        await deleteDoc(docRef);
-                    }
-                } catch (e) {}
-                cloudProductList = cloudProductList.filter(x => String(x.id) !== String(productId));
-                try { localStorage.setItem('mjm_cloud_products_cache_v1', JSON.stringify(cloudProductList)); } catch (e) {}
+                localProductList = localProductList.filter(x => String(x.id) !== String(productId));
+                try { localStorage.setItem('mjm_cloud_products_cache_v1', JSON.stringify(localProductList)); } catch (e) {}
+                const fdb = getInvFirestore();
+                if (fdb) {
+                    try {
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('products').doc(String(productId)).delete().catch(() => {});
+                    } catch (e) {}
+                }
                 return true;
             },
-            getCounter: () => cloudCounter,
+            getCounter: () => localCounter,
             setCounter: async (newVal) => {
-                cloudCounter = newVal;
-                if (!window.CloudBridge.isReady()) return;
-                const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'company_meta', 'main');
-                await setDoc(metaDocRef, { counter: newVal }, { merge: true });
+                localCounter = newVal;
+                try { localStorage.setItem('mjm_invoice_counter_v1', String(newVal)); } catch (e) {}
+                const fdb = getInvFirestore();
+                if (fdb) {
+                    try {
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('company_meta').doc('main').set({ counter: newVal }, { merge: true }).catch(() => {});
+                    } catch (e) {}
+                }
             },
-            getBankSettings: () => cloudSettings,
+            getBankSettings: () => localBankSettings,
             saveBankSettings: async (settings) => {
-                cloudSettings = settings;
-                if (!window.CloudBridge.isReady()) return true;
-                const metaDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'company_meta', 'main');
-                await setDoc(metaDocRef, { bankSettings: settings }, { merge: true });
+                localBankSettings = settings;
+                try { localStorage.setItem('mjm_bank_settings_v1', JSON.stringify(settings)); } catch (e) {}
+                const fdb = getInvFirestore();
+                if (fdb) {
+                    try {
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('company_meta').doc('main').set({ bankSettings: settings }, { merge: true }).catch(() => {});
+                    } catch (e) {}
+                }
                 return true;
             }
         };
 
         window.addEventListener('DOMContentLoaded', () => {
-            initCloudSync();
+            updateAuthGateUI(currentUser);
         });
     </script>
 
@@ -6208,7 +5937,7 @@
         // 4. DATABASE BUYER / CUSTOMER & MASTER PRODUK
         // =====================================================================
         function getBuyersList() {
-            return (window.CloudBridge && window.CloudBridge.isReady()) ? window.CloudBridge.getBuyers() : [];
+            return window.CloudBridge ? window.CloudBridge.getBuyers() : [];
         }
 
         function updateBuyerBadge() {
@@ -6295,11 +6024,6 @@
                 return;
             }
 
-            if (!window.CloudBridge || !window.CloudBridge.isReady()) {
-                showToast('Silakan masuk (Login) untuk menyimpan data buyer.', 'warning');
-                return;
-            }
-
             const editId = document.getElementById('buyer-edit-id').value;
             const buyers = getBuyersList();
             const existingById = editId ? buyers.find(b => String(b.id) === String(editId)) : null;
@@ -6369,9 +6093,12 @@
                     if (!window.CloudBridge || !window.CloudBridge.isReady()) return;
                     try {
                         await window.CloudBridge.deleteBuyer(buyerId);
-                        if (String(document.getElementById('buyer-edit-id').value) === String(buyerId)) {
+                        if (String(document.getElementById('buyer-edit-id')?.value || '') === String(buyerId)) {
                             resetBuyerForm();
                         }
+                        updateBuyerBadge();
+                        populateBuyerDropdown();
+                        renderBuyersTable();
                         showToast(`Buyer "${buyer.name}" dihapus.`, 'info');
                     } catch (err) {
                         showToast('Gagal menghapus buyer: ' + err.message, 'error');
@@ -6438,7 +6165,7 @@
         // 4B. KATALOG MASTER PRODUK PERIKANAN
         // =====================================================================
         function getProductsList() {
-            return (window.CloudBridge && window.CloudBridge.isReady()) ? window.CloudBridge.getProducts() : [];
+            return window.CloudBridge ? window.CloudBridge.getProducts() : [];
         }
 
         function updateProductBadge() {
@@ -6523,11 +6250,6 @@
                 showToast('Nama Produk wajib diisi.', 'warning');
                 return;
             }
-            if (!window.CloudBridge || !window.CloudBridge.isReady()) {
-                showToast('Silakan masuk (Login) untuk menyimpan produk.', 'warning');
-                return;
-            }
-
             const editId = document.getElementById('product-edit-id').value;
             const products = getProductsList();
             const existing = editId ? products.find(p => String(p.id) === String(editId)) : null;
@@ -6671,7 +6393,7 @@
         // 5. REKAPITULASI INVOICE, JATUH TEMPO & EXPORT / BACKUP
         // =====================================================================
         function getRekapList() {
-            return (window.CloudBridge && window.CloudBridge.isReady()) ? window.CloudBridge.getRekap() : [];
+            return window.CloudBridge ? window.CloudBridge.getRekap() : [];
         }
 
         function updateRekapBadge() {
@@ -6739,11 +6461,6 @@
                 document.getElementById('cust-name')?.focus();
                 return;
             }
-            if (!window.CloudBridge || !window.CloudBridge.isReady()) {
-                showToast('Silakan masuk (Login) untuk menyimpan ke Rekap.', 'warning');
-                return;
-            }
-
             const totals = recalculateAll();
             const existingList = getRekapList();
             const isExisting = existingList.some(item => item.invNumber === invNumber);
@@ -6802,6 +6519,11 @@
                     incrementCounter();
                 }
                 saveDraftState();
+                if (typeof updateElectronicSignatureQR === 'function') updateElectronicSignatureQR();
+                updateRekapBadge();
+                updateOverdueAlertBanner();
+                populateLogisticsInvoiceSourceDropdown();
+                renderRekapTable();
                 showToast(`Invoice ${invNumber} berhasil disimpan ke Rekapitulasi!`, 'success');
             } catch (err) {
                 showToast('Gagal menyimpan invoice: ' + err.message, 'error');
@@ -6832,6 +6554,10 @@
                     if (!window.CloudBridge || !window.CloudBridge.isReady()) return;
                     try {
                         await window.CloudBridge.deleteInvoice(invNumber);
+                        updateRekapBadge();
+                updateOverdueAlertBanner();
+                populateLogisticsInvoiceSourceDropdown();
+                renderRekapTable();
                         showToast(`Invoice ${invNumber} dihapus dari rekap.`, 'info');
                     } catch (err) {
                         showToast('Gagal menghapus invoice: ' + err.message, 'error');
@@ -6846,11 +6572,6 @@
                 showToast('Data invoice tidak ditemukan.', 'warning');
                 return;
             }
-            if (!window.CloudBridge || !window.CloudBridge.isReady()) {
-                showToast('Silakan masuk (Login) untuk mengubah status invoice.', 'warning');
-                return;
-            }
-
             const statusOrder = ['Belum Lunas', 'DP / Sebagian', 'Lunas'];
             const currentIdx = statusOrder.indexOf(inv.status);
             const nextStatus = statusOrder[(currentIdx + 1) % statusOrder.length];
@@ -6869,6 +6590,10 @@
                         saveDraftState();
                     }
                 }
+                updateRekapBadge();
+                updateOverdueAlertBanner();
+                populateLogisticsInvoiceSourceDropdown();
+                renderRekapTable();
                 showToast(`Status ${invNumber} diubah menjadi "${nextStatus}".`, 'success');
             } catch (err) {
                 showToast('Gagal mengubah status invoice: ' + err.message, 'error');
@@ -7542,9 +7267,35 @@
                 const isPerm = err && (err.code === 'permission-denied' || String(err.message).includes('permission'));
                 setErrorState(
                     'Verifikasi Gagal',
-                    isPerm ? 'Akses baca publik Firestore belum diaktifkan.' : 'Gagal menghubungi server verifikasi cloud.'
+                    isPerm ? 'Data verifikasi lokal belum tersedia di perangkat ini.' : 'Gagal menghubungi server verifikasi cloud.'
                 );
             }
+        };
+
+        
+        window.parseVerifyDocFromUrl = function() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const docParam = params.get('doc') || params.get('inv') || '';
+                const hash = window.location.hash || '';
+                const b64Match = hash.match(/payload=([A-Za-z0-9+/=_-]+)/);
+                if (b64Match) {
+                    const norm = b64Match[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonStr = decodeURIComponent(escape(atob(norm)));
+                    const parsed = JSON.parse(jsonStr);
+                    if (parsed && parsed.invNumber) return parsed;
+                }
+                const caches = [
+                    ...(Array.isArray(window.CloudBridge?.getRekap?.()) ? window.CloudBridge.getRekap() : []),
+                    ...(() => { try { return JSON.parse(localStorage.getItem('mjm_cloud_rekap_cache_v1') || '[]'); } catch (e) { return []; } })(),
+                    ...(() => { try { return JSON.parse(localStorage.getItem('mjm_invoice_rekap_v1') || '[]'); } catch (e) { return []; } })()
+                ];
+                if (docParam) {
+                    const hit = caches.find(x => String(x?.invNumber || '').trim() === String(docParam).trim());
+                    if (hit) return hit;
+                }
+            } catch (e) {}
+            return null;
         };
 
         function printInvoiceDocument() {
@@ -7587,7 +7338,9 @@
                 </button>
             `;
             container.appendChild(toast);
-            if (window.lucide) window.lucide.createIcons();
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                try { window.lucide.createIcons({ nodes: [toast] }); } catch (e) {}
+            }
 
             setTimeout(() => {
                 toast.style.opacity = '0';
