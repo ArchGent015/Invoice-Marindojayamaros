@@ -232,7 +232,6 @@
         }
         #invoice-items-table td.col-equal-spec-group input,
         #invoice-items-table td.col-equal-spec-group select,
-        #invoice-items-table td.col-equal-spec-group textarea,
         #invoice-items-table tfoot td.col-equal-spec-group select {
             height: 28px;
             min-height: 28px;
@@ -245,10 +244,15 @@
         #invoice-items-table td.col-spec textarea {
             width: 100% !important;
             min-width: 0 !important;
-            height: 28px !important;
-            min-height: 28px !important;
-            max-height: 30px !important;
+            min-height: 28px;
+            max-height: none;
             padding: 4px 6px;
+            font-size: 11px;
+            line-height: 1.35;
+            vertical-align: middle;
+            box-sizing: border-box;
+            resize: vertical;
+            overflow-y: auto;
         }
         #invoice-items-table td.col-qty input,
         #invoice-items-table td.col-net input {
@@ -263,10 +267,15 @@
         #invoice-items-table td.col-desc textarea {
             width: 100% !important;
             min-width: 0 !important;
-            height: 28px !important;
-            min-height: 28px !important;
-            max-height: 30px !important;
+            min-height: 28px;
+            max-height: none;
             padding: 4px 7px;
+            font-size: 11px;
+            line-height: 1.35;
+            vertical-align: middle;
+            box-sizing: border-box;
+            resize: vertical;
+            overflow-y: auto;
         }
         #invoice-items-table td:not(.col-equal-spec-group) input,
         #invoice-items-table td:not(.col-equal-spec-group) select {
@@ -290,8 +299,19 @@
         body.packing-list-mode #invoice-items-table td.col-netweight,
         body.packing-list-mode #invoice-items-table td.col-grossweight,
         body.packing-list-mode #invoice-items-table tfoot td.col-netweight,
-        body.packing-list-mode #invoice-items-table tfoot td.col-grossweight {
+        body.packing-list-mode #invoice-items-table tfoot td.col-grossweight,
+        body.packing-list-mode #invoice-items-table td.col-netweight .print-mirror-text,
+        body.packing-list-mode #invoice-items-table td.col-grossweight .print-mirror-text,
+        body.packing-list-mode #invoice-items-table td.col-netweight .netweight-static-val {
             text-align: right !important;
+        }
+        body.packing-list-mode #invoice-items-table td.col-netweight > div.no-print,
+        body.packing-list-mode #invoice-items-table td.col-grossweight > div.no-print {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 4px !important;
+            width: 100% !important;
         }
         body.packing-list-mode #invoice-items-table td.col-netweight input,
         body.packing-list-mode #invoice-items-table td.col-grossweight input {
@@ -454,6 +474,11 @@
             }
             #container-lampiran-section:not(.hidden) #lampiran-container-no-print {
                 display: inline !important;
+                white-space: normal !important;
+            }
+            #container-lampiran-section:not(.hidden) #lampiran-container-row {
+                display: block !important;
+                text-align: right !important;
             }
 
             /* Pertahankan kotak border pada No. Invoice, Tanggal, Jatuh Tempo & No. PO saat dicetak */
@@ -1361,6 +1386,7 @@
             margin: 0 !important;
         }
         body.cloud-verify-view #auth-screen-overlay,
+        body.cloud-verify-view #login-screen,
         body.cloud-verify-view #app-shell-wrap,
         body.cloud-verify-view #appSidebar,
         body.cloud-verify-view #sidebarBackdrop,
@@ -1372,15 +1398,199 @@
         body.cloud-verify-view #cloud-verify-screen {
             display: flex !important;
         }
+
+        @keyframes mjmLoginFadeUp {
+            from { opacity: 0; transform: translateY(14px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes mjmLoginShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .mjm-login-card-anim {
+            animation: mjmLoginFadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .mjm-login-shake {
+            animation: mjmLoginShake 0.28s ease-in-out;
+        }
     </style>
-    <script src="mjm-firebase-config.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 </head>
 <body class="antialiased selection:bg-navy-800 selection:text-white">
 
-    <!-- ===================================================================== -->
+    <!-- Login Screen (Modern Navy Grid Marindo Jaya Maros) -->
+    <div id="login-screen" class="min-h-screen relative overflow-hidden flex items-center justify-center p-4 sm:p-6 no-print" style="background-color:#071529; background-image:radial-gradient(ellipse 65% 55% at 88% 12%, rgba(2,132,199,0.22), transparent 60%), radial-gradient(ellipse 55% 50% at 10% 90%, rgba(14,116,144,0.18), transparent 60%), linear-gradient(to right, rgba(148,163,184,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.065) 1px, transparent 1px); background-size:auto, auto, 44px 44px, 44px 44px;">
+        <div id="login-card-box" class="mjm-login-card-anim relative w-full max-w-[400px] bg-white rounded-3xl shadow-[0_28px_80px_-16px_rgba(0,0,0,0.68)] ring-1 ring-white/20 overflow-hidden">
+            <!-- Header Banner Gradasi Navy ke Biru Laut -->
+            <div class="relative px-7 pt-7 pb-6 text-center overflow-hidden" style="background:linear-gradient(120deg, #041021 0%, #072240 46%, #0284c7 100%);">
+                <div class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-sky-300/15 blur-xl"></div>
+                <div class="pointer-events-none absolute -bottom-12 -left-8 w-32 h-32 rounded-full bg-cyan-400/10 blur-xl"></div>
+
+                <div class="relative w-14 h-14 mx-auto rounded-2xl bg-white p-2 flex items-center justify-center shadow-lg ring-4 ring-white/15 overflow-hidden mb-3.5">
+                    <img id="login-logo-img" src="https://marindojayamaros.com/LOGO%20MARINDO.png" alt="Logo PT Marindo Jaya Maros" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('login-logo-fallback')?.classList.remove('hidden');">
+                    <svg id="login-logo-fallback" class="hidden w-8 h-8 text-sky-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <h1 class="relative font-display text-xl font-extrabold tracking-wide text-white uppercase leading-tight">MARINDO JAYA MAROS</h1>
+                <p class="relative text-xs font-medium text-sky-100/90 mt-1">Sistem Invoice &amp; Billing</p>
+            </div>
+
+            <!-- Tab Masuk / Daftar Akun -->
+            <div class="px-7 pt-5">
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/80 text-xs font-bold">
+                    <button type="button" id="login-tab-signin" onclick="switchInvoiceAuthTab('signin')" class="py-2 rounded-lg bg-white text-[#06182c] shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="log-in" class="w-3.5 h-3.5 text-sky-700"></i>
+                        <span>Masuk</span>
+                    </button>
+                    <button type="button" id="login-tab-register" onclick="switchInvoiceAuthTab('register')" class="py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                        <span>Daftar Akun</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Body -->
+            <form id="login-form" class="px-7 pt-4 pb-6 space-y-3.5" onsubmit="return handleInvoiceLoginSubmit(event);">
+                <div id="register-name-wrap" class="hidden">
+                    <label for="register-fullname" class="block text-[11px] font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <div class="relative">
+                        <i data-lucide="badge-check" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="register-fullname" placeholder="Nama lengkap pengguna..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200/90 bg-[#f1f5fb] text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-username" class="block text-[11px] font-bold text-slate-700 mb-1.5">Username <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="login-username" autocomplete="username" required placeholder="Masukkan username..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200/90 bg-[#f1f5fb] text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-[11px] font-bold text-slate-700 mb-1.5">Password <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="password" id="login-password" autocomplete="current-password" required placeholder="Masukkan password..." class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200/90 bg-[#f1f5fb] text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
+                        <button type="button" id="btn-toggle-login-pass" onclick="toggleInvoiceLoginPassword()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer" aria-label="Tampilkan password">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="register-code-wrap" class="hidden">
+                    <label for="register-security-code" class="block text-[11px] font-bold text-slate-700 mb-1.5">Kode Keamanan Admin <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-sky-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="password" id="register-security-code" placeholder="Masukkan kode keamanan..." class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-sky-200 bg-sky-50/70 text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
+                        <button type="button" id="btn-toggle-reg-code" onclick="toggleRegisterCodeVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-sky-100/80 transition cursor-pointer" aria-label="Tampilkan kode keamanan">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-[10.5px] text-slate-400 mt-1">Diperlukan untuk pembuatan akun pengguna baru.</p>
+                </div>
+
+                <div id="login-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200/90 rounded-xl px-3.5 py-2.5 flex items-center gap-2"></div>
+
+                <button type="submit" id="login-submit-btn" class="w-full mt-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#06182c] to-[#0b2a4d] hover:from-[#0b2a4d] hover:to-[#0284c7] active:scale-[0.99] text-white text-xs font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="log-in" class="w-4 h-4 text-sky-300"></i>
+                    <span id="login-submit-text">Masuk ke Sistem Invoice</span>
+                </button>
+            </form>
+
+            <!-- Footer -->
+            <div class="px-7 py-3.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[10.5px] text-slate-500">
+                <i data-lucide="lock" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                <span>Sistem Invoice &amp; Billing</span>
+                <span class="text-slate-300">|</span>
+                <strong class="font-bold text-slate-800">PT Marindo Jaya Maros</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Halaman Verifikasi Keaslian Dokumen (saat QR Code discan) -->
+    <div id="cloud-verify-screen" class="hidden min-h-screen w-full items-center justify-center p-4 no-print" style="background-color:#08182e; background-image:linear-gradient(to right, rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.08) 1px, transparent 1px); background-size:48px 48px;">
+        <div class="w-full max-w-[440px] bg-white rounded-2xl shadow-2xl border border-slate-200/30 overflow-hidden">
+            <!-- Header -->
+            <div class="px-6 py-5 text-center" style="background:linear-gradient(115deg, #041021 0%, #072240 48%, #0284c7 100%);">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-white p-1.5 flex items-center justify-center shadow-md overflow-hidden mb-2.5">
+                    <img src="https://marindojayamaros.com/LOGO%20MARINDO.png" alt="Logo PT Marindo Jaya Maros" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
+                    <svg class="hidden w-7 h-7 text-sky-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <h1 class="font-display text-base font-extrabold tracking-wide text-white uppercase leading-tight">MARINDO JAYA MAROS</h1>
+                <p class="text-[11px] font-medium text-sky-100/90 mt-0.5">Verifikasi Keaslian Dokumen</p>
+            </div>
+
+            <!-- Body -->
+            <div class="px-6 py-5 space-y-4">
+                <div id="verify-status-banner" class="flex items-center gap-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p id="verify-status-title" class="text-xs font-extrabold text-emerald-900 uppercase tracking-wide">Dokumen Resmi Terverifikasi</p>
+                        <p id="verify-status-sub" class="text-[11px] text-emerald-700 mt-0.5">Data cocok dengan tanda tangan elektronik QR.</p>
+                    </div>
+                </div>
+
+                <div id="verify-details-box" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-500">Jenis Dokumen</span>
+                        <span id="verify-doc-mode" class="font-bold text-navy-950 uppercase">-</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-500">No. Dokumen</span>
+                        <span id="verify-doc-number" class="font-bold text-sky-700 font-mono">-</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-500">Tanggal Terbit</span>
+                        <span id="verify-doc-date" class="font-semibold text-slate-800">-</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-500">Buyer / Customer</span>
+                        <span id="verify-doc-cust" class="font-semibold text-slate-800 text-right">-</span>
+                    </div>
+                    <div id="verify-row-po" class="hidden items-center justify-between gap-3">
+                        <span class="text-slate-500">No. PO / Ref</span>
+                        <span id="verify-doc-po" class="font-semibold text-slate-800 text-right">-</span>
+                    </div>
+                    <div id="verify-row-cont" class="hidden items-center justify-between gap-3">
+                        <span class="text-slate-500">No. Kontainer / Seal</span>
+                        <span id="verify-doc-cont" class="font-semibold text-slate-800 text-right">-</span>
+                    </div>
+                    <div id="verify-row-total" class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                        <span class="text-slate-600 font-semibold">Total Nilai</span>
+                        <span id="verify-doc-total" class="font-extrabold text-navy-950 text-sm">-</span>
+                    </div>
+                    <div id="verify-row-balance" class="hidden items-center justify-between gap-3">
+                        <span class="text-slate-600 font-semibold">Sisa Tagihan</span>
+                        <span id="verify-doc-balance" class="font-bold text-sky-700">-</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-slate-500">Status</span>
+                        <span id="verify-doc-status" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-200 text-slate-700">-</span>
+                    </div>
+                    <div id="verify-row-signer" class="hidden items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                        <span class="text-slate-500">Penandatangan</span>
+                        <span id="verify-doc-signer" class="font-semibold text-slate-800 text-right">-</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="window.location.href = window.location.origin + window.location.pathname;" class="w-full py-2.5 px-4 rounded-lg bg-[#06182c] hover:bg-[#0c2745] text-white text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-sky-400"></i>
+                    <span>Buka Sistem Invoice</span>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-6 py-3 bg-slate-50/70 border-t border-slate-100 text-center text-[10.5px] text-slate-500">
+                Diverifikasi melalui QR Elektronik <span class="mx-1 text-slate-300">|</span> <strong class="font-bold text-slate-800">PT Marindo Jaya Maros</strong>
+            </div>
+        </div>
+    </div>
+
     <div id="app-shell-wrap" class="hidden min-h-screen w-full flex bg-slate-50">
         <!-- Mobile Sidebar Backdrop -->
         <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="no-print fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
@@ -1395,7 +1605,7 @@
                         <i data-lucide="anchor" class="hidden w-4 h-4 text-sky-700"></i>
                     </div>
                     <div class="leading-tight">
-                        <p class="text-xs font-bold tracking-wide text-white">MARINDO JAYA</p>
+                        <p class="text-xs font-bold tracking-wide text-white">MARINDO JAYA MAROS</p>
                         <p class="text-[10px] text-sky-300 font-medium">Invoice &amp; Billing</p>
                     </div>
                 </div>
@@ -1419,7 +1629,11 @@
             <nav class="flex-1 overflow-y-auto px-3 py-2 space-y-4">
                 <div class="space-y-1">
                     <p data-inv-i18n="nav_main" class="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Utama</p>
-                    <button type="button" id="tab-btn-editor" onclick="switchTab('editor')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500/25 text-white border-l-2 border-sky-400 shadow-xs transition cursor-pointer text-left">
+                    <button type="button" id="tab-btn-dashboard" onclick="switchTab('dashboard')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500/25 text-white border-l-2 border-sky-400 shadow-xs transition cursor-pointer text-left">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+                    <span data-inv-i18n="dash_title" class="truncate">Dashboard</span>
+                </button>
+                    <button type="button" id="tab-btn-editor" onclick="switchTab('editor')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 border-l-2 border-transparent transition cursor-pointer text-left">
                         <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
                         <span data-inv-i18n="tab_editor" class="truncate">Invoice &amp; Dokumen</span>
                     </button>
@@ -1448,31 +1662,13 @@
                         </span>
                     </button>
                 </div>
-
-                <div class="space-y-1">
-                    <p data-inv-i18n="nav_portal" class="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Portal Terintegrasi</p>
-                    <a href="https://stuffing.marindojayamaros.com/" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/85 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Buka Sistem Dokumen Stuffing & Karantina (6 Dokumen)">
-                        <span class="flex items-center gap-2.5 truncate">
-                            <i data-lucide="container" class="w-4 h-4 shrink-0 text-emerald-300"></i>
-                            <span data-inv-i18n="nav_stuffing" class="truncate">Sistem Stuffing &amp; Karantina</span>
-                        </span>
-                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
-                    </a>
-                    <a href="https://marindojayamaros.com/index.html" onclick="(function(){try{sessionStorage.removeItem('mjm_auth_session_active_v1');sessionStorage.removeItem('mjm_auth_user_label');localStorage.removeItem('mjm_auth_session_active_v1');}catch(e){}var s=location.protocol==='https:'?'; Secure':'';document.cookie='mjm_portal_auth=; Path=/; Max-Age=0; SameSite=Lax'+s;if(location.hostname.endsWith('marindojayamaros.com')){document.cookie='mjm_portal_auth=; Path=/; Domain=.marindojayamaros.com; Max-Age=0; SameSite=Lax'+s;}})();" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/85 hover:text-white hover:bg-white/10 transition cursor-pointer">
-                        <span class="flex items-center gap-2.5 truncate">
-                            <i data-lucide="home" class="w-4 h-4 shrink-0 text-sky-300"></i>
-                            <span data-inv-i18n="nav_home" class="truncate">Beranda Perusahaan</span>
-                        </span>
-                        <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
-                    </a>
-                </div>
             </nav>
 
             <!-- Sidebar Footer -->
             <div class="p-3 border-t border-white/10 space-y-2">
-                <button type="button" onclick="confirmUserLogout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-100 hover:text-white transition cursor-pointer">
+                <button type="button" onclick="logoutInvoiceSession()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-100 hover:text-white transition cursor-pointer">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                    <span data-inv-i18n="btn_logout">Keluar dari Sistem</span>
+                    <span data-inv-i18n="btn_logout">Keluar</span>
                 </button>
                 <p class="text-[10px] text-center text-blue-200/45">Marindo Invoice v2.0 • 2026</p>
             </div>
@@ -1540,6 +1736,95 @@
     <!-- ===================================================================== -->
     <!-- VIEW 1: EDITOR & PREVIEW DOKUMEN INVOICE (F4 LAYOUT)                   -->
     <!-- ===================================================================== -->
+    
+    <!-- VIEW 0: DASHBOARD AWAL (LOCAL) -->
+    <section id="view-dashboard" class="no-print py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h2 data-inv-i18n="dash_title" class="font-display font-bold text-2xl text-navy-950">Dashboard</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Ringkasan cepat invoice, buyer, katalog produk, dan akses sistem terintegrasi.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="switchTab('editor')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+                    <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                    <span>Buat Invoice Baru</span>
+                </button>
+                <button type="button" onclick="switchTab('rekap')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span>Buka Rekapitulasi</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <p class="text-xs font-semibold text-slate-500">Total Invoice Tersimpan</p>
+                <p id="dash-stat-rekap" class="font-display font-extrabold text-2xl text-navy-950 mt-1">0</p>
+                <p class="text-[11px] text-slate-400 mt-1">Data rekap lokal</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <p class="text-xs font-semibold text-slate-500">Belum Lunas / DP</p>
+                <p id="dash-stat-unpaid" class="font-display font-extrabold text-2xl text-amber-600 mt-1">0</p>
+                <p class="text-[11px] text-slate-400 mt-1">Perlu tindak lanjut</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <p class="text-xs font-semibold text-slate-500">Database Buyer</p>
+                <p id="dash-stat-buyers" class="font-display font-extrabold text-2xl text-ocean-700 mt-1">0</p>
+                <button type="button" onclick="switchTab('buyers')" class="text-[11px] font-semibold text-ocean-600 hover:underline mt-1 cursor-pointer">Kelola Buyer &rarr;</button>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <p class="text-xs font-semibold text-slate-500">Master Produk</p>
+                <p id="dash-stat-products" class="font-display font-extrabold text-2xl text-emerald-700 mt-1">0</p>
+                <button type="button" onclick="switchTab('products')" class="text-[11px] font-semibold text-emerald-600 hover:underline mt-1 cursor-pointer">Kelola Produk &rarr;</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button type="button" onclick="switchTab('editor')" class="text-left bg-white hover:border-ocean-500 rounded-2xl border border-slate-200 p-5 transition flex items-center justify-between cursor-pointer">
+                <div>
+                    <p class="font-display font-bold text-sm text-navy-950">Editor Invoice (F4)</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Buat, cetak, &amp; verifikasi QR invoice</p>
+                </div>
+                <span class="text-ocean-600 font-bold">&rarr;</span>
+            </button>
+            <button type="button" onclick="switchTab('buyers')" class="text-left bg-white hover:border-emerald-500 rounded-2xl border border-slate-200 p-5 transition flex items-center justify-between cursor-pointer">
+                <div>
+                    <p class="font-display font-bold text-sm text-navy-950">Database Buyer</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Kelola data pelanggan &amp; kontak buyer</p>
+                </div>
+                <span class="text-emerald-600 font-bold">&rarr;</span>
+            </button>
+            <button type="button" onclick="switchTab('products')" class="text-left bg-white hover:border-amber-500 rounded-2xl border border-slate-200 p-5 transition flex items-center justify-between cursor-pointer">
+                <div>
+                    <p class="font-display font-bold text-sm text-navy-950">Master Produk</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Kelola katalog produk &amp; harga</p>
+                </div>
+                <span class="text-amber-600 font-bold">&rarr;</span>
+            </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                <h3 class="font-display font-bold text-sm text-navy-950">Invoice Terbaru</h3>
+                <button type="button" onclick="switchTab('rekap')" class="text-xs font-semibold text-ocean-600 hover:underline cursor-pointer">Lihat Semua</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                            <th class="py-2.5 px-3">No. Invoice</th>
+                            <th class="py-2.5 px-3">Customer</th>
+                            <th class="py-2.5 px-3">Tanggal</th>
+                            <th class="py-2.5 px-3 text-center">Status</th>
+                            <th class="py-2.5 px-3 text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dash-recent-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
     <main id="view-editor" class="hidden py-6 px-3 sm:px-6 lg:px-8">
 
         <!-- Control Bar Seragam dengan Jenis Dokumen + Panel Checklist (No Print) -->
@@ -1664,6 +1949,11 @@
                         <input type="checkbox" id="toggle-netweight" checked onchange="onChecklistOptionChange(); toggleNetWeightColumns(); saveDraftState();" class="w-3.5 h-3.5 rounded text-navy-800 focus:ring-navy-700 border-slate-300">
                         <i data-lucide="scale" class="w-3.5 h-3.5 text-ocean-600 shrink-0"></i>
                         <span data-inv-i18n="chk_netweight">Tampilkan Net Weight</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 px-2.5 py-1 rounded-lg transition">
+                        <input type="checkbox" id="toggle-shipping" checked onchange="onChecklistOptionChange(); toggleShippingSection(); saveDraftState();" class="w-3.5 h-3.5 rounded text-navy-800 focus:ring-navy-700 border-slate-300">
+                        <i data-lucide="truck" class="w-3.5 h-3.5 text-ocean-600 shrink-0"></i>
+                        <span data-inv-i18n="chk_shipping">Pengiriman &amp; Cold Chain</span>
                     </label>
                     <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-navy-900 bg-ocean-50 hover:bg-ocean-100/80 border border-ocean-200 px-2.5 py-1 rounded-lg transition">
                         <input type="checkbox" id="toggle-container-lampiran" onchange="onChecklistOptionChange(); toggleContainerLampiran(); saveDraftState();" class="w-3.5 h-3.5 rounded text-ocean-600 focus:ring-ocean-600 border-slate-300">
@@ -1830,7 +2120,7 @@
                     </div>
 
                     <!-- Informasi Pengiriman / Logistik Cold Chain -->
-                    <div class="bg-slate-50/90 border border-slate-200/90 hover:border-slate-300 rounded-xl p-3.5 flex flex-col justify-start transition-colors">
+                    <div id="card-shipping-details" class="bg-slate-50/90 border border-slate-200/90 hover:border-slate-300 rounded-xl p-3.5 flex flex-col justify-start transition-colors">
                         <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-200/80">
                             <span class="text-[10.5px] font-bold uppercase tracking-wider text-navy-900 flex items-center gap-1.5">
                                 <span class="no-print w-5 h-5 rounded-md bg-sky-100 text-sky-700 inline-flex items-center justify-center shrink-0">
@@ -2179,12 +2469,12 @@
                             PT Marindo Jaya Maros — Rincian Susunan Tier, Size &amp; Jumlah Muatan
                         </p>
                     </div>
-                    <div class="text-left sm:text-right text-[11px] space-y-1 bg-slate-50/90 border border-slate-200 rounded-lg px-3 py-2">
-                        <div><span data-inv-i18n="lampiran_inv_lbl" class="text-slate-500">No. Invoice:</span> <strong id="lampiran-inv-number" class="text-navy-950">INV.001-101226</strong></div>
-                        <div><span data-inv-i18n="lampiran_date_lbl" class="text-slate-500">Tanggal:</span> <span id="lampiran-inv-date" class="font-semibold text-slate-800">10 Desember 2026</span></div>
-                        <div id="lampiran-container-row" class="flex items-center sm:justify-end gap-1">
+                    <div class="text-left sm:text-right text-[11px] space-y-1 bg-slate-50/90 border border-slate-200 rounded-lg px-3 py-2 shrink-0 max-w-full">
+                        <div class="whitespace-nowrap"><span data-inv-i18n="lampiran_inv_lbl" class="text-slate-500">No. Invoice:</span> <strong id="lampiran-inv-number" class="text-navy-950">INV.001-101226</strong></div>
+                        <div class="whitespace-nowrap"><span data-inv-i18n="lampiran_date_lbl" class="text-slate-500">Tanggal:</span> <span id="lampiran-inv-date" class="font-semibold text-slate-800">10 Desember 2026</span></div>
+                        <div id="lampiran-container-row" class="flex items-center sm:justify-end gap-1 whitespace-nowrap">
                             <span data-inv-i18n="lampiran_cont_lbl" class="text-slate-500 whitespace-nowrap">No. Kontainer / Seal:</span>
-                            <input type="text" id="lampiran-container-no" oninput="syncContainerNoFromLampiran(this.value); saveDraftState();" placeholder="-" class="no-print doc-input px-1 py-0 text-[11px] font-semibold text-navy-950 w-36 text-left sm:text-right">
+                            <input type="text" id="lampiran-container-no" oninput="syncContainerNoFromLampiran(this.value); saveDraftState();" placeholder="-" style="width: 1.5ch;" class="no-print doc-input px-0 py-0 border-0 text-[11px] font-semibold text-navy-950 min-w-[1.5ch] max-w-[320px] text-left sm:text-right bg-transparent">
                             <span id="lampiran-container-no-print" class="hidden font-semibold text-navy-950">-</span>
                         </div>
                     </div>
@@ -2686,8 +2976,10 @@
                     const applyCls = () => {
                         document.body?.classList.add('cloud-verify-view');
                         const gate = document.getElementById('auth-gate-overlay');
+                        const login = document.getElementById('login-screen');
                         const shell = document.getElementById('app-shell-wrap');
                         if (gate) { gate.classList.add('hidden'); gate.classList.remove('flex'); }
+                        if (login) login.classList.add('hidden');
                         if (shell) shell.classList.add('hidden');
                     };
                     applyCls();
@@ -2696,41 +2988,18 @@
             } catch (e) {}
         })();
 
-        const REGISTRATION_SECURITY_CODE = 'Marindo888';
-        const SESSION_HINT_KEY = 'mjm_auth_session_active_v1';
+        const REGISTRATION_SECURITY_CODE = 'Marindo888_';
+        const SESSION_HINT_KEY = 'mjm_auth_session_invoice_v1';
         const LOCAL_ACCOUNTS_KEY = 'mjm_portal_accounts_v1';
 
-        (function consumePortalHandoff() {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                const hashAuth = (window.location.hash || '').includes('mjm_auth=1');
-                if (params.get('mjm_handoff') === '1' || hashAuth) {
-                    const exp = Number(params.get('mjm_exp') || 0);
-                    if (!exp || Date.now() <= exp + 300000) {
-                        sessionStorage.setItem(SESSION_HINT_KEY, '1');
-                        const u = (params.get('mjm_user') || '').trim();
-                        if (u) sessionStorage.setItem('mjm_auth_user_label', u);
-                        const d = location.hostname.endsWith('marindojayamaros.com') ? '; Domain=.marindojayamaros.com' : '';
-                        const sec = location.protocol === 'https:' ? '; Secure' : '';
-                        document.cookie = `mjm_portal_auth=1; Path=/${d}; Max-Age=28800; SameSite=Lax${sec}`;
-                    }
-                    params.delete('mjm_handoff');
-                    params.delete('mjm_exp');
-                    params.delete('mjm_user');
-                    const qs = params.toString();
-                    window.history.replaceState({}, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
-                }
-            } catch (e) {}
-        })();
-
-        const IDLE_LOGOUT_MINUTES = 30;
+const IDLE_LOGOUT_MINUTES = 30;
         let idleLogoutTimer = null;
 
-        function hasSessionHint() {
+        function hasSessionHint() { return true; //
             try {
                 if (sessionStorage.getItem(SESSION_HINT_KEY) === '1') return true;
             } catch (e) {}
-            return /(?:^|;\s*)mjm_portal_auth=1(?:;|$)/.test(document.cookie || '');
+            return /(?:^|;\s*)mjm_auth_invoice=1(?:;|$)/.test(document.cookie || '');
         }
 
         function setSessionHint(active) {
@@ -2743,23 +3012,16 @@
                 localStorage.removeItem(SESSION_HINT_KEY);
             } catch (e) {}
             const isDomain = location.hostname.endsWith('marindojayamaros.com');
-            const domainAttr = isDomain ? '; Domain=.marindojayamaros.com' : '';
+            const domainAttr = isDomain ? '' : '';
             const secAttr = location.protocol === 'https:' ? '; Secure' : '';
             document.cookie = active
-                ? `mjm_portal_auth=1; Path=/${domainAttr}; Max-Age=28800; SameSite=Lax${secAttr}`
-                : `mjm_portal_auth=; Path=/${domainAttr}; Max-Age=0; SameSite=Lax${secAttr}`;
+                ? `mjm_auth_invoice=1; Path=/${domainAttr}; Max-Age=28800; SameSite=Lax${secAttr}`
+                : `mjm_auth_invoice=; Path=/${domainAttr}; Max-Age=0; SameSite=Lax${secAttr}`;
         }
 
         let currentUser = null;
         let currentAuthMode = 'login';
-        let currentLoginTarget = (function() {
-            try {
-                const p = new URLSearchParams(window.location.search).get('target');
-                if (p === 'stuffing') return 'stuffing';
-                if (p === 'absensi') return 'absensi';
-                return 'invoice';
-            } catch (e) { return 'invoice'; }
-        })();
+        let currentLoginTarget = 'invoice';
 
         function resetIdleLogoutTimer() {
             if (idleLogoutTimer) clearTimeout(idleLogoutTimer);
@@ -2838,35 +3100,250 @@
             box.textContent = message;
         }
 
-        function updateAuthGateUI(user) {
-            const gate = document.getElementById('auth-gate-overlay');
-            const appShell = document.getElementById('app-shell-wrap');
-            const badge = document.getElementById('auth-user-badge');
-            const isVerifyOnlyMode = Boolean(window.__MJM_VERIFY_MODE__);
-            const hasPortalHint = hasSessionHint();
+        const INV_AUTH_SESSION_KEY = 'mjm_invoice_auth_user_v1';
+        const INV_CUSTOM_USERS_KEY = 'mjm_invoice_users_v1';
+        const INV_SECURITY_CODE = 'Marindo888_';
+        const INV_AUTHORIZED_USERS = [
+            { username: 'ArchGent', password: 'Olahraga98', name: 'ArchGent' }
+        ];
+        let currentInvoiceAuthTab = 'signin';
 
-            if (isVerifyOnlyMode) {
-                if (gate) { gate.classList.add('hidden'); gate.classList.remove('flex'); }
+        function getAllInvoiceUsers() {
+            let custom = [];
+            try {
+                const raw = JSON.parse(localStorage.getItem(INV_CUSTOM_USERS_KEY) || '[]');
+                if (Array.isArray(raw)) custom = raw;
+            } catch (e) {}
+            return [...INV_AUTHORIZED_USERS, ...custom];
+        }
+
+        function saveCustomInvoiceUser(userObj) {
+            let custom = [];
+            try {
+                const raw = JSON.parse(localStorage.getItem(INV_CUSTOM_USERS_KEY) || '[]');
+                if (Array.isArray(raw)) custom = raw;
+            } catch (e) {}
+            custom.push(userObj);
+            localStorage.setItem(INV_CUSTOM_USERS_KEY, JSON.stringify(custom));
+        }
+
+        window.switchInvoiceAuthTab = function(tab) {
+            currentInvoiceAuthTab = tab === 'register' ? 'register' : 'signin';
+            const isReg = currentInvoiceAuthTab === 'register';
+            const tabSign = document.getElementById('login-tab-signin');
+            const tabReg = document.getElementById('login-tab-register');
+            const nameWrap = document.getElementById('register-name-wrap');
+            const codeWrap = document.getElementById('register-code-wrap');
+            const codeInput = document.getElementById('register-security-code');
+            const submitText = document.getElementById('login-submit-text');
+            const errEl = document.getElementById('login-error');
+            if (errEl) errEl.classList.add('hidden');
+            if (tabSign) tabSign.className = !isReg
+                ? 'py-2 rounded-lg bg-white text-[#06182c] shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer'
+                : 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5 cursor-pointer';
+            if (tabReg) tabReg.className = isReg
+                ? 'py-2 rounded-lg bg-white text-[#06182c] shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer'
+                : 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5 cursor-pointer';
+            if (nameWrap) nameWrap.classList.toggle('hidden', !isReg);
+            if (codeWrap) codeWrap.classList.toggle('hidden', !isReg);
+            if (codeInput) codeInput.required = isReg;
+            if (submitText) submitText.textContent = isReg ? 'Daftar & Masuk' : 'Masuk ke Sistem Invoice';
+        };
+
+        function getInvoiceAuthenticatedUser() {
+            try { return sessionStorage.getItem(INV_AUTH_SESSION_KEY) || null; } catch (e) { return null; }
+        }
+
+        function updateAuthGateUI() {
+            const loginScreen = document.getElementById('login-screen');
+            const appShell = document.getElementById('app-shell-wrap');
+            if (window.__MJM_VERIFY_MODE__) {
+                if (loginScreen) loginScreen.classList.add('hidden');
                 if (appShell) appShell.classList.add('hidden');
                 return;
             }
-
-            if (user || hasPortalHint) {
-                if (gate) { gate.classList.add('hidden'); gate.classList.remove('flex'); }
-                if (appShell) appShell.classList.remove('hidden');
-                const label = (user && (user.displayName || user.email)) || (function() {
-                    try { return sessionStorage.getItem('mjm_auth_user_label') || ''; } catch (e) { return ''; }
-                })() || 'Portal Staff';
-                if (badge) { badge.textContent = label; badge.classList.remove('hidden'); }
-                if (typeof window.initInvoiceAppOnce === 'function') window.initInvoiceAppOnce();
-                if (typeof window.lucide !== 'undefined') window.lucide.createIcons();
-            } else {
+            const activeUser = getInvoiceAuthenticatedUser();
+            if (!activeUser) {
+                if (loginScreen) loginScreen.classList.remove('hidden');
                 if (appShell) appShell.classList.add('hidden');
-                if (badge) badge.classList.add('hidden');
-                if (gate) { gate.classList.remove('hidden'); gate.classList.add('flex'); }
-                if (typeof window.lucide !== 'undefined') window.lucide.createIcons();
+                if (window.lucide) window.lucide.createIcons();
+                return;
             }
+            if (loginScreen) loginScreen.classList.add('hidden');
+            if (appShell) appShell.classList.remove('hidden');
+            const activeEl = document.getElementById('active-user-email');
+            if (activeEl) activeEl.textContent = activeUser;
+            if (typeof window.initInvoiceAppOnce === 'function') window.initInvoiceAppOnce();
+            if (window.lucide) window.lucide.createIcons();
         }
+
+        window.toggleRegisterCodeVisibility = function() {
+            const inp = document.getElementById('register-security-code');
+            const btn = document.getElementById('btn-toggle-reg-code');
+            if (!inp || !btn) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? '<i data-lucide="eye-off" class="w-4 h-4"></i>' : '<i data-lucide="eye" class="w-4 h-4"></i>';
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.toggleInvoiceLoginPassword = function() {
+            const passInput = document.getElementById('login-password');
+            const toggleBtn = document.getElementById('btn-toggle-login-pass');
+            if (!passInput || !toggleBtn) return;
+            const show = passInput.type === 'password';
+            passInput.type = show ? 'text' : 'password';
+            toggleBtn.innerHTML = show ? '<i data-lucide="eye-off" class="w-4 h-4"></i>' : '<i data-lucide="eye" class="w-4 h-4"></i>';
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.handleInvoiceLoginSubmit = async function(e) {
+            if (e) e.preventDefault();
+            const userVal = (document.getElementById('login-username')?.value || '').trim();
+            const passVal = document.getElementById('login-password')?.value || '';
+            const errEl = document.getElementById('login-error');
+            const submitBtn = document.getElementById('login-submit-btn');
+            const showErr = (msg) => {
+                if (errEl) {
+                    errEl.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-rose-600"></i><span>${msg}</span>`;
+                    errEl.classList.remove('hidden');
+                    if (window.lucide) window.lucide.createIcons();
+                }
+                const card = document.getElementById('login-card-box');
+                if (card) {
+                    card.classList.remove('mjm-login-shake');
+                    void card.offsetWidth;
+                    card.classList.add('mjm-login-shake');
+                }
+            };
+            const finishSignIn = (label, msg) => {
+                try { sessionStorage.setItem(INV_AUTH_SESSION_KEY, label); } catch (err) {}
+                if (errEl) errEl.classList.add('hidden');
+                const passInput = document.getElementById('login-password');
+                const codeInput = document.getElementById('register-security-code');
+                if (passInput) passInput.value = '';
+                if (codeInput) codeInput.value = '';
+                window.switchInvoiceAuthTab?.('signin');
+                updateAuthGateUI();
+                if (typeof switchTab === 'function') switchTab('dashboard');
+                if (typeof syncInvFromCloudOnce === 'function') syncInvFromCloudOnce();
+                window.showToast?.(msg || `Selamat datang, ${label}!`, 'success');
+            };
+
+            const fbAuth = typeof getInvFirebaseAuth === 'function' ? getInvFirebaseAuth() : null;
+            const authEmail = typeof toInvoiceAuthEmail === 'function' ? toInvoiceAuthEmail(userVal) : '';
+
+            if (currentInvoiceAuthTab === 'register') {
+                const fullName = (document.getElementById('register-fullname')?.value || '').trim();
+                const secCode = (document.getElementById('register-security-code')?.value || '').trim();
+                if (!userVal || userVal.length < 3) { showErr('Username atau email minimal 3 karakter.'); return false; }
+                if (!passVal || passVal.length < 6) { showErr('Password minimal 6 karakter.'); return false; }
+                if (secCode !== INV_SECURITY_CODE) {
+                    showErr('Kode keamanan admin tidak valid.');
+                    document.getElementById('register-security-code')?.focus();
+                    return false;
+                }
+                if (submitBtn) submitBtn.disabled = true;
+                try {
+                    if (fbAuth && authEmail) {
+                        const cred = await fbAuth.createUserWithEmailAndPassword(authEmail, passVal);
+                        const label = fullName || userVal;
+                        if (cred.user && typeof cred.user.updateProfile === 'function') {
+                            try { await cred.user.updateProfile({ displayName: label }); } catch (e2) {}
+                        }
+                        const fdb = getInvlocalStore();
+                        if (fdb && cred.user) {
+                            fdb.collection('users').doc(cred.user.uid).set({
+                                uid: cred.user.uid,
+                                username: userVal,
+                                email: authEmail,
+                                displayName: label,
+                                role: 'staff',
+                                createdAt: new Date().toISOString()
+                            }, { merge: true }).catch(() => {});
+                        }
+                        currentUser = cred.user;
+                        finishSignIn(label, `Akun ${userVal} berhasil terdaftar di Firebase!`);
+                        return false;
+                    }
+                    const exists = getAllInvoiceUsers().some(u => u.username.toLowerCase() === userVal.toLowerCase());
+                    if (exists) { showErr('Username sudah terdaftar. Silakan gunakan username lain.'); return false; }
+                    const newUser = { username: userVal, password: passVal, name: fullName || userVal, createdAt: new Date().toISOString() };
+                    saveCustomInvoiceUser(newUser);
+                    finishSignIn(newUser.name, `Akun ${newUser.username} berhasil dibuat (Mode Lokal)!`);
+                    return false;
+                } catch (err) {
+                    const code = err?.code || '';
+                    if (code === 'auth/email-already-in-use') showErr('Username / email sudah terdaftar di Firebase.');
+                    else if (code === 'auth/weak-password') showErr('Password terlalu lemah (minimal 6 karakter).');
+                    else if (code === 'auth/invalid-email') showErr('Format username / email tidak valid.');
+                    else showErr('Gagal mendaftar: ' + (err?.message || code || 'Periksa koneksi internet.'));
+                    return false;
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+            }
+
+            // SIGN IN
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                if (fbAuth && authEmail) {
+                    try {
+                        const cred = await fbAuth.signInWithEmailAndPassword(authEmail, passVal);
+                        currentUser = cred.user;
+                        const label = cred.user?.displayName || userVal;
+                        finishSignIn(label, `Selamat datang, ${label}!`);
+                        return false;
+                    } catch (fbErr) {
+                        const localMatch = getAllInvoiceUsers().find(
+                            (u) => u.username.toLowerCase() === userVal.toLowerCase() && u.password === passVal
+                        );
+                        if (localMatch) {
+                            const displayLabel = localMatch.name || localMatch.username;
+                            finishSignIn(displayLabel, `Masuk sebagai ${displayLabel} (Mode Lokal).`);
+                            return false;
+                        }
+                        const code = fbErr?.code || '';
+                        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                            showErr('Username atau password salah. Jika belum terdaftar di Firebase, silakan Daftar Akun.');
+                        } else if (code === 'auth/too-many-requests') {
+                            showErr('Terlalu banyak percobaan gagal. Coba lagi beberapa saat.');
+                        } else {
+                            showErr('Gagal masuk: ' + (fbErr?.message || code));
+                        }
+                        return false;
+                    }
+                }
+                const matched = getAllInvoiceUsers().find(
+                    (u) => u.username.toLowerCase() === userVal.toLowerCase() && u.password === passVal
+                );
+                if (!matched) {
+                    showErr('Username atau password salah. Periksa kembali akun Anda.');
+                    document.getElementById('login-password')?.focus();
+                    return false;
+                }
+                finishSignIn(matched.name || matched.username);
+                return false;
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        };
+
+        window.logoutInvoiceSession = function() {
+            try {
+                const fbAuth = typeof getInvFirebaseAuth === 'function' ? getInvFirebaseAuth() : null;
+                if (fbAuth) fbAuth.signOut().catch(() => {});
+            } catch (err) {}
+            currentUser = null;
+            try { sessionStorage.removeItem(INV_AUTH_SESSION_KEY); } catch (err) {}
+            const uInput = document.getElementById('login-username');
+            const pInput = document.getElementById('login-password');
+            const errEl = document.getElementById('login-error');
+            if (uInput) uInput.value = '';
+            if (pInput) pInput.value = '';
+            if (errEl) errEl.classList.add('hidden');
+            updateAuthGateUI();
+        };
 
         window.switchAuthMode = function(mode) {
             currentAuthMode = mode === 'signup' ? 'signup' : 'login';
@@ -2975,31 +3452,68 @@
             window.location.replace(portalLogoutUrl);
         };
 
-        let invFirestoreDb = null;
+        let invlocalStoreDb = null;
         const INV_APP_ID = 'marindo-invoice-app';
         function setCloudSyncPill(active, label) {
             const pill = document.getElementById('cloud-sync-pill');
             if (!pill) return;
             if (active) {
                 pill.className = 'hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700 whitespace-nowrap';
-                pill.title = `Project: ${label || 'marindojayamaros-8570a'}`; pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Cloud Sync Aktif</span>`;
+                pill.title = `Project: ${label || 'local-app'}`; pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Cloud Sync Aktif</span>`;
             } else {
                 pill.className = 'hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 whitespace-nowrap';
                 pill.innerHTML = `<span>${label || 'Mode Lokal'}</span>`;
             }
         }
-        function getInvFirestore() {
-            if (invFirestoreDb) return invFirestoreDb;
+        window.MJM_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyANEMgdl8cxe5oBkhOk9dU5PMZzw5Zgalo",
+            authDomain: "inv-marindojayamaros.firebaseapp.com",
+            projectId: "inv-marindojayamaros",
+            storageBucket: "inv-marindojayamaros.firebasestorage.app",
+            messagingSenderId: "358802750842",
+            appId: "1:358802750842:web:743bd80ec0dc561ab82ac3",
+            measurementId: "G-QQS9FRZ8MT"
+        };
+        window.getMjmlocalStoreConfig = () => window.MJM_FIREBASE_CONFIG;
+
+        function ensureInvFirebaseApp() {
+            if (typeof firebase === 'undefined') return null;
             try {
-                const cfg = window.getMjmFirebaseConfig?.();
-                if (!cfg || typeof firebase === 'undefined') {
+                if (!firebase.apps || !firebase.apps.length) {
+                    firebase.initializeApp(window.MJM_FIREBASE_CONFIG);
+                }
+                return firebase.app();
+            } catch (e) {
+                console.warn('Firebase init warning:', e);
+                return null;
+            }
+        }
+
+        function getInvFirebaseAuth() {
+            const app = ensureInvFirebaseApp();
+            if (!app || typeof firebase.auth !== 'function') return null;
+            try { return firebase.auth(); } catch (e) { return null; }
+        }
+
+        function toInvoiceAuthEmail(userOrEmail) {
+            const raw = String(userOrEmail || '').trim().toLowerCase();
+            if (!raw) return '';
+            if (raw.includes('@')) return raw;
+            const slug = raw.replace(/[^a-z0-9._-]/g, '');
+            return slug ? `${slug}@inv.marindojayamaros.com` : '';
+        }
+
+        function getInvlocalStore() {
+            if (invlocalStoreDb) return invlocalStoreDb;
+            try {
+                const app = ensureInvFirebaseApp();
+                if (!app || typeof firebase.firestore !== 'function') {
                     setCloudSyncPill(false, 'Mode Lokal');
                     return null;
                 }
-                if (!firebase.apps.length) firebase.initializeApp(cfg);
-                invFirestoreDb = firebase.firestore();
-                setCloudSyncPill(true, cfg.projectId || 'Cloud Sync Aktif');
-                return invFirestoreDb;
+                invlocalStoreDb = firebase.firestore();
+                setCloudSyncPill(true, window.MJM_FIREBASE_CONFIG.projectId || 'Cloud Sync Aktif');
+                return invlocalStoreDb;
             } catch (e) {
                 setCloudSyncPill(false, 'Mode Lokal');
                 return null;
@@ -3012,7 +3526,7 @@
             window.updateRekapBadge?.();
             window.updateBuyerBadge?.();
             window.updateProductBadge?.();
-            const fdb = getInvFirestore();
+            const fdb = getInvlocalStore();
             if (!fdb) return;
             try {
                 const baseCol = fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data');
@@ -3061,7 +3575,7 @@
                 if (!key) return null;
                 const localHit = localRekapList.find(x => String(x?.invNumber || '').trim() === key);
                 if (localHit) return localHit;
-                const fdb = getInvFirestore();
+                const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
                         const docSnap = await fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(key)).get();
@@ -3075,10 +3589,27 @@
                 const idx = localRekapList.findIndex(x => x.invNumber === record.invNumber);
                 if (idx >= 0) localRekapList[idx] = payload; else localRekapList.unshift(payload);
                 try { localStorage.setItem('mjm_cloud_rekap_cache_v1', JSON.stringify(localRekapList)); } catch (e) {}
-                const fdb = getInvFirestore();
+                const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
-                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(record.invNumber)).set(payload, { merge: true }).catch((err) => { window.showToast?.("Simpan lokal OK; sync Firestore gagal: " + (err?.code || err?.message || "izin"), "warning"); });
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(record.invNumber)).set(payload, { merge: true }).catch((err) => { window.showToast?.("Simpan lokal OK; sync Firebase gagal: " + (err?.code || err?.message || "izin"), "warning"); });
+                        const verifySummary = {
+                            invNumber: payload.invNumber || '',
+                            mode: payload.docMode || payload.mode || 'INVOICE',
+                            invDate: payload.invDateDisplay || payload.invDate || '',
+                            custName: payload.custName || '',
+                            poNumber: payload.poNumber || '',
+                            shipNotes: payload.shipNotes || '',
+                            currency: payload.currency || 'IDR',
+                            grandTotal: Number(payload.grandTotal) || 0,
+                            dpAmount: payload.includeDp ? (Number(payload.dpAmount) || 0) : 0,
+                            balanceDue: payload.includeDp ? (Number(payload.balanceDue) || 0) : 0,
+                            status: payload.status || 'Belum Lunas',
+                            signName: payload.signName || '',
+                            signTitle: payload.signTitle || '',
+                            updatedAt: new Date().toISOString()
+                        };
+                        fdb.collection('verify_docs').doc(invDocKey(record.invNumber)).set(verifySummary, { merge: true }).catch(() => {});
                     } catch (e) {}
                 }
                 return true;
@@ -3086,10 +3617,11 @@
             deleteInvoice: async (invNumber) => {
                 localRekapList = localRekapList.filter(x => x.invNumber !== invNumber);
                 try { localStorage.setItem('mjm_cloud_rekap_cache_v1', JSON.stringify(localRekapList)); } catch (e) {}
-                const fdb = getInvFirestore();
+                const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
-                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(invNumber)).delete().catch((err) => { window.showToast?.("Hapus lokal OK; sync Firestore gagal: " + (err?.code || err?.message || "izin"), "warning"); });
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(invNumber)).delete().catch((err) => { window.showToast?.("Hapus lokal OK; sync Firebase gagal: " + (err?.code || err?.message || "izin"), "warning"); });
+                        fdb.collection('verify_docs').doc(invDocKey(invNumber)).delete().catch(() => {});
                     } catch (e) {}
                 }
                 return true;
@@ -3099,7 +3631,7 @@
                 const idx = localBuyerList.findIndex(x => String(x.id) === String(buyerObj.id));
                 if (idx >= 0) localBuyerList[idx] = buyerObj; else localBuyerList.unshift(buyerObj);
                 try { localStorage.setItem('mjm_cloud_buyers_cache_v1', JSON.stringify(localBuyerList)); } catch (e) {}
-                const fdb = getInvFirestore();
+                const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
                         fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('buyers').doc(String(buyerObj.id)).set(buyerObj, { merge: true }).catch(() => {});
@@ -3110,10 +3642,10 @@
             deleteBuyer: async (buyerId) => {
                 localBuyerList = localBuyerList.filter(x => String(x.id) !== String(buyerId));
                 try { localStorage.setItem('mjm_cloud_buyers_cache_v1', JSON.stringify(localBuyerList)); } catch (e) {}
-                const fdb = getInvFirestore();
+                const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
-                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('buyers').doc(String(buyerId)).delete().catch((err) => { window.showToast?.("Hapus lokal OK; sync Firestore gagal: " + (err?.code || err?.message || "izin"), "warning"); });
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('buyers').doc(String(buyerId)).delete().catch((err) => { window.showToast?.("Hapus lokal OK; sync localStore gagal: " + (err?.code || err?.message || "izin"), "warning"); });
                     } catch (e) {}
                 }
                 return true;
@@ -3123,7 +3655,7 @@
                 const idx = localProductList.findIndex(x => String(x.id) === String(prodObj.id));
                 if (idx >= 0) localProductList[idx] = prodObj; else localProductList.unshift(prodObj);
                 try { localStorage.setItem('mjm_cloud_products_cache_v1', JSON.stringify(localProductList)); } catch (e) {}
-                const fdb = getInvFirestore();
+                const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
                         fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('products').doc(String(prodObj.id)).set(prodObj, { merge: true }).catch(() => {});
@@ -3134,10 +3666,10 @@
             deleteProduct: async (productId) => {
                 localProductList = localProductList.filter(x => String(x.id) !== String(productId));
                 try { localStorage.setItem('mjm_cloud_products_cache_v1', JSON.stringify(localProductList)); } catch (e) {}
-                const fdb = getInvFirestore();
+                const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
-                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('products').doc(String(productId)).delete().catch((err) => { window.showToast?.("Hapus lokal OK; sync Firestore gagal: " + (err?.code || err?.message || "izin"), "warning"); });
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('products').doc(String(productId)).delete().catch((err) => { window.showToast?.("Hapus lokal OK; sync localStore gagal: " + (err?.code || err?.message || "izin"), "warning"); });
                     } catch (e) {}
                 }
                 return true;
@@ -3146,7 +3678,7 @@
             setCounter: async (newVal) => {
                 localCounter = newVal;
                 try { localStorage.setItem('mjm_invoice_counter_v1', String(newVal)); } catch (e) {}
-                const fdb = getInvFirestore();
+                const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
                         fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('company_meta').doc('main').set({ counter: newVal }, { merge: true }).catch(() => {});
@@ -3157,7 +3689,7 @@
             saveBankSettings: async (settings) => {
                 localBankSettings = settings;
                 try { localStorage.setItem('mjm_bank_settings_v1', JSON.stringify(settings)); } catch (e) {}
-                const fdb = getInvFirestore();
+                const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
                         fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('company_meta').doc('main').set({ bankSettings: settings }, { merge: true }).catch(() => {});
@@ -3166,23 +3698,8 @@
                 return true;
             }
         };
-
-        
-        (function guardInvoiceRole() {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                if (params.get('view') === 'verify' || params.get('view') === 'pdf') return;
-                const u = params.get('mjm_user') || sessionStorage.getItem('mjm_auth_user_label') || '';
-                if (u && typeof window.isMjmSystemAllowedForUser === 'function' && !window.isMjmSystemAllowedForUser(u, 'invoice')) {
-                    setSessionHint(false);
-                    window.location.replace('https://portal.marindojayamaros.com/?target=absensi');
-                }
-            } catch (e) {}
-        })();
-
-        
-        window.addEventListener('load', () => {
-            try { getInvFirestore(); } catch (e) {}
+window.addEventListener('load', () => {
+            try { getInvlocalStore(); } catch (e) {}
             if (typeof window.initInvoiceAppOnce === 'function') {
                 const appShell = document.getElementById('app-shell-wrap');
                 if (appShell && !appShell.classList.contains('hidden')) window.initInvoiceAppOnce();
@@ -3214,6 +3731,7 @@
             'toggle-dp',
             'toggle-duedate',
             'toggle-po',
+            'toggle-shipping',
             'toggle-mcnet',
             'toggle-netweight',
             'toggle-container-lampiran'
@@ -3226,6 +3744,7 @@
             'toggle-dp': false,
             'toggle-duedate': true,
             'toggle-po': true,
+            'toggle-shipping': true,
             'toggle-mcnet': true,
             'toggle-netweight': true,
             'toggle-container-lampiran': false
@@ -3515,6 +4034,7 @@
                         'toggle-dp': Boolean(document.getElementById('toggle-dp')?.checked),
                         'toggle-duedate': Boolean(document.getElementById('toggle-duedate')?.checked),
                         'toggle-po': Boolean(document.getElementById('toggle-po')?.checked),
+                    'toggle-shipping': Boolean(document.getElementById('toggle-shipping')?.checked),
                         'toggle-mcnet': Boolean(document.getElementById('toggle-mcnet')?.checked),
                         'toggle-netweight': Boolean(document.getElementById('toggle-netweight')?.checked),
                         'toggle-container-lampiran': Boolean(document.getElementById('toggle-container-lampiran')?.checked)
@@ -3594,6 +4114,7 @@
                     });
                     toggleDueDateRow();
                     togglePoRow();
+                toggleShippingSection();
                 }
 
                 if (Array.isArray(draft.items) && draft.items.length > 0) {
@@ -3643,7 +4164,8 @@
         function autoResizeTextarea(el) {
             if (!el) return;
             if (el.closest('#invoice-items-table')) {
-                el.style.height = '28px';
+                el.style.height = 'auto';
+                el.style.height = Math.max(28, el.scrollHeight) + 'px';
                 return;
             }
             el.style.height = 'auto';
@@ -3661,6 +4183,16 @@
             const rowPo = document.getElementById('row-po-number');
             if (rowPo) {
                 rowPo.style.display = showPo ? '' : 'none';
+            }
+        }
+
+        function toggleShippingSection() {
+            const cb = document.getElementById('toggle-shipping');
+            const showShipping = cb ? cb.checked : true;
+            const card = document.getElementById('card-shipping-details');
+            if (card) {
+                card.classList.toggle('hidden', !showShipping);
+                card.style.display = showShipping ? '' : 'none';
             }
         }
 
@@ -3699,6 +4231,7 @@
             updateDueDateDisplayText();
             toggleDueDateRow();
             togglePoRow();
+            toggleShippingSection();
         }
 
         function toggleMcNetColumns() {
@@ -3711,9 +4244,13 @@
                 invoiceItems.forEach(product => {
                     (product.variants || []).forEach(variant => {
                         if (variant.manualNetWeight === undefined || variant.manualNetWeight === null || Number(variant.manualNetWeight) === 0) {
-                            variant.manualNetWeight = (variant.unit === 'Kg' || variant.unit === 'Ton')
-                                ? (Number(variant.qty) || 0)
-                                : (Number(variant.qty) || 0) * (Number(variant.mcNet) || 0);
+                            if (variant.unit === 'Ton') {
+                                variant.manualNetWeight = (Number(variant.qty) || 0) * 1000;
+                            } else if (variant.unit === 'Kg' || variant.unit === 'Ekor') {
+                                variant.manualNetWeight = (Number(variant.qty) || 0);
+                            } else {
+                                variant.manualNetWeight = (Number(variant.qty) || 0) * (Number(variant.mcNet) || 0);
+                            }
                         }
                     });
                 });
@@ -3753,21 +4290,24 @@
         function calculateVariantEffectiveWeight(variant) {
             const qty = Number(variant.qty) || 0;
             const showNetWeight = document.getElementById('toggle-netweight') ? document.getElementById('toggle-netweight').checked : true;
-            if (variant.unit === 'Ekor' || !showNetWeight) {
+            if (!showNetWeight) {
                 return qty;
             }
-            if (variant.unit === 'Kg') {
+            const showNet = document.getElementById('toggle-mcnet') ? document.getElementById('toggle-mcnet').checked : true;
+            if (!showNet) {
+                if (variant.manualNetWeight !== undefined && variant.manualNetWeight !== null) {
+                    return Number(variant.manualNetWeight) || 0;
+                }
+                return variant.unit === 'Ton' ? qty * 1000 : qty;
+            }
+            if (variant.unit === 'Ekor' || variant.unit === 'Kg') {
                 return qty;
             }
             if (variant.unit === 'Ton') {
                 return qty * 1000;
             }
-            const showNet = document.getElementById('toggle-mcnet') ? document.getElementById('toggle-mcnet').checked : true;
             const net = Number(variant.mcNet) || 0;
-            if (showNet) {
-                return qty * net;
-            }
-            return variant.manualNetWeight !== undefined ? (Number(variant.manualNetWeight) || 0) : qty;
+            return qty * net;
         }
 
         function calculateVariantRowTotal(variant) {
@@ -3971,6 +4511,7 @@
                 chk_due: 'Jatuh Tempo',
                 chk_net: 'Tampilkan Net',
                 chk_netweight: 'Tampilkan Net Weight',
+                chk_shipping: 'Pengiriman & Cold Chain',
                 chk_container: 'Lampiran Kontainer',
                 lamp_total_qty: 'Total Jumlah Muatan',
                 buyer_add_title: 'Tambah Buyer Baru',
@@ -4194,6 +4735,7 @@
                 chk_due: 'Due Date',
                 chk_net: 'Show Net',
                 chk_netweight: 'Show Net Weight',
+                chk_shipping: 'Shipping & Cold Chain',
                 chk_container: 'Container Attachment',
                 lamp_total_qty: 'Total Loading Quantity',
                 buyer_add_title: 'Add New Buyer',
@@ -4472,7 +5014,7 @@
                     renderContainerLampiranTable();
                 }
                 document.querySelectorAll('#container-lampiran-section textarea').forEach(ta => autoResizeTextarea(ta));
-                lucide.createIcons();
+                if (window.lucide) window.lucide.createIcons();
             } else {
                 section.classList.add('hidden');
             }
@@ -4507,9 +5049,18 @@
             if (lampiranNoEl && shipNotesEl && lampiranNoEl.value !== shipNotesEl.value) {
                 lampiranNoEl.value = shipNotesEl.value;
             }
+            resizeLampiranContainerInput(lampiranNoEl ? lampiranNoEl.value : '');
             if (lampiranNoPrintEl && lampiranNoEl) {
                 lampiranNoPrintEl.textContent = (lampiranNoEl.value || '').trim() || '-';
             }
+        }
+
+        function resizeLampiranContainerInput(val) {
+            const el = document.getElementById('lampiran-container-no');
+            if (!el) return;
+            const textLen = String(val || '').trim().length;
+            const targetCh = textLen > 0 ? Math.min(36, Math.max(2, textLen + 0.5)) : 1.5;
+            el.style.width = targetCh + 'ch';
         }
 
         function syncContainerNoFromInvoice(val) {
@@ -4518,6 +5069,7 @@
             if (lampiranNoEl && lampiranNoEl.value !== val) {
                 lampiranNoEl.value = val;
             }
+            resizeLampiranContainerInput(val);
             if (lampiranNoPrintEl) {
                 lampiranNoPrintEl.textContent = (val || '').trim() || '-';
             }
@@ -4529,6 +5081,7 @@
             if (shipNotesEl && shipNotesEl.value !== val) {
                 shipNotesEl.value = val;
             }
+            resizeLampiranContainerInput(val);
             if (lampiranNoPrintEl) {
                 lampiranNoPrintEl.textContent = (val || '').trim() || '-';
             }
@@ -4669,7 +5222,7 @@
             updateContainerLampiranTotal();
             syncContainerLampiranMeta();
             syncTablePrintCorners();
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function updateContainerRow(idx, field, value) {
@@ -4908,6 +5461,9 @@
             toggleDueDateRow();
             document.getElementById('toggle-po').checked = inv.includePo !== undefined ? Boolean(inv.includePo) : true;
             togglePoRow();
+            const toggleShipEl = document.getElementById('toggle-shipping');
+            if (toggleShipEl) toggleShipEl.checked = inv.includeShipping !== undefined ? Boolean(inv.includeShipping) : true;
+            toggleShippingSection();
             const toggleMcNetEl = document.getElementById('toggle-mcnet');
             if (toggleMcNetEl) toggleMcNetEl.checked = inv.includeMcNet !== undefined ? Boolean(inv.includeMcNet) : true;
             const toggleNetWeightEl = document.getElementById('toggle-netweight');
@@ -5156,7 +5712,7 @@
             }
 
             renderItemsTable();
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function formatCurrency(num, currency = getCurrentCurrency()) {
@@ -5263,6 +5819,7 @@
             onChecklistOptionChange();
             toggleDueDateRow();
             togglePoRow();
+            toggleShippingSection();
             toggleMcNetColumns();
             toggleNetWeightColumns();
             toggleContainerLampiran();
@@ -5415,7 +5972,7 @@
                         <td rowspan="${rowSpan}" class="product-merged-cell col-compact-num py-1 px-2 text-center font-semibold text-slate-600 border border-slate-300 align-middle whitespace-nowrap">${pIdx + 1}</td>
                         <td rowspan="${rowSpan}" class="product-merged-cell col-desc py-1 px-2 text-center border border-slate-300 align-middle">
                             <div class="flex items-center justify-center gap-1.5">
-                                <textarea rows="1" placeholder="${isEn ? 'Product name...' : 'Nama produk...'}" oninput="autoResizeTextarea(this); resizeTableInput(this, 14); updateProductName(${pIdx}, this.value)" style="width: ${descLen}ch; height: 28px;" class="no-print table-field-input min-w-[120px] max-w-full px-2 py-1 font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 text-center overflow-hidden">${escapeHtml(product.name)}</textarea>
+                                <textarea rows="1" placeholder="${isEn ? 'Product name...' : 'Nama produk...'}" oninput="autoResizeTextarea(this); resizeTableInput(this, 14); updateProductName(${pIdx}, this.value)" style="width: ${descLen}ch; height: 28px;" class="no-print table-field-input min-w-[120px] max-w-full px-2 py-1 font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-400 text-center resize-y">${escapeHtml(product.name)}</textarea>
                                 <button type="button" onclick="addVariantToProduct(${pIdx})" class="no-print shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9.5px] font-bold text-ocean-700 bg-ocean-50 hover:bg-ocean-100 border border-ocean-200/80 leading-none transition cursor-pointer" title="${isEn ? 'Add Spec/Size detail under this product' : 'Tambah rincian Spec/Size di bawah produk ini'}">
                                     <i data-lucide="plus" class="w-2.5 h-2.5"></i>
                                     <span>Size</span>
@@ -5453,21 +6010,21 @@
                             }
                         </td>
                         <td id="row-netweight-${pIdx}-${vIdx}" style="${netWeightDisplayStyle}" class="col-netweight py-1 px-2 text-center font-medium text-slate-700 border border-slate-300 align-middle whitespace-nowrap">
-                            ${(!showNet && variant.unit !== 'Kg' && variant.unit !== 'Ton' && variant.unit !== 'Ekor')
+                            ${!showNet
                                 ? `<div class="no-print inline-flex items-center justify-center gap-1">
                                        <input type="number" value="${displayManualNetWeight}" placeholder="0" min="0" step="any" oninput="resizeTableInput(this, 5); updateVariant(${pIdx}, ${vIdx}, 'manualNetWeight', this.value)" style="width: ${manualNwLen}ch;" class="table-field-input min-w-[5ch] max-w-[14ch] px-1.5 py-1 text-center font-medium text-slate-800 placeholder:text-slate-300">
-                                       <span class="text-slate-600">Kg</span>
+                                       <span class="text-slate-600">${variant.unit === 'Ekor' ? 'Ekor' : 'Kg'}</span>
                                    </div>
-                                   <div class="print-mirror-text hidden text-center font-medium text-slate-700 whitespace-nowrap">${formatWeightNumber(rowWeight)} Kg</div>`
+                                   <div class="print-mirror-text hidden text-center font-medium text-slate-700 whitespace-nowrap">${variant.unit === 'Ekor' ? `${formatWeightNumber(rowWeight)} Ekor` : `${formatWeightNumber(rowWeight)} Kg`}</div>`
                                 : `<span class="netweight-static-val">${variant.unit === 'Ekor' ? `${formatWeightNumber(rowWeight)} Ekor` : `${formatWeightNumber(rowWeight)} Kg`}</span>`
                             }
                         </td>
-                        <td id="row-grossweight-${pIdx}-${vIdx}" style="${grossWeightDisplayStyle}" class="col-grossweight ${showGrossWeight ? '' : 'hidden'} py-1 px-2 text-center font-medium text-slate-700 border border-slate-300 align-middle whitespace-nowrap">
-                            <div class="no-print inline-flex items-center justify-center gap-1">
-                                <input type="number" value="${displayGross}" placeholder="0" min="0" step="any" oninput="resizeTableInput(this, 5); updateVariant(${pIdx}, ${vIdx}, 'grossWeight', this.value)" style="width: ${grossLen}ch;" class="table-field-input min-w-[5ch] max-w-[14ch] px-1.5 py-1 text-center font-medium text-slate-800 placeholder:text-slate-300">
-                                <span class="text-slate-600">Kg</span>
+                        <td id="row-grossweight-${pIdx}-${vIdx}" style="${grossWeightDisplayStyle}" class="col-grossweight ${showGrossWeight ? '' : 'hidden'} py-1 px-2 text-right font-medium text-slate-700 border border-slate-300 align-middle whitespace-nowrap">
+                            <div class="no-print flex items-center justify-end gap-1 w-full">
+                                <input type="number" value="${displayGross}" placeholder="0" min="0" step="any" oninput="resizeTableInput(this, 5); updateVariant(${pIdx}, ${vIdx}, 'grossWeight', this.value)" style="width: ${grossLen}ch;" class="table-field-input min-w-[5ch] max-w-[14ch] px-1.5 py-1 text-right font-medium text-slate-800 placeholder:text-slate-300">
+                                <span class="text-slate-600 shrink-0">${variant.unit === 'Ekor' ? 'Ekor' : 'Kg'}</span>
                             </div>
-                            <div class="print-mirror-text hidden text-center font-medium text-slate-700 whitespace-nowrap">${formatWeightNumber(grossVal)} Kg</div>
+                            <div class="print-mirror-text hidden text-right font-medium text-slate-700 whitespace-nowrap">${variant.unit === 'Ekor' ? `${formatWeightNumber(grossVal)} Ekor` : `${formatWeightNumber(grossVal)} Kg`}</div>
                         </td>
                         <td style="${priceDisplayStyle}" class="col-price ${showPriceCols ? '' : 'hidden'} py-1 px-2 border border-slate-300 align-middle whitespace-nowrap">
                             <div class="no-print flex items-center justify-between gap-2 w-full">
@@ -5502,7 +6059,7 @@
             });
 
             syncTablePrintCorners();
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
             recalculateAll();
         }
 
@@ -5615,7 +6172,9 @@
                 const grossVal = Number(variant.grossWeight) || 0;
                 const mirrorDiv = grossCell.querySelector('.print-mirror-text');
                 if (mirrorDiv) {
-                    mirrorDiv.textContent = `${formatWeightNumber(grossVal)} Kg`;
+                    mirrorDiv.textContent = variant.unit === 'Ekor'
+                        ? `${formatWeightNumber(grossVal)} Ekor`
+                        : `${formatWeightNumber(grossVal)} Kg`;
                 }
             }
 
@@ -5872,7 +6431,8 @@
                     const amountEl = document.getElementById('receipt-amount-display');
                     if (amountEl) amountEl.textContent = formatCurrency(receiptVal, currency);
                 } else {
-                    terbilangEl.textContent = formatTerbilangWithCurrency(grandTotal, currency);
+                    const terbilangAmount = (includeDp && dpAmount > 0 && balanceDue > 0) ? balanceDue : grandTotal;
+                    terbilangEl.textContent = formatTerbilangWithCurrency(terbilangAmount, currency);
                 }
             }
 
@@ -6143,6 +6703,9 @@
 
             try {
                 await window.CloudBridge.saveBuyer(buyerData);
+                updateBuyerBadge();
+                populateBuyerDropdown(buyerData?.id || "");
+                renderBuyersTable();
                 resetBuyerForm();
                 showToast(existingById ? `Data buyer "${name}" diperbarui!` : `Buyer "${name}" ditambahkan!`, 'success');
             } catch (err) {
@@ -6165,7 +6728,7 @@
             `;
             document.getElementById('buyer-submit-text').textContent = 'Simpan Perubahan';
             document.getElementById('btn-cancel-edit-buyer').classList.remove('hidden');
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
             document.getElementById('buyer-form-name').focus();
         }
 
@@ -6178,7 +6741,7 @@
             `;
             document.getElementById('buyer-submit-text').textContent = 'Simpan ke Database';
             document.getElementById('btn-cancel-edit-buyer').classList.add('hidden');
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function useBuyerInInvoice(buyerId) {
@@ -6263,7 +6826,7 @@
                 tbody.appendChild(tr);
             });
 
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         // =====================================================================
@@ -6372,6 +6935,9 @@
 
             try {
                 await window.CloudBridge.saveProduct(prodData);
+                updateProductBadge();
+                populateProductDropdown(prodData?.id || "");
+                renderProductsTable();
                 resetProductForm();
                 showToast(existing ? `Produk "${name}" diperbarui!` : `Produk "${name}" ditambahkan ke katalog!`, 'success');
             } catch (err) {
@@ -6397,7 +6963,7 @@
             `;
             document.getElementById('product-submit-text').textContent = 'Simpan Perubahan';
             document.getElementById('btn-cancel-edit-product').classList.remove('hidden');
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
             document.getElementById('product-form-name').focus();
         }
 
@@ -6411,7 +6977,7 @@
             `;
             document.getElementById('product-submit-text').textContent = 'Simpan ke Katalog';
             document.getElementById('btn-cancel-edit-product').classList.add('hidden');
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function deleteProductRecord(productId) {
@@ -6491,7 +7057,7 @@
                 tbody.appendChild(tr);
             });
 
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         // =====================================================================
@@ -6576,6 +7142,7 @@
                 invDueDate: document.getElementById('inv-due-date')?.value || '',
                 includeDueDate: Boolean(document.getElementById('toggle-duedate')?.checked),
                 includePo: Boolean(document.getElementById('toggle-po')?.checked),
+                includeShipping: document.getElementById('toggle-shipping') ? Boolean(document.getElementById('toggle-shipping').checked) : true,
                 includeMcNet: Boolean(document.getElementById('toggle-mcnet')?.checked),
                 includeNetWeight: Boolean(document.getElementById('toggle-netweight')?.checked),
                 includeDiscount: Boolean(document.getElementById('toggle-discount')?.checked),
@@ -7060,15 +7627,85 @@
             } catch (e) {}
         })();
 
+        
+        
+        const DASHBOARD_I18N = {
+            id: {
+                dash_title: 'Dashboard',
+                dash_sub: 'Ringkasan cepat invoice, data buyer, dan katalog produk.',
+                dash_btn_new: 'Buat Invoice Baru',
+                dash_btn_rekap: 'Buka Rekapitulasi',
+                dash_stat_rekap: 'Total Invoice Tersimpan',
+                dash_stat_unpaid: 'Belum Lunas / DP',
+                dash_stat_buyers: 'Database Buyer',
+                dash_stat_products: 'Master Produk',
+                dash_recent: 'Invoice Terbaru',
+                dash_view_all: 'Lihat Semua'
+            },
+            en: {
+                dash_title: 'Dashboard',
+                dash_sub: 'Quick summary of invoices, buyer database, and product catalog.',
+                dash_btn_new: 'New Invoice',
+                dash_btn_rekap: 'Open Recap',
+                dash_stat_rekap: 'Saved Invoices',
+                dash_stat_unpaid: 'Unpaid / Partial',
+                dash_stat_buyers: 'Buyer Database',
+                dash_stat_products: 'Product Catalog',
+                dash_recent: 'Recent Invoices',
+                dash_view_all: 'View All'
+            }
+        };
+        function applyDashboardLanguage(lang) {
+            const dict = DASHBOARD_I18N[lang === 'en' ? 'en' : 'id'] || DASHBOARD_I18N.id;
+            document.querySelectorAll('#view-dashboard [data-inv-i18n]').forEach(el => {
+                const k = el.getAttribute('data-inv-i18n');
+                if (k && dict[k]) el.textContent = dict[k];
+            });
+        }
+
+        function renderDashboardSummary() {
+            const rekap = typeof getRekapList === 'function' ? getRekapList() : [];
+            const buyers = typeof getBuyersList === 'function' ? getBuyersList() : [];
+            const products = typeof getProductsList === 'function' ? getProductsList() : [];
+            const unpaid = rekap.filter(x => x.status !== 'Lunas').length;
+
+            const elR = document.getElementById('dash-stat-rekap');
+            const elU = document.getElementById('dash-stat-unpaid');
+            const elB = document.getElementById('dash-stat-buyers');
+            const elP = document.getElementById('dash-stat-products');
+            if (elR) elR.textContent = String(rekap.length);
+            if (elU) elU.textContent = String(unpaid);
+            if (elB) elB.textContent = String(buyers.length);
+            if (elP) elP.textContent = String(products.length);
+
+            const tbody = document.getElementById('dash-recent-tbody');
+            if (!tbody) return;
+            if (!rekap.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada invoice tersimpan.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rekap.slice(0, 5).map(inv => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-semibold text-navy-950">${escapeHtml(inv.invNumber || '-')}</td>
+                    <td class="py-2.5 px-3 text-slate-700">${escapeHtml(inv.custName || '-')}</td>
+                    <td class="py-2.5 px-3 text-slate-500">${escapeHtml(inv.invDate || '-')}</td>
+                    <td class="py-2.5 px-3 text-center font-semibold">${escapeHtml(inv.status || 'Belum Lunas')}</td>
+                    <td class="py-2.5 px-3 text-right font-mono">${escapeHtml(formatCurrencyValue ? formatCurrencyValue(inv.grandTotal || 0, inv.currency || 'IDR') : String(inv.grandTotal || 0))}</td>
+                </tr>
+            `).join('');
+        }
+
         function switchTab(tabName) {
             if (window.innerWidth < 1024) window.toggleMobileSidebar?.(false);
             const views = {
+                dashboard: document.getElementById('view-dashboard'),
                 editor: document.getElementById('view-editor'),
                 buyers: document.getElementById('view-buyers'),
                 products: document.getElementById('view-products'),
                 rekap: document.getElementById('view-rekap')
             };
             const buttons = {
+                dashboard: document.getElementById('tab-btn-dashboard'),
                 editor: document.getElementById('tab-btn-editor'),
                 buyers: document.getElementById('tab-btn-buyers'),
                 products: document.getElementById('tab-btn-products'),
@@ -7082,7 +7719,7 @@
 
             Object.entries(buttons).forEach(([key, btn]) => {
                 if (!btn) return;
-                const isCountBtn = key !== 'editor';
+                const isCountBtn = key === 'buyers' || key === 'products' || key === 'rekap';
                 const baseLayout = isCountBtn ? 'justify-between' : 'gap-2.5';
                 if (key === tabName) {
                     btn.className = `w-full flex items-center ${baseLayout} px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500/25 text-white border-l-2 border-sky-400 shadow-xs transition cursor-pointer text-left`;
@@ -7100,7 +7737,7 @@
             if (tabName === 'buyers') renderBuyersTable();
             if (tabName === 'products') renderProductsTable();
             if (tabName === 'rekap') renderRekapTable();
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function refreshPageApp() {
@@ -7195,7 +7832,31 @@
             params.set('view', 'verify');
             if (invNumber) params.set('doc', invNumber);
             params.set('mode', docMode);
-            return `${baseUrl}?${params.toString()}`;
+            let hashStr = '';
+            try {
+                const totals = typeof recalculateAll === 'function' ? recalculateAll() : {};
+                const includeDp = Boolean(document.getElementById('toggle-dp')?.checked);
+                const payloadObj = {
+                    invNumber,
+                    mode: docMode,
+                    invDate: document.getElementById('inv-date-display')?.value || document.getElementById('inv-date')?.value || '',
+                    custName: (document.getElementById('cust-name')?.value || '').trim(),
+                    poNumber: (document.getElementById('po-number')?.value || '').trim(),
+                    shipNotes: (document.getElementById('ship-notes')?.value || '').trim(),
+                    currency: totals.currency || (typeof getCurrentCurrency === 'function' ? getCurrentCurrency() : 'IDR'),
+                    grandTotal: Number(totals.grandTotal) || 0,
+                    dpAmount: includeDp ? (Number(totals.dpAmount) || 0) : 0,
+                    balanceDue: includeDp ? (Number(totals.balanceDue) || 0) : 0,
+                    status: document.getElementById('inv-status')?.value || 'Belum Lunas',
+                    signName: (document.getElementById('sign-name')?.value || '').trim(),
+                    signTitle: (document.getElementById('sign-title')?.value || '').trim()
+                };
+                const jsonStr = JSON.stringify(payloadObj);
+                const b64 = btoa(unescape(encodeURIComponent(jsonStr)))
+                    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                hashStr = `#payload=${b64}`;
+            } catch (e) {}
+            return `${baseUrl}?${params.toString()}${hashStr}`;
         }
 
         function updateElectronicSignatureQR() {
@@ -7231,6 +7892,7 @@
                     invDueDate: document.getElementById('inv-due-date')?.value || '',
                     includeDueDate: Boolean(document.getElementById('toggle-duedate')?.checked),
                     includePo: Boolean(document.getElementById('toggle-po')?.checked),
+                includeShipping: document.getElementById('toggle-shipping') ? Boolean(document.getElementById('toggle-shipping').checked) : true,
                     includeMcNet: Boolean(document.getElementById('toggle-mcnet')?.checked),
                     includeNetWeight: Boolean(document.getElementById('toggle-netweight')?.checked),
                     includeDiscount: Boolean(document.getElementById('toggle-discount')?.checked),
@@ -7403,6 +8065,139 @@
             return null;
         };
 
+        window.renderVerifyScreen = function() {
+            const screen = document.getElementById('cloud-verify-screen');
+            if (!screen) return;
+            document.body?.classList.add('cloud-verify-view');
+            document.getElementById('login-screen')?.classList.add('hidden');
+            document.getElementById('app-shell-wrap')?.classList.add('hidden');
+            screen.classList.remove('hidden');
+            screen.classList.add('flex');
+
+            const params = new URLSearchParams(window.location.search);
+            const fallbackNo = params.get('doc') || params.get('inv') || '-';
+            const fallbackMode = (params.get('mode') || 'INVOICE').toUpperCase();
+            let doc = window.parseVerifyDocFromUrl?.();
+            const fillVerifyDetails = (d, isCloudLive = false) => {
+                const b = document.getElementById('verify-status-banner');
+                const t = document.getElementById('verify-status-title');
+                const s = document.getElementById('verify-status-sub');
+                if (!d) return;
+                if (b) b.className = 'flex items-center gap-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200';
+                if (t) { t.textContent = isCloudLive ? 'Terverifikasi Cloud (Live)' : 'Dokumen Resmi Terverifikasi'; t.className = 'text-xs font-extrabold text-emerald-900 uppercase tracking-wide'; }
+                if (s) { s.textContent = isCloudLive ? 'Cocok dengan database resmi Firebase PT Marindo Jaya Maros.' : 'Data cocok dengan tanda tangan elektronik QR.'; s.className = 'text-[11px] text-emerald-700 mt-0.5'; }
+                const ml = String(d.mode || fallbackMode).replace(/_/g, ' ').toUpperCase();
+                const c = d.currency || 'IDR';
+                document.getElementById('verify-doc-mode').textContent = ml;
+                document.getElementById('verify-doc-number').textContent = d.invNumber || fallbackNo;
+                document.getElementById('verify-doc-date').textContent = d.invDate || '-';
+                document.getElementById('verify-doc-cust').textContent = d.custName || '-';
+                const rp = document.getElementById('verify-row-po');
+                if (rp && (d.poNumber || '').trim()) { rp.classList.remove('hidden'); rp.classList.add('flex'); document.getElementById('verify-doc-po').textContent = d.poNumber; }
+                const rc = document.getElementById('verify-row-cont');
+                if (rc && (d.shipNotes || '').trim()) { rc.classList.remove('hidden'); rc.classList.add('flex'); document.getElementById('verify-doc-cont').textContent = d.shipNotes; }
+                const rt = document.getElementById('verify-row-total');
+                if (ml === 'PACKING LIST') rt?.classList.add('hidden');
+                else {
+                    rt?.classList.remove('hidden');
+                    const fmt = (typeof formatCurrency === 'function') ? formatCurrency(d.grandTotal || 0, c) : `${c} ${d.grandTotal || 0}`;
+                    document.getElementById('verify-doc-total').textContent = fmt;
+                    const rb = document.getElementById('verify-row-balance');
+                    if (rb && Number(d.dpAmount) > 0 && Number(d.balanceDue) > 0) {
+                        rb.classList.remove('hidden'); rb.classList.add('flex');
+                        document.getElementById('verify-doc-balance').textContent = (typeof formatCurrency === 'function') ? formatCurrency(d.balanceDue, c) : `${c} ${d.balanceDue}`;
+                    }
+                }
+                const se = document.getElementById('verify-doc-status');
+                if (se) {
+                    const st = d.status || 'Belum Lunas';
+                    se.textContent = st;
+                    se.className = st === 'Lunas' ? 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800'
+                        : st === 'DP / Sebagian' ? 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-sky-100 text-sky-800'
+                        : 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800';
+                }
+                const sg = [d.signName, d.signTitle].filter(Boolean).join(' — ');
+                const rsg = document.getElementById('verify-row-signer');
+                if (rsg && sg) { rsg.classList.remove('hidden'); rsg.classList.add('flex'); document.getElementById('verify-doc-signer').textContent = sg; }
+                if (window.lucide) window.lucide.createIcons();
+            };
+            if (fallbackNo && fallbackNo !== '-') {
+                const fdb = typeof getInvlocalStore === 'function' ? getInvlocalStore() : null;
+                if (fdb) {
+                    fdb.collection('verify_docs').doc(invDocKey(fallbackNo)).get().then((snap) => {
+                        if (snap && snap.exists) fillVerifyDetails(snap.data(), true);
+                    }).catch(() => {});
+                }
+            }
+
+            const banner = document.getElementById('verify-status-banner');
+            const titleEl = document.getElementById('verify-status-title');
+            const subEl = document.getElementById('verify-status-sub');
+
+            if (!doc) {
+                if (banner) {
+                    banner.className = 'flex items-center gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200';
+                }
+                if (titleEl) { titleEl.textContent = 'Data Rincian Tidak Ditemukan'; titleEl.className = 'text-xs font-extrabold text-amber-900 uppercase tracking-wide'; }
+                if (subEl) { subEl.textContent = 'Nomor dokumen tercatat, tetapi payload QR tidak lengkap atau belum tersimpan di perangkat ini.'; subEl.className = 'text-[11px] text-amber-700 mt-0.5'; }
+                document.getElementById('verify-doc-mode').textContent = fallbackMode.replace(/_/g, ' ');
+                document.getElementById('verify-doc-number').textContent = fallbackNo;
+                if (window.lucide) window.lucide.createIcons();
+                return;
+            }
+
+            const modeLabel = String(doc.mode || fallbackMode).replace(/_/g, ' ').toUpperCase();
+            const curr = doc.currency || 'IDR';
+            document.getElementById('verify-doc-mode').textContent = modeLabel;
+            document.getElementById('verify-doc-number').textContent = doc.invNumber || fallbackNo;
+            document.getElementById('verify-doc-date').textContent = doc.invDate || '-';
+            document.getElementById('verify-doc-cust').textContent = doc.custName || '-';
+
+            const rowPo = document.getElementById('verify-row-po');
+            if (rowPo && (doc.poNumber || '').trim()) {
+                rowPo.classList.remove('hidden'); rowPo.classList.add('flex');
+                document.getElementById('verify-doc-po').textContent = doc.poNumber;
+            }
+            const rowCont = document.getElementById('verify-row-cont');
+            if (rowCont && (doc.shipNotes || '').trim()) {
+                rowCont.classList.remove('hidden'); rowCont.classList.add('flex');
+                document.getElementById('verify-doc-cont').textContent = doc.shipNotes;
+            }
+            const rowTotal = document.getElementById('verify-row-total');
+            if (modeLabel === 'PACKING LIST') {
+                rowTotal?.classList.add('hidden');
+            } else {
+                const fmt = (typeof formatCurrency === 'function') ? formatCurrency(doc.grandTotal || 0, curr) : `${curr} ${doc.grandTotal || 0}`;
+                document.getElementById('verify-doc-total').textContent = fmt;
+                const rowBal = document.getElementById('verify-row-balance');
+                if (rowBal && Number(doc.dpAmount) > 0 && Number(doc.balanceDue) > 0) {
+                    rowBal.classList.remove('hidden'); rowBal.classList.add('flex');
+                    document.getElementById('verify-doc-balance').textContent = (typeof formatCurrency === 'function')
+                        ? formatCurrency(doc.balanceDue, curr)
+                        : `${curr} ${doc.balanceDue}`;
+                }
+            }
+            const stEl = document.getElementById('verify-doc-status');
+            if (stEl) {
+                const st = doc.status || 'Belum Lunas';
+                stEl.textContent = st;
+                if (st === 'Lunas') {
+                    stEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800';
+                } else if (st === 'DP / Sebagian') {
+                    stEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-sky-100 text-sky-800';
+                } else {
+                    stEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800';
+                }
+            }
+            const signer = [doc.signName, doc.signTitle].filter(Boolean).join(' — ');
+            const rowSigner = document.getElementById('verify-row-signer');
+            if (rowSigner && signer) {
+                rowSigner.classList.remove('hidden'); rowSigner.classList.add('flex');
+                document.getElementById('verify-doc-signer').textContent = signer;
+            }
+            if (window.lucide) window.lucide.createIcons();
+        };
+
         function printInvoiceDocument() {
             if (isPrintInProgress) return;
             isPrintInProgress = true;
@@ -7520,10 +8315,58 @@
 
             updateActiveChecklistCount();
             initAutoResizeTextareas();
-            if (typeof switchTab === 'function') switchTab('editor');
+            if (window.__MJM_VERIFY_MODE__) {
+                if (typeof window.renderVerifyScreen === 'function') window.renderVerifyScreen();
+                return;
+            }
+            const fbAuthBoot = typeof getInvFirebaseAuth === 'function' ? getInvFirebaseAuth() : null;
+            if (fbAuthBoot) {
+                fbAuthBoot.onAuthStateChanged((fbUser) => {
+                    if (fbUser && !window.__MJM_VERIFY_MODE__) {
+                        currentUser = fbUser;
+                        const label = fbUser.displayName || (fbUser.email || '').split('@')[0] || 'User';
+                        try { sessionStorage.setItem(INV_AUTH_SESSION_KEY, label); } catch (e) {}
+                        if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
+                        if (typeof syncInvFromCloudOnce === 'function') syncInvFromCloudOnce();
+                    }
+                });
+            }
+            if (typeof getInvlocalStore === 'function') getInvlocalStore();
+            if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
+            if (typeof switchTab === 'function') switchTab('dashboard');
             else document.getElementById('view-editor')?.classList.remove('hidden');
             if (window.lucide) window.lucide.createIcons();
         });
+    
+        (function bindDashboardLanguageSwitch() {
+            const origApply = typeof window.applyInvoiceLanguage === 'function' ? window.applyInvoiceLanguage : null;
+            window.applyInvoiceLanguage = function(lang) {
+                const resolved = (lang === 'en' || lang === 'id')
+                    ? lang
+                    : (typeof invoiceLang !== 'undefined' && invoiceLang === 'en' ? 'en' : 'id');
+                invoiceLang = resolved;
+                window.invoiceLang = resolved;
+                if (origApply) {
+                    try { origApply(resolved); } catch (e) {}
+                }
+                try { applyDashboardLanguage(resolved); } catch (e) {}
+                document.querySelectorAll('.inv-lang-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-inv-lang') === resolved;
+                    btn.className = active
+                        ? 'inv-lang-btn px-2 h-7 rounded-md bg-sky-700 text-white shadow-2xs transition cursor-pointer'
+                        : 'inv-lang-btn px-2 h-7 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                });
+            };
+            window.setInvoiceLanguage = function(lang) {
+                const resolved = lang === 'en' ? 'en' : 'id';
+                invoiceLang = resolved;
+                window.invoiceLang = resolved;
+                try { localStorage.setItem('mjm_landing_lang', resolved); } catch (e) {}
+                window.applyInvoiceLanguage(resolved);
+                window.showToast?.(resolved === 'en' ? 'Language switched to English (EN)' : 'Bahasa diubah ke Indonesia (ID)', 'info');
+            };
+        })();
+
     </script>
 </body>
 </html>
