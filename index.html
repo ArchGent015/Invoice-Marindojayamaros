@@ -1578,10 +1578,6 @@
                     </div>
                 </div>
 
-                <button type="button" onclick="window.location.href = window.location.origin + window.location.pathname;" class="w-full py-2.5 px-4 rounded-lg bg-[#06182c] hover:bg-[#0c2745] text-white text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
-                    <i data-lucide="arrow-left" class="w-4 h-4 text-sky-400"></i>
-                    <span>Buka Sistem Invoice</span>
-                </button>
             </div>
 
             <!-- Footer -->
@@ -7823,7 +7819,7 @@ window.addEventListener('load', () => {
 
         function getDocumentPdfShareUrl() {
             const invNumber = (document.getElementById('inv-number')?.value || '').trim();
-            const docMode = document.getElementById('doc-mode-select')?.value || 'INVOICE';
+            const docMode = (document.getElementById('doc-mode-select')?.value || 'INVOICE').trim();
             const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
             const baseUrl = isHttp
                 ? (window.location.origin + window.location.pathname)
@@ -7831,32 +7827,8 @@ window.addEventListener('load', () => {
             const params = new URLSearchParams();
             params.set('view', 'verify');
             if (invNumber) params.set('doc', invNumber);
-            params.set('mode', docMode);
-            let hashStr = '';
-            try {
-                const totals = typeof recalculateAll === 'function' ? recalculateAll() : {};
-                const includeDp = Boolean(document.getElementById('toggle-dp')?.checked);
-                const payloadObj = {
-                    invNumber,
-                    mode: docMode,
-                    invDate: document.getElementById('inv-date-display')?.value || document.getElementById('inv-date')?.value || '',
-                    custName: (document.getElementById('cust-name')?.value || '').trim(),
-                    poNumber: (document.getElementById('po-number')?.value || '').trim(),
-                    shipNotes: (document.getElementById('ship-notes')?.value || '').trim(),
-                    currency: totals.currency || (typeof getCurrentCurrency === 'function' ? getCurrentCurrency() : 'IDR'),
-                    grandTotal: Number(totals.grandTotal) || 0,
-                    dpAmount: includeDp ? (Number(totals.dpAmount) || 0) : 0,
-                    balanceDue: includeDp ? (Number(totals.balanceDue) || 0) : 0,
-                    status: document.getElementById('inv-status')?.value || 'Belum Lunas',
-                    signName: (document.getElementById('sign-name')?.value || '').trim(),
-                    signTitle: (document.getElementById('sign-title')?.value || '').trim()
-                };
-                const jsonStr = JSON.stringify(payloadObj);
-                const b64 = btoa(unescape(encodeURIComponent(jsonStr)))
-                    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-                hashStr = `#payload=${b64}`;
-            } catch (e) {}
-            return `${baseUrl}?${params.toString()}${hashStr}`;
+            if (docMode && docMode !== 'INVOICE') params.set('mode', docMode);
+            return `${baseUrl}?${params.toString()}`;
         }
 
         function updateElectronicSignatureQR() {
@@ -7866,7 +7838,7 @@ window.addEventListener('load', () => {
             box.title = url;
             if (typeof window.qrcode === 'function') {
                 try {
-                    const qr = window.qrcode(0, 'M');
+                    const qr = window.qrcode(0, 'L');
                     qr.addData(url);
                     qr.make();
                     const dataUrl = qr.createDataURL(4, 0);
