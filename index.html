@@ -2191,28 +2191,32 @@
 
                 <div id="verify-details-box" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5 text-xs">
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-slate-500">Jenis Dokumen</span>
+                        <span class="text-slate-500 whitespace-nowrap shrink-0">Jenis Dokumen</span>
                         <span id="verify-doc-mode" class="font-bold text-navy-950 uppercase">-</span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-slate-500">No. Dokumen</span>
+                        <span class="text-slate-500 whitespace-nowrap shrink-0">No. Dokumen</span>
                         <span id="verify-doc-number" class="font-bold text-sky-700 font-mono">-</span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-slate-500">Tanggal Terbit</span>
+                        <span class="text-slate-500 whitespace-nowrap shrink-0">Tanggal Terbit</span>
                         <span id="verify-doc-date" class="font-semibold text-slate-800">-</span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-slate-500">Buyer / Customer</span>
+                        <span class="text-slate-500 whitespace-nowrap shrink-0">Buyer / Customer</span>
                         <span id="verify-doc-cust" class="font-semibold text-slate-800 text-right">-</span>
                     </div>
                     <div id="verify-row-po" class="hidden items-center justify-between gap-3">
-                        <span class="text-slate-500">No. PO / Ref</span>
+                        <span class="text-slate-500 whitespace-nowrap shrink-0">No. PO / Ref</span>
                         <span id="verify-doc-po" class="font-semibold text-slate-800 text-right">-</span>
                     </div>
                     <div id="verify-row-cont" class="hidden items-center justify-between gap-3">
-                        <span class="text-slate-500">No. Kontainer / Seal</span>
-                        <span id="verify-doc-cont" class="font-semibold text-slate-800 text-right">-</span>
+                        <span class="text-slate-500 whitespace-nowrap shrink-0">No. Kontainer</span>
+                        <span id="verify-doc-cont" class="font-semibold text-slate-800 text-right font-mono text-[11.5px] whitespace-nowrap">-</span>
+                    </div>
+                    <div id="verify-row-seal" class="hidden items-center justify-between gap-3">
+                        <span class="text-slate-500 whitespace-nowrap shrink-0">No. Seal</span>
+                        <span id="verify-doc-seal" class="font-semibold text-slate-800 text-right font-mono text-[11.5px] whitespace-nowrap">-</span>
                     </div>
                     <div id="verify-row-total" class="flex items-center justify-between gap-3 pt-2 border-t border-slate-200">
                         <span class="text-slate-600 font-semibold">Total Nilai</span>
@@ -2223,11 +2227,11 @@
                         <span id="verify-doc-balance" class="font-bold text-sky-700">-</span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <span class="text-slate-500">Status</span>
+                        <span class="text-slate-500 whitespace-nowrap shrink-0">Status</span>
                         <span id="verify-doc-status" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-200 text-slate-700">-</span>
                     </div>
                     <div id="verify-row-signer" class="hidden items-center justify-between gap-3 pt-2 border-t border-slate-200">
-                        <span class="text-slate-500">Penandatangan</span>
+                        <span class="text-slate-500 whitespace-nowrap shrink-0">Penandatangan</span>
                         <span id="verify-doc-signer" class="font-semibold text-slate-800 text-right">-</span>
                     </div>
                 </div>
@@ -9132,7 +9136,7 @@ window.addEventListener('load', () => {
                 if (!d) return;
                 if (b) b.className = 'flex items-center gap-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200';
                 if (t) { t.textContent = isCloudLive ? 'Terverifikasi Cloud (Live)' : 'Dokumen Resmi Terverifikasi'; t.className = 'text-xs font-extrabold text-emerald-900 uppercase tracking-wide'; }
-                if (s) { s.textContent = isCloudLive ? 'Cocok dengan database resmi Firebase PT Marindo Jaya Maros.' : 'Data cocok dengan tanda tangan elektronik QR.'; s.className = 'text-[11px] text-emerald-700 mt-0.5'; }
+                if (s) { s.textContent = isCloudLive ? 'Cocok dengan database resmi PT Marindo Jaya Maros.' : 'Data cocok dengan tanda tangan elektronik QR.'; s.className = 'text-[11px] text-emerald-700 mt-0.5'; }
                 const ml = String(d.mode || fallbackMode).replace(/_/g, ' ').toUpperCase();
                 const c = d.currency || 'IDR';
                 document.getElementById('verify-doc-mode').textContent = ml;
@@ -9142,7 +9146,22 @@ window.addEventListener('load', () => {
                 const rp = document.getElementById('verify-row-po');
                 if (rp && (d.poNumber || '').trim()) { rp.classList.remove('hidden'); rp.classList.add('flex'); document.getElementById('verify-doc-po').textContent = d.poNumber; }
                 const rc = document.getElementById('verify-row-cont');
-                if (rc && (d.shipNotes || '').trim()) { rc.classList.remove('hidden'); rc.classList.add('flex'); document.getElementById('verify-doc-cont').textContent = d.shipNotes; }
+                const rseal = document.getElementById('verify-row-seal');
+                const shipRaw = String(d.shipNotes || '').trim();
+                if (rc && shipRaw) {
+                    const shipParts = shipRaw.split(/\s*\/\s*/).filter(Boolean);
+                    rc.classList.remove('hidden'); rc.classList.add('flex');
+                    document.getElementById('verify-doc-cont').textContent = shipParts[0] || shipRaw;
+                    if (rseal && shipParts.length > 1) {
+                        rseal.classList.remove('hidden'); rseal.classList.add('flex');
+                        document.getElementById('verify-doc-seal').textContent = shipParts.slice(1).join(' / ');
+                    } else if (rseal) {
+                        rseal.classList.add('hidden'); rseal.classList.remove('flex');
+                    }
+                } else {
+                    rc?.classList.add('hidden'); rc?.classList.remove('flex');
+                    rseal?.classList.add('hidden'); rseal?.classList.remove('flex');
+                }
                 const rt = document.getElementById('verify-row-total');
                 if (ml === 'PACKING LIST') rt?.classList.add('hidden');
                 else {
