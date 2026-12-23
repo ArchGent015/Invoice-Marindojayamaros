@@ -575,39 +575,54 @@
                 text-align: right !important;
             }
 
-            /* Pertahankan kotak border pada No. Invoice, Tanggal, Jatuh Tempo & No. PO saat dicetak */
+            /* Pertahankan kotak border pada No. Invoice, Tanggal, Jatuh Tempo & No. PO persis seperti Pratinjau */
+            #company-header-right table {
+                border-collapse: separate !important;
+                border-spacing: 0 2px !important;
+                margin-left: auto !important;
+            }
             #company-header-right .has-form-mirror > .form-print-mirror,
             #company-header-right #inv-date-display,
             #company-header-right #inv-due-date-display {
-                display: inline-block !important;
-                width: 40mm !important;
-                min-width: 40mm !important;
-                height: 18px !important;
-                min-height: 18px !important;
-                background-color: #ffffff !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+                width: 10.5rem !important;
+                min-width: 10.5rem !important;
+                max-width: 10.5rem !important;
+                height: 20px !important;
+                min-height: 20px !important;
+                background-color: #f8fafc !important;
                 border: 1px solid #cbd5e1 !important;
-                border-radius: 5px !important;
-                padding: 2px 6px !important;
-                line-height: 1.25 !important;
+                border-radius: 6px !important;
+                padding: 0 9px !important;
+                margin: 0 !important;
+                line-height: 1 !important;
                 font-size: 10.5px !important;
                 text-align: right !important;
                 box-sizing: border-box !important;
+                white-space: nowrap !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             #company-header-right .has-form-mirror > #inv-number + .form-print-mirror {
                 font-weight: 700 !important;
-                color: #0a182b !important;
+                color: #0b192c !important;
+                background-color: #f1f5f9 !important;
+                border-color: #94a3b8 !important;
             }
             #company-header-right td:last-child {
-                width: 40mm !important;
-                min-width: 40mm !important;
-                max-width: 40mm !important;
-                padding-left: 0 !important;
-                padding-right: 0 !important;
+                width: 10.5rem !important;
+                min-width: 10.5rem !important;
+                max-width: 10.5rem !important;
+                padding: 0 !important;
+                vertical-align: middle !important;
             }
             #company-header-right td:last-child > div {
-                width: 40mm !important;
+                width: 100% !important;
                 display: block !important;
                 margin: 0 !important;
+                padding: 0 !important;
             }
             #company-header-right .has-form-mirror > #inv-po + .form-print-mirror.empty-print-mirror::before {
                 content: "-";
@@ -701,8 +716,8 @@
             }
 
             #company-logo-img {
-                max-height: 64px !important;
-                max-width: 112px !important;
+                max-height: 56px !important;
+                max-width: 10.5rem !important;
                 width: auto !important;
                 height: auto !important;
                 object-fit: contain !important;
@@ -716,7 +731,7 @@
             }
 
             #company-name-heading {
-                font-size: 24px !important;
+                font-size: 22px !important;
                 font-weight: 800 !important;
                 line-height: 1.12 !important;
                 letter-spacing: -0.02em !important;
@@ -1435,8 +1450,8 @@
 
             #section-summary-payment > div:last-child {
                 width: auto !important;
-                min-width: 265px !important;
-                max-width: 310px !important;
+                min-width: 255px !important;
+                max-width: 295px !important;
                 flex-shrink: 0 !important;
                 overflow: visible !important;
             }
@@ -1447,16 +1462,14 @@
                 padding: 8px 10px !important;
             }
 
-            /* Hilangkan border pada kotak Total Tagihan saat dicetak */
+            /* Samakan kotak Total Tagihan saat dicetak dengan tampilan Pratinjau */
             #box-summary-totals > div.border-t {
-                border-left: none !important;
-                border-right: none !important;
-                border-bottom: none !important;
-                border-top: 1px solid #cbd5e1 !important;
-                border-radius: 0 !important;
-                background: transparent !important;
-                padding-left: 0 !important;
-                padding-right: 0 !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 8px !important;
+                background-color: #ffffff !important;
+                padding: 6px 8px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
             #box-summary-totals > div > div,
