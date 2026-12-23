@@ -3977,11 +3977,14 @@ const IDLE_LOGOUT_MINUTES = 30;
                 updateAuthGateUI();
                 if (typeof switchTab === 'function') switchTab('dashboard');
                 if (typeof syncInvFromCloudOnce === 'function') syncInvFromCloudOnce();
+                window.__MJM_IS_LOGGING_IN__ = false;
                 window.showToast?.(msg || `Selamat datang, ${label}!`, 'success');
             };
 
             const fbAuth = typeof getInvFirebaseAuth === 'function' ? getInvFirebaseAuth() : null;
             const authEmail = typeof toInvoiceAuthEmail === 'function' ? toInvoiceAuthEmail(userVal) : '';
+            window.__MJM_IS_LOGGING_IN__ = true;
+            window.__MJM_LAST_LOGIN_AT__ = Date.now();
 
             if (currentInvoiceAuthTab === 'register') {
                 const fullName = (document.getElementById('register-fullname')?.value || '').trim();
@@ -4036,6 +4039,7 @@ const IDLE_LOGOUT_MINUTES = 30;
                     else showErr('Gagal mendaftar: ' + (err?.message || code || 'Periksa koneksi internet.'));
                     return false;
                 } finally {
+                    window.__MJM_IS_LOGGING_IN__ = false;
                     if (submitBtn) submitBtn.disabled = false;
                 }
             }
@@ -4087,6 +4091,7 @@ const IDLE_LOGOUT_MINUTES = 30;
                 finishSignIn(matched.name || matched.username, null, 'local');
                 return false;
             } finally {
+                window.__MJM_IS_LOGGING_IN__ = false;
                 if (submitBtn) submitBtn.disabled = false;
             }
         };
@@ -4183,6 +4188,7 @@ const IDLE_LOGOUT_MINUTES = 30;
                 resetIdleLogoutTimer();
                 window.showToast?.('Berhasil masuk ke sistem (Mode Lokal).', 'success');
             } finally {
+                window.__MJM_IS_LOGGING_IN__ = false;
                 if (submitBtn) submitBtn.disabled = false;
             }
         };
@@ -9905,11 +9911,14 @@ window.addEventListener('load', () => {
                     let authMode = null;
                     try { authMode = sessionStorage.getItem('mjm_invoice_auth_mode_v1'); } catch (e) {}
                     if (fbUser) {
-                        if (activeSessionUser) {
+                        const isLoggingIn = Boolean(window.__MJM_IS_LOGGING_IN__) || ((Date.now() - (window.__MJM_LAST_LOGIN_AT__ || 0)) < 8000);
+                        if (activeSessionUser || isLoggingIn) {
                             currentUser = fbUser;
                             try { sessionStorage.setItem('mjm_invoice_auth_mode_v1', 'firebase'); } catch (e) {}
-                            if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
-                            if (typeof syncInvFromCloudOnce === 'function') syncInvFromCloudOnce();
+                            if (activeSessionUser) {
+                                if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
+                                if (typeof syncInvFromCloudOnce === 'function') syncInvFromCloudOnce();
+                            }
                         } else {
                             // Tab/browser/aplikasi sebelumnya sudah ditutup: paksa logout agar wajib login ulang
                             currentUser = null;
