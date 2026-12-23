@@ -4378,9 +4378,14 @@ const IDLE_LOGOUT_MINUTES = 30;
                                 });
                             });
                         }
+                        if (!_fbAuthUser && currentUser && currentUser.uid && !String(currentUser.uid).startsWith('local-')) {
+                            _fbAuthUser = currentUser;
+                        }
                         if (!_fbAuthUser) {
-                            console.warn('[MJM Sync] Lewati tulis Firestore: firebase.auth().currentUser kosong (Mode Lokal).');
-                            window.showToast?.("Simpan lokal OK; sync Firebase gagal: sesi Firebase kosong — silakan Keluar lalu login ulang.", "warning");
+                            const _mode = (() => { try { return sessionStorage.getItem('mjm_invoice_auth_mode_v1') || 'none'; } catch (e) { return 'err'; } })();
+                            const _info = `mode=${_mode}, proto=${location.protocol}, memUid=${currentUser?.uid || 'null'}`;
+                            console.warn('[MJM Sync] Sesi Firebase kosong:', _info);
+                            window.showToast?.("Simpan lokal OK; sync Firebase gagal: sesi Firebase kosong (" + _info + "). Silakan Keluar lalu login ulang.", "warning");
                             return true;
                         }
                         const _invPath = `artifacts/${INV_APP_ID}/public/data/invoices/${invDocKey(record.invNumber)}`;
