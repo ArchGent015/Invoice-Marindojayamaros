@@ -2642,6 +2642,11 @@
                         <span data-inv-i18n="chk_netweight">Tampilkan Net Weight</span>
                     </label>
                     <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 px-2.5 py-1 rounded-lg transition">
+                        <input type="checkbox" id="toggle-qty" checked onchange="onChecklistOptionChange(); toggleQtyColumns(); saveDraftState();" class="w-3.5 h-3.5 rounded text-navy-800 focus:ring-navy-700 border-slate-300">
+                        <i data-lucide="hash" class="w-3.5 h-3.5 text-ocean-600 shrink-0"></i>
+                        <span data-inv-i18n="chk_qty">Tampilkan Qty</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 px-2.5 py-1 rounded-lg transition">
                         <input type="checkbox" id="toggle-unit" checked onchange="onChecklistOptionChange(); toggleUnitColumns(); saveDraftState();" class="w-3.5 h-3.5 rounded text-navy-800 focus:ring-navy-700 border-slate-300">
                         <i data-lucide="boxes" class="w-3.5 h-3.5 text-ocean-600 shrink-0"></i>
                         <span data-inv-i18n="chk_unit">Tampilkan Unit</span>
@@ -2887,7 +2892,7 @@
                                     <td colspan="3" class="py-3 px-3 text-right uppercase tracking-wider text-[10px] text-navy-900">
                                         Total
                                     </td>
-                                    <td id="table-total-qty" class="col-equal-spec-group py-2.5 px-1.5 text-center whitespace-nowrap">
+                                    <td id="table-total-qty" class="col-qty col-equal-spec-group py-2.5 px-1.5 text-center whitespace-nowrap">
                                         0
                                     </td>
                                     <td id="table-total-unit-cell" class="col-equal-spec-group py-2.5 px-1.5 text-center whitespace-nowrap">
@@ -4488,6 +4493,7 @@ window.addEventListener('load', () => {
             'toggle-shipping',
             'toggle-mcnet',
             'toggle-netweight',
+            'toggle-qty',
             'toggle-unit',
             'toggle-container-lampiran'
         ];
@@ -4502,6 +4508,7 @@ window.addEventListener('load', () => {
             'toggle-shipping': true,
             'toggle-mcnet': true,
             'toggle-netweight': true,
+            'toggle-qty': true,
             'toggle-unit': true,
             'toggle-container-lampiran': false
         };
@@ -4795,6 +4802,7 @@ window.addEventListener('load', () => {
                     'toggle-shipping': Boolean(document.getElementById('toggle-shipping')?.checked),
                         'toggle-mcnet': Boolean(document.getElementById('toggle-mcnet')?.checked),
                         'toggle-netweight': Boolean(document.getElementById('toggle-netweight')?.checked),
+                        'toggle-qty': Boolean(document.getElementById('toggle-qty')?.checked),
                         'toggle-unit': Boolean(document.getElementById('toggle-unit')?.checked),
                         'toggle-container-lampiran': Boolean(document.getElementById('toggle-container-lampiran')?.checked)
                     },
@@ -5031,6 +5039,22 @@ window.addEventListener('load', () => {
             });
             const netFooter = document.getElementById('table-total-netweight');
             if (netFooter) netFooter.style.display = showNetWeight ? '' : 'none';
+            renderItemsTable();
+            recalculateAll();
+        }
+
+        function toggleQtyColumns() {
+            const qtyEl = document.getElementById('toggle-qty');
+            const showQty = qtyEl ? qtyEl.checked : true;
+            document.querySelectorAll('#invoice-items-table .col-qty').forEach(el => {
+                el.style.display = showQty ? '' : 'none';
+                el.classList.toggle('hidden', !showQty);
+            });
+            const qtyFooter = document.getElementById('table-total-qty');
+            if (qtyFooter) {
+                qtyFooter.style.display = showQty ? '' : 'none';
+                qtyFooter.classList.toggle('hidden', !showQty);
+            }
             renderItemsTable();
             recalculateAll();
         }
@@ -5315,6 +5339,7 @@ window.addEventListener('load', () => {
                 chk_due: 'Jatuh Tempo',
                 chk_net: 'Tampilkan Net',
                 chk_netweight: 'Tampilkan Net Weight',
+                chk_qty: 'Tampilkan Qty',
                 chk_unit: 'Tampilkan Unit',
                 chk_shipping: 'Pengiriman & Cold Chain',
                 chk_container: 'Lampiran Kontainer',
@@ -5562,6 +5587,7 @@ window.addEventListener('load', () => {
                 chk_due: 'Due Date',
                 chk_net: 'Show Net',
                 chk_netweight: 'Show Net Weight',
+                chk_qty: 'Show Qty',
                 chk_unit: 'Show Unit',
                 chk_shipping: 'Shipping & Cold Chain',
                 chk_container: 'Container Attachment',
@@ -6299,6 +6325,8 @@ window.addEventListener('load', () => {
             if (toggleMcNetEl) toggleMcNetEl.checked = inv.includeMcNet !== undefined ? Boolean(inv.includeMcNet) : true;
             const toggleNetWeightEl = document.getElementById('toggle-netweight');
             if (toggleNetWeightEl) toggleNetWeightEl.checked = inv.includeNetWeight !== undefined ? Boolean(inv.includeNetWeight) : true;
+            const toggleQtyEl = document.getElementById('toggle-qty');
+            if (toggleQtyEl) toggleQtyEl.checked = inv.includeQty !== undefined ? Boolean(inv.includeQty) : true;
             const toggleUnitEl = document.getElementById('toggle-unit');
             if (toggleUnitEl) toggleUnitEl.checked = inv.includeUnit !== undefined ? Boolean(inv.includeUnit) : true;
             document.getElementById('inv-po').value = inv.invPo || '';
@@ -6756,6 +6784,8 @@ window.addEventListener('load', () => {
             const currency = getCurrentCurrency();
             const showNet = document.getElementById('toggle-mcnet') ? document.getElementById('toggle-mcnet').checked : true;
             const showNetWeight = document.getElementById('toggle-netweight') ? document.getElementById('toggle-netweight').checked : true;
+            const showQty = document.getElementById('toggle-qty') ? document.getElementById('toggle-qty').checked : true;
+            const qtyDisplayStyle = showQty ? '' : 'display: none;';
             const showUnit = document.getElementById('toggle-unit') ? document.getElementById('toggle-unit').checked : true;
             const unitDisplayStyle = showUnit ? '' : 'display: none;';
             const docMode = getCurrentDocMode();
@@ -6771,6 +6801,10 @@ window.addEventListener('load', () => {
             });
             document.querySelectorAll('#invoice-items-table .col-netweight').forEach(el => {
                 el.style.display = showNetWeight ? '' : 'none';
+            });
+            document.querySelectorAll('#invoice-items-table .col-qty').forEach(el => {
+                el.style.display = showQty ? '' : 'none';
+                el.classList.toggle('hidden', !showQty);
             });
             document.querySelectorAll('#invoice-items-table .col-unit').forEach(el => {
                 el.style.display = showUnit ? '' : 'none';
@@ -6874,7 +6908,7 @@ window.addEventListener('load', () => {
                             <textarea rows="1" placeholder="Size / Spec" oninput="autoResizeTextarea(this); resizeTableInput(this, 7); updateVariant(${pIdx}, ${vIdx}, 'spec', this.value)" style="width: ${specLen}ch; height: 28px;" class="no-print table-field-input min-w-[68px] max-w-full px-1.5 py-1 text-slate-700 placeholder:text-slate-400 text-center overflow-hidden">${escapeHtml(variant.spec)}</textarea>
                             <div class="print-mirror-text hidden text-slate-700 text-center whitespace-pre-wrap">${escapeHtml(variant.spec)}</div>
                         </td>
-                        <td class="col-qty col-equal-spec-group py-1 px-1.5 text-center border border-slate-300 align-middle whitespace-nowrap">
+                        <td style="${qtyDisplayStyle}" class="col-qty col-equal-spec-group ${showQty ? '' : 'hidden'} py-1 px-1.5 text-center border border-slate-300 align-middle whitespace-nowrap">
                             <input type="number" value="${displayQty}" placeholder="0" min="0" step="any" oninput="resizeTableInput(this, 4); updateVariant(${pIdx}, ${vIdx}, 'qty', this.value)" style="width: ${qtyLen}ch;" class="no-print table-field-input min-w-[4ch] max-w-[14ch] px-1.5 py-1 text-center font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-300">
                             <div class="print-mirror-text hidden text-center font-semibold text-slate-900 whitespace-nowrap">${qtyVal > 0 ? qtyVal.toLocaleString('id-ID') : '0'}</div>
                         </td>
@@ -8046,6 +8080,7 @@ window.addEventListener('load', () => {
                 includeShipping: document.getElementById('toggle-shipping') ? Boolean(document.getElementById('toggle-shipping').checked) : true,
                 includeMcNet: Boolean(document.getElementById('toggle-mcnet')?.checked),
                 includeNetWeight: Boolean(document.getElementById('toggle-netweight')?.checked),
+                includeQty: document.getElementById('toggle-qty') ? Boolean(document.getElementById('toggle-qty').checked) : true,
                 includeUnit: document.getElementById('toggle-unit') ? Boolean(document.getElementById('toggle-unit').checked) : true,
                 includeDiscount: Boolean(document.getElementById('toggle-discount')?.checked),
                 includeFreight: Boolean(document.getElementById('toggle-freight')?.checked),
@@ -8855,6 +8890,7 @@ window.addEventListener('load', () => {
                 includeShipping: document.getElementById('toggle-shipping') ? Boolean(document.getElementById('toggle-shipping').checked) : true,
                     includeMcNet: Boolean(document.getElementById('toggle-mcnet')?.checked),
                     includeNetWeight: Boolean(document.getElementById('toggle-netweight')?.checked),
+                includeQty: document.getElementById('toggle-qty') ? Boolean(document.getElementById('toggle-qty').checked) : true,
                 includeUnit: document.getElementById('toggle-unit') ? Boolean(document.getElementById('toggle-unit').checked) : true,
                     includeDiscount: Boolean(document.getElementById('toggle-discount')?.checked),
                     includeFreight: Boolean(document.getElementById('toggle-freight')?.checked),
