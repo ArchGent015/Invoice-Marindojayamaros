@@ -3965,6 +3965,7 @@ const IDLE_LOGOUT_MINUTES = 30;
                 }
             };
             const finishSignIn = (label, msg, mode) => {
+                window.__MJM_LAST_LOGIN_AT__ = Date.now();
                 try { sessionStorage.setItem(INV_AUTH_SESSION_KEY, label); } catch (err) {}
                 try { sessionStorage.setItem('mjm_invoice_auth_mode_v1', mode || 'local'); } catch (err) {}
                 if (errEl) errEl.classList.add('hidden');
@@ -4000,6 +4001,7 @@ const IDLE_LOGOUT_MINUTES = 30;
                                 await fbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
                             }
                         } catch (pErr) {}
+                        window.__MJM_LAST_LOGIN_AT__ = Date.now();
                         const cred = await fbAuth.createUserWithEmailAndPassword(authEmail, passVal);
                         const label = fullName || userVal;
                         if (cred.user && typeof cred.user.updateProfile === 'function') {
@@ -4048,6 +4050,7 @@ const IDLE_LOGOUT_MINUTES = 30;
                                 await fbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
                             }
                         } catch (pErr) {}
+                        window.__MJM_LAST_LOGIN_AT__ = Date.now();
                         const cred = await fbAuth.signInWithEmailAndPassword(authEmail, passVal);
                         currentUser = cred.user;
                         const label = cred.user?.displayName || userVal;
@@ -9916,12 +9919,26 @@ window.addEventListener('load', () => {
                             if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
                         }
                     } else if (activeSessionUser && authMode === 'firebase') {
-                        // Sesi Firebase sudah hilang/kedaluwarsa (misal ganti project / clear storage): minta login ulang
-                        currentUser = null;
-                        document.documentElement.classList.remove('mjm-auth-ok');
-                        try { sessionStorage.removeItem(INV_AUTH_SESSION_KEY); } catch (e) {}
-                        try { sessionStorage.removeItem('mjm_invoice_auth_mode_v1'); } catch (e) {}
-                        if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
+                        // Jangan tendang user saat proses login baru saja selesai / sedang berlangsung
+                        const justLoggedIn = (Date.now() - (window.__MJM_LAST_LOGIN_AT__ || 0)) < 6000;
+                        if (justLoggedIn || fbAuthBoot.currentUser) {
+                            return;
+                        }
+                        // Cek sekali lagi setelah singkat apakah Firebase masih memulihkan sesi di browser
+                        setTimeout(() => {
+                            if (window.__MJM_VERIFY_MODE__) return;
+                            if ((Date.now() - (window.__MJM_LAST_LOGIN_AT__ || 0)) < 6000) return;
+                            if (fbAuthBoot.currentUser) {
+                                currentUser = fbAuthBoot.currentUser;
+                                if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
+                                return;
+                            }
+                            currentUser = null;
+                            document.documentElement.classList.remove('mjm-auth-ok');
+                            try { sessionStorage.removeItem(INV_AUTH_SESSION_KEY); } catch (e) {}
+                            try { sessionStorage.removeItem('mjm_invoice_auth_mode_v1'); } catch (e) {}
+                            if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
+                        }, 800);
                     }
                 });
             }
