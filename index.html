@@ -1572,6 +1572,13 @@
         body.cloud-verify-view #cloud-verify-screen {
             display: flex !important;
         }
+        /* Cegah kedipan halaman login saat refresh ketika sesi masih aktif */
+        html.mjm-auth-ok #login-screen {
+            display: none !important;
+        }
+        html.mjm-auth-ok #app-shell-wrap {
+            display: flex !important;
+        }
 
         @keyframes mjmLoginFadeUp {
             from { opacity: 0; transform: translateY(14px) scale(0.985); }
@@ -2013,6 +2020,17 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script>
+        (function() {
+            try {
+                var qs = new URLSearchParams(window.location.search || '');
+                if (qs.get('verify') || qs.get('doc')) return;
+                if (sessionStorage.getItem('mjm_invoice_auth_user_v1')) {
+                    document.documentElement.classList.add('mjm-auth-ok');
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body class="antialiased selection:bg-navy-800 selection:text-white">
 
@@ -3880,17 +3898,20 @@ const IDLE_LOGOUT_MINUTES = 30;
             const loginScreen = document.getElementById('login-screen');
             const appShell = document.getElementById('app-shell-wrap');
             if (window.__MJM_VERIFY_MODE__) {
+                document.documentElement.classList.remove('mjm-auth-ok');
                 if (loginScreen) loginScreen.classList.add('hidden');
                 if (appShell) appShell.classList.add('hidden');
                 return;
             }
             const activeUser = getInvoiceAuthenticatedUser();
             if (!activeUser) {
+                document.documentElement.classList.remove('mjm-auth-ok');
                 if (loginScreen) loginScreen.classList.remove('hidden');
                 if (appShell) appShell.classList.add('hidden');
                 if (window.lucide) window.lucide.createIcons();
                 return;
             }
+            document.documentElement.classList.add('mjm-auth-ok');
             if (loginScreen) loginScreen.classList.add('hidden');
             if (appShell) appShell.classList.remove('hidden');
             const activeEl = document.getElementById('active-user-email');
@@ -3968,6 +3989,11 @@ const IDLE_LOGOUT_MINUTES = 30;
                 if (submitBtn) submitBtn.disabled = true;
                 try {
                     if (fbAuth && authEmail) {
+                        try {
+                            if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
+                                await fbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+                            }
+                        } catch (pErr) {}
                         const cred = await fbAuth.createUserWithEmailAndPassword(authEmail, passVal);
                         const label = fullName || userVal;
                         if (cred.user && typeof cred.user.updateProfile === 'function') {
@@ -4011,6 +4037,11 @@ const IDLE_LOGOUT_MINUTES = 30;
             try {
                 if (fbAuth && authEmail) {
                     try {
+                        try {
+                            if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
+                                await fbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+                            }
+                        } catch (pErr) {}
                         const cred = await fbAuth.signInWithEmailAndPassword(authEmail, passVal);
                         currentUser = cred.user;
                         const label = cred.user?.displayName || userVal;
@@ -4058,6 +4089,7 @@ const IDLE_LOGOUT_MINUTES = 30;
             } catch (err) {}
             currentUser = null;
             try { sessionStorage.removeItem(INV_AUTH_SESSION_KEY); } catch (err) {}
+            document.documentElement.classList.remove('mjm-auth-ok');
             const uInput = document.getElementById('login-username');
             const pInput = document.getElementById('login-password');
             const errEl = document.getElementById('login-error');
@@ -9794,13 +9826,26 @@ window.addEventListener('load', () => {
             }
             const fbAuthBoot = typeof getInvFirebaseAuth === 'function' ? getInvFirebaseAuth() : null;
             if (fbAuthBoot) {
+                try {
+                    if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
+                        fbAuthBoot.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
+                    }
+                } catch (e) {}
                 fbAuthBoot.onAuthStateChanged((fbUser) => {
-                    if (fbUser && !window.__MJM_VERIFY_MODE__) {
-                        currentUser = fbUser;
-                        const label = fbUser.displayName || (fbUser.email || '').split('@')[0] || 'User';
-                        try { sessionStorage.setItem(INV_AUTH_SESSION_KEY, label); } catch (e) {}
-                        if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
-                        if (typeof syncInvFromCloudOnce === 'function') syncInvFromCloudOnce();
+                    if (window.__MJM_VERIFY_MODE__) return;
+                    const activeSessionUser = typeof getInvoiceAuthenticatedUser === 'function' ? getInvoiceAuthenticatedUser() : null;
+                    if (fbUser) {
+                        if (activeSessionUser) {
+                            currentUser = fbUser;
+                            if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
+                            if (typeof syncInvFromCloudOnce === 'function') syncInvFromCloudOnce();
+                        } else {
+                            // Tab/browser/aplikasi sebelumnya sudah ditutup: paksa logout agar wajib login ulang
+                            currentUser = null;
+                            document.documentElement.classList.remove('mjm-auth-ok');
+                            fbAuthBoot.signOut().catch(() => {});
+                            if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
+                        }
                     }
                 });
             }
