@@ -3964,8 +3964,9 @@ const IDLE_LOGOUT_MINUTES = 30;
                     card.classList.add('mjm-login-shake');
                 }
             };
-            const finishSignIn = (label, msg) => {
+            const finishSignIn = (label, msg, mode) => {
                 try { sessionStorage.setItem(INV_AUTH_SESSION_KEY, label); } catch (err) {}
+                try { sessionStorage.setItem('mjm_invoice_auth_mode_v1', mode || 'local'); } catch (err) {}
                 if (errEl) errEl.classList.add('hidden');
                 const passInput = document.getElementById('login-password');
                 const codeInput = document.getElementById('register-security-code');
@@ -4016,14 +4017,14 @@ const IDLE_LOGOUT_MINUTES = 30;
                             }, { merge: true }).catch(() => {});
                         }
                         currentUser = cred.user;
-                        finishSignIn(label, `Akun ${userVal} berhasil terdaftar di Firebase!`);
+                        finishSignIn(label, `Akun ${userVal} berhasil terdaftar di Firebase!`, 'firebase');
                         return false;
                     }
                     const exists = getAllInvoiceUsers().some(u => u.username.toLowerCase() === userVal.toLowerCase());
                     if (exists) { showErr('Username sudah terdaftar. Silakan gunakan username lain.'); return false; }
                     const newUser = { username: userVal, password: passVal, name: fullName || userVal, createdAt: new Date().toISOString() };
                     saveCustomInvoiceUser(newUser);
-                    finishSignIn(newUser.name, `Akun ${newUser.username} berhasil dibuat (Mode Lokal)!`);
+                    finishSignIn(newUser.name, `Akun ${newUser.username} berhasil dibuat (Mode Lokal)!`, 'local');
                     return false;
                 } catch (err) {
                     const code = err?.code || '';
@@ -4050,7 +4051,7 @@ const IDLE_LOGOUT_MINUTES = 30;
                         const cred = await fbAuth.signInWithEmailAndPassword(authEmail, passVal);
                         currentUser = cred.user;
                         const label = cred.user?.displayName || userVal;
-                        finishSignIn(label, `Selamat datang, ${label}!`);
+                        finishSignIn(label, `Selamat datang, ${label}!`, 'firebase');
                         return false;
                     } catch (fbErr) {
                         const localMatch = getAllInvoiceUsers().find(
@@ -4058,7 +4059,7 @@ const IDLE_LOGOUT_MINUTES = 30;
                         );
                         if (localMatch) {
                             const displayLabel = localMatch.name || localMatch.username;
-                            finishSignIn(displayLabel, `Masuk sebagai ${displayLabel} (Mode Lokal).`);
+                            finishSignIn(displayLabel, `Masuk sebagai ${displayLabel} (Mode Lokal).`, 'local');
                             return false;
                         }
                         const code = fbErr?.code || '';
@@ -4080,7 +4081,7 @@ const IDLE_LOGOUT_MINUTES = 30;
                     document.getElementById('login-password')?.focus();
                     return false;
                 }
-                finishSignIn(matched.name || matched.username);
+                finishSignIn(matched.name || matched.username, null, 'local');
                 return false;
             } finally {
                 if (submitBtn) submitBtn.disabled = false;
@@ -4094,6 +4095,7 @@ const IDLE_LOGOUT_MINUTES = 30;
             } catch (err) {}
             currentUser = null;
             try { sessionStorage.removeItem(INV_AUTH_SESSION_KEY); } catch (err) {}
+            try { sessionStorage.removeItem('mjm_invoice_auth_mode_v1'); } catch (err) {}
             document.documentElement.classList.remove('mjm-auth-ok');
             const uInput = document.getElementById('login-username');
             const pInput = document.getElementById('login-password');
@@ -4351,10 +4353,25 @@ const IDLE_LOGOUT_MINUTES = 30;
                 const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
-                        const _fbAuthUser = (typeof getInvFirebaseAuth === 'function' ? getInvFirebaseAuth()?.currentUser : null);
+                        const _fbAuthObj = (typeof getInvFirebaseAuth === 'function' ? getInvFirebaseAuth() : null);
+                        let _fbAuthUser = _fbAuthObj?.currentUser || null;
+                        if (!_fbAuthUser && _fbAuthObj && typeof _fbAuthObj.onAuthStateChanged === 'function') {
+                            _fbAuthUser = await new Promise((resolve) => {
+                                let settled = false;
+                                const timer = setTimeout(() => { if (!settled) { settled = true; resolve(null); } }, 1800);
+                                const unsub = _fbAuthObj.onAuthStateChanged((u) => {
+                                    if (!settled) {
+                                        settled = true;
+                                        clearTimeout(timer);
+                                        try { unsub(); } catch (e) {}
+                                        resolve(u || null);
+                                    }
+                                });
+                            });
+                        }
                         if (!_fbAuthUser) {
                             console.warn('[MJM Sync] Lewati tulis Firestore: firebase.auth().currentUser kosong (Mode Lokal).');
-                            window.showToast?.("Simpan lokal OK; sync Firebase gagal: belum login akun Firebase (Mode Lokal).", "warning");
+                            window.showToast?.("Simpan lokal OK; sync Firebase gagal: sesi Firebase kosong — silakan Keluar lalu login ulang.", "warning");
                             return true;
                         }
                         const _invPath = `artifacts/${INV_APP_ID}/public/data/invoices/${invDocKey(record.invNumber)}`;
@@ -9879,26 +9896,32 @@ window.addEventListener('load', () => {
             }
             const fbAuthBoot = typeof getInvFirebaseAuth === 'function' ? getInvFirebaseAuth() : null;
             if (fbAuthBoot) {
-                try {
-                    if (firebase.auth && firebase.auth.Auth && firebase.auth.Auth.Persistence) {
-                        fbAuthBoot.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
-                    }
-                } catch (e) {}
                 fbAuthBoot.onAuthStateChanged((fbUser) => {
                     if (window.__MJM_VERIFY_MODE__) return;
                     const activeSessionUser = typeof getInvoiceAuthenticatedUser === 'function' ? getInvoiceAuthenticatedUser() : null;
+                    let authMode = null;
+                    try { authMode = sessionStorage.getItem('mjm_invoice_auth_mode_v1'); } catch (e) {}
                     if (fbUser) {
                         if (activeSessionUser) {
                             currentUser = fbUser;
+                            try { sessionStorage.setItem('mjm_invoice_auth_mode_v1', 'firebase'); } catch (e) {}
                             if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
                             if (typeof syncInvFromCloudOnce === 'function') syncInvFromCloudOnce();
                         } else {
                             // Tab/browser/aplikasi sebelumnya sudah ditutup: paksa logout agar wajib login ulang
                             currentUser = null;
                             document.documentElement.classList.remove('mjm-auth-ok');
+                            try { sessionStorage.removeItem('mjm_invoice_auth_mode_v1'); } catch (e) {}
                             fbAuthBoot.signOut().catch(() => {});
                             if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
                         }
+                    } else if (activeSessionUser && authMode === 'firebase') {
+                        // Sesi Firebase sudah hilang/kedaluwarsa (misal ganti project / clear storage): minta login ulang
+                        currentUser = null;
+                        document.documentElement.classList.remove('mjm-auth-ok');
+                        try { sessionStorage.removeItem(INV_AUTH_SESSION_KEY); } catch (e) {}
+                        try { sessionStorage.removeItem('mjm_invoice_auth_mode_v1'); } catch (e) {}
+                        if (typeof updateAuthGateUI === 'function') updateAuthGateUI();
                     }
                 });
             }
