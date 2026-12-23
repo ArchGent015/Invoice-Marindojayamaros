@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Invoice System - PT MARINDO JAYA MAROS</title>
     <!-- Favicon Logo Resmi PT Marindo Jaya Maros -->
     <link id="dynamic-favicon" rel="icon" type="image/png" href="https://marindojayamaros.com/LOGO%20MARINDO.png">
@@ -1046,7 +1046,7 @@
 
             #invoice-items-table tbody td {
                 border: 1px solid #cbd5e1 !important;
-                padding: 5.5px 6px !important;
+                padding: 6px 8px !important;
                 font-size: 10.5px !important;
                 line-height: 1.35 !important;
                 height: auto !important;
@@ -1102,14 +1102,12 @@
                 color: #0f172a !important;
                 border: 1px solid #94a3b8 !important;
                 border-top: 2px solid #0b192c !important;
-                padding: 9.5px 6px !important;
+                padding: 9.5px 8px !important;
                 height: 36px !important;
                 min-height: 36px !important;
                 font-size: 10.5px !important;
                 font-weight: 800 !important;
                 line-height: 1.25 !important;
-                height: auto !important;
-                min-height: 0 !important;
                 max-height: none !important;
                 min-width: 0 !important;
                 vertical-align: middle !important;
@@ -1129,7 +1127,7 @@
                 height: auto !important;
             }
 
-            /* Kolom angka & satuan shrink-to-fit satu baris agar tidak terpotong atau bertumpuk */
+            /* Samakan proporsi & jarak kolom saat cetak persis seperti tampilan Pratinjau */
             #invoice-items-table .col-compact-num,
             #invoice-items-table .col-qty,
             #invoice-items-table .col-unit,
@@ -1138,9 +1136,15 @@
             #invoice-items-table .col-grossweight,
             #invoice-items-table .col-price,
             #invoice-items-table .col-total {
-                width: 1% !important;
+                width: auto !important;
                 white-space: nowrap !important;
             }
+            #invoice-items-table .col-compact-num { min-width: 34px !important; }
+            #invoice-items-table .col-qty { min-width: 48px !important; }
+            #invoice-items-table .col-netweight,
+            #invoice-items-table .col-grossweight { min-width: 78px !important; }
+            #invoice-items-table .col-price,
+            #invoice-items-table .col-total { min-width: 96px !important; }
 
             /* Kolom deskripsi & spesifikasi mengisi sisa ruang kertas F4 secara dinamis */
             #invoice-items-table .col-desc {
@@ -1584,6 +1588,134 @@
         .mjm-login-shake {
             animation: mjmLoginShake 0.28s ease-in-out;
         }
+
+        /* ===================================================================== */
+        /* OPTIMASI RESPONSIF LOGIN (PORTRAIT) & UI DESKTOP / MOBILE (SCREEN)    */
+        /* ===================================================================== */
+        @media screen {
+            #login-screen {
+                padding-top: max(1rem, env(safe-area-inset-top));
+                padding-bottom: max(1rem, env(safe-area-inset-bottom));
+                padding-left: max(1rem, env(safe-area-inset-left));
+                padding-right: max(1rem, env(safe-area-inset-right));
+            }
+            /* Scrollbar tipis & rapi */
+            #appSidebar nav::-webkit-scrollbar,
+            .overflow-x-auto::-webkit-scrollbar {
+                width: 6px;
+                height: 6px;
+            }
+            #appSidebar nav::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.22);
+                border-radius: 999px;
+            }
+            .overflow-x-auto::-webkit-scrollbar-thumb {
+                background: rgba(100, 116, 139, 0.3);
+                border-radius: 999px;
+            }
+            .overflow-x-auto::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            #editor-toolbar-actions {
+                scrollbar-width: none;
+            }
+            #editor-toolbar-actions::-webkit-scrollbar {
+                display: none;
+            }
+        }
+
+        /* Layar Potrait (HP / Tablet tegak / Monitor vertikal): tampilkan kartu login saja */
+        @media screen and (orientation: portrait), screen and (max-width: 1023px) {
+            #login-screen .mjm-login-hero {
+                display: none !important;
+            }
+            #login-screen .mjm-login-grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+                max-width: 400px !important;
+                gap: 0 !important;
+            }
+            #login-screen .mjm-login-card-col {
+                justify-content: center !important;
+                width: 100% !important;
+            }
+            #login-screen #login-card-box {
+                width: 100% !important;
+                max-width: 400px !important;
+            }
+        }
+
+        /* Desktop Lebar: maksimalkan ruang & kedalaman visual */
+        @media screen and (min-width: 1024px) {
+            #view-dashboard,
+            #view-rekap,
+            #view-buyers,
+            #view-products {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+            #view-editor .a4-paper {
+                box-shadow: 0 14px 40px -16px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.22);
+                border-radius: 10px;
+            }
+        }
+
+        /* Tablet & Mobile (<= 768px): ruang sentuh nyaman & bebas potongan horizontal */
+        @media screen and (max-width: 768px) {
+            #editor-toolbar-actions {
+                overflow-x: auto;
+                max-width: calc(100vw - 132px);
+                -webkit-overflow-scrolling: touch;
+            }
+            #editor-toolbar-actions button {
+                min-height: 34px;
+                flex-shrink: 0;
+            }
+        }
+
+        @media screen and (max-width: 640px) {
+            #editor-toolbar-actions .mobile-hide-label {
+                display: none !important;
+            }
+            #editor-toolbar-actions button {
+                padding-left: 9px !important;
+                padding-right: 9px !important;
+            }
+            #company-header-right {
+                width: 100% !important;
+                align-items: stretch !important;
+            }
+            #company-header-right table {
+                width: 100% !important;
+            }
+            #company-header-right input,
+            #company-header-right select {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            #section-buyer-shipping {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 12px !important;
+            }
+            #view-editor #invoice-items-table {
+                min-width: 680px;
+            }
+            #app-main-header {
+                height: 52px;
+            }
+            #print-preview-modal .pp-paper-wrapper {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+            /* Pastikan input di login nyaman disentuh & tanpa zoom iOS */
+            #login-screen #login-card-box .px-7 {
+                padding-left: 1.35rem !important;
+                padding-right: 1.35rem !important;
+            }
+            #login-screen input,
+            #login-screen button[type="submit"] {
+                min-height: 42px;
+            }
+        }
     
         /* --- PRINT PREVIEW MODAL (F4 215 x 330 mm) --- */
         #print-preview-modal {
@@ -1826,7 +1958,7 @@
         }
         .pp-sheet .pp-items-table tbody td {
             border: 1px solid #cbd5e1 !important;
-            padding: 5.5px 6px !important;
+            padding: 6px 8px !important;
             font-size: 10.5px !important;
             line-height: 1.35 !important;
             vertical-align: middle !important;
@@ -1858,6 +1990,12 @@
         .pp-sheet .col-lampiran-unit .pp-static-inline {
             text-align: center !important;
         }
+        .pp-sheet .pp-items-table .col-compact-num { min-width: 34px !important; }
+        .pp-sheet .pp-items-table .col-qty { min-width: 48px !important; }
+        .pp-sheet .pp-items-table .col-netweight,
+        .pp-sheet .pp-items-table .col-grossweight { min-width: 78px !important; }
+        .pp-sheet .pp-items-table .col-price,
+        .pp-sheet .pp-items-table .col-total { min-width: 96px !important; }
         .pp-sheet .pp-items-table tfoot td {
             background-color: #f1f5f9 !important;
             color: #0f172a !important;
@@ -1878,91 +2016,132 @@
 </head>
 <body class="antialiased selection:bg-navy-800 selection:text-white">
 
-    <!-- Login Screen (Modern Navy Grid Marindo Jaya Maros) -->
-    <div id="login-screen" class="min-h-screen relative overflow-hidden flex items-center justify-center p-4 sm:p-6 no-print" style="background-color:#071529; background-image:radial-gradient(ellipse 65% 55% at 88% 12%, rgba(2,132,199,0.22), transparent 60%), radial-gradient(ellipse 55% 50% at 10% 90%, rgba(14,116,144,0.18), transparent 60%), linear-gradient(to right, rgba(148,163,184,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.065) 1px, transparent 1px); background-size:auto, auto, 44px 44px, 44px 44px;">
-        <div id="login-card-box" class="mjm-login-card-anim relative w-full max-w-[400px] bg-white rounded-3xl shadow-[0_28px_80px_-16px_rgba(0,0,0,0.68)] ring-1 ring-white/20 overflow-hidden">
-            <!-- Header Banner Gradasi Navy ke Biru Laut -->
-            <div class="relative px-7 pt-7 pb-6 text-center overflow-hidden" style="background:linear-gradient(120deg, #041021 0%, #072240 46%, #0284c7 100%);">
-                <div class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-sky-300/15 blur-xl"></div>
-                <div class="pointer-events-none absolute -bottom-12 -left-8 w-32 h-32 rounded-full bg-cyan-400/10 blur-xl"></div>
-
-                <div class="relative w-14 h-14 mx-auto rounded-2xl bg-white p-2 flex items-center justify-center shadow-lg ring-4 ring-white/15 overflow-hidden mb-3.5">
-                    <img id="login-logo-img" src="https://marindojayamaros.com/LOGO%20MARINDO.png" alt="Logo PT Marindo Jaya Maros" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('login-logo-fallback')?.classList.remove('hidden');">
-                    <svg id="login-logo-fallback" class="hidden w-8 h-8 text-sky-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    <!-- Login Screen (Split Two-Column Navy Grid Marindo Jaya Maros) -->
+    <div id="login-screen" class="min-h-screen min-h-[100dvh] relative overflow-hidden flex items-center justify-center p-4 sm:p-8 lg:p-10 no-print" style="background-color:#052035; background-image:radial-gradient(ellipse 60% 55% at 15% 20%, rgba(14,165,233,0.18), transparent 60%), radial-gradient(ellipse 55% 50% at 82% 85%, rgba(6,182,212,0.13), transparent 60%), linear-gradient(to right, rgba(125,211,252,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(125,211,252,0.06) 1px, transparent 1px); background-size:auto, auto, 42px 42px, 42px 42px;">
+        <div class="mjm-login-grid relative z-10 w-full max-w-[1080px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            <!-- Left Hero Column (hidden automatically on portrait / mobile) -->
+            <div class="mjm-login-hero lg:col-span-7 text-center lg:text-left px-1 sm:px-4 lg:px-0">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-400/10 border border-sky-300/25 text-sky-200 text-[10.5px] font-bold tracking-wider uppercase mb-5 shadow-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-300 shadow-[0_0_8px_rgba(125,211,252,0.9)]"></span>
+                    <span>PT Marindo Jaya Maros &bull; Maros</span>
                 </div>
-                <h1 class="relative font-display text-xl font-extrabold tracking-wide text-white uppercase leading-tight">MARINDO JAYA MAROS</h1>
-                <p class="relative text-xs font-medium text-sky-100/90 mt-1">Sistem Invoice &amp; Billing</p>
+
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.08] bg-gradient-to-r from-sky-200 via-sky-300 to-cyan-200 bg-clip-text text-transparent">
+                    Marindo TradeDocs
+                </h1>
+
+                <p class="mt-3 text-lg sm:text-xl font-bold text-white tracking-tight">
+                    Administrasi &amp; Dokumen Penjualan
+                </p>
+
+                <p class="mt-3.5 text-sm sm:text-[14.5px] leading-relaxed text-slate-300/85 max-w-lg mx-auto lg:mx-0">
+                    PT Marindo Jaya Maros menghadirkan pembuatan invoice, proforma invoice, purchase order, packing list, surat jalan, kwitansi, dan sinkronisasi cloud dalam satu aplikasi terpadu.
+                </p>
+
+                <div class="mt-8 pt-6 border-t border-white/15 max-w-md mx-auto lg:mx-0 grid grid-cols-3 gap-4 sm:gap-6 text-center lg:text-left">
+                    <div>
+                        <div class="font-display text-xl sm:text-2xl font-extrabold text-white leading-none">6 Dok</div>
+                        <div class="mt-1.5 text-[11px] font-medium text-slate-300/75 leading-snug">Jenis Dokumen Resmi</div>
+                    </div>
+                    <div>
+                        <div class="font-display text-xl sm:text-2xl font-extrabold text-white leading-none">F4</div>
+                        <div class="mt-1.5 text-[11px] font-medium text-slate-300/75 leading-snug">Cetak &amp; PDF Presisi</div>
+                    </div>
+                    <div>
+                        <div class="font-display text-xl sm:text-2xl font-extrabold text-white leading-none">Cloud</div>
+                        <div class="mt-1.5 text-[11px] font-medium text-slate-300/75 leading-snug">Sinkronisasi Realtime</div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Tab Masuk / Daftar Akun -->
-            <div class="px-7 pt-5">
-                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/80 text-xs font-bold">
-                    <button type="button" id="login-tab-signin" onclick="switchInvoiceAuthTab('signin')" class="py-2 rounded-lg bg-white text-[#06182c] shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="log-in" class="w-3.5 h-3.5 text-sky-700"></i>
-                        <span>Masuk</span>
-                    </button>
-                    <button type="button" id="login-tab-register" onclick="switchInvoiceAuthTab('register')" class="py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                        <span>Daftar Akun</span>
-                    </button>
-                </div>
-            </div>
+            <!-- Right Login Card Column -->
+            <div class="mjm-login-card-col lg:col-span-5 flex justify-center lg:justify-end">
+                <div id="login-card-box" class="mjm-login-card-anim relative w-full max-w-[390px] bg-white rounded-2xl shadow-[0_28px_80px_-16px_rgba(0,0,0,0.65)] ring-1 ring-white/25 overflow-hidden">
+                    <!-- Top Cyan Accent Bar -->
+                    <div class="h-1.5 w-full" style="background:linear-gradient(90deg, #0369a1 0%, #0284c7 45%, #38bdf8 100%);"></div>
 
-            <!-- Form Body -->
-            <form id="login-form" class="px-7 pt-4 pb-6 space-y-3.5" onsubmit="return handleInvoiceLoginSubmit(event);">
-                <div id="register-name-wrap" class="hidden">
-                    <label for="register-fullname" class="block text-[11px] font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
-                    <div class="relative">
-                        <i data-lucide="badge-check" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input type="text" id="register-fullname" placeholder="Nama lengkap pengguna..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200/90 bg-[#f1f5fb] text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
+                    <div class="px-7 pt-6 pb-6">
+                        <!-- Logo & Title -->
+                        <div class="text-center">
+                            <div class="relative w-14 h-14 mx-auto rounded-2xl bg-white p-2 flex items-center justify-center shadow-lg ring-1 ring-slate-200/80 overflow-hidden mb-3.5">
+                                <img id="login-logo-img" src="https://marindojayamaros.com/LOGO%20MARINDO.png" alt="Logo PT Marindo Jaya Maros" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); document.getElementById('login-logo-fallback')?.classList.remove('hidden');">
+                                <svg id="login-logo-fallback" class="hidden w-8 h-8 text-sky-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            </div>
+                            <h2 class="font-display text-[18px] font-extrabold tracking-tight text-[#06182c] leading-tight">Marindo TradeDocs</h2>
+                            <p class="text-[11.5px] font-medium text-slate-500 mt-1">Administrasi &amp; Dokumen Penjualan</p>
+                        </div>
+
+                        <!-- Tab Masuk / Daftar Akun -->
+                        <div class="mt-5 grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/80 text-xs font-bold">
+                            <button type="button" id="login-tab-signin" onclick="switchInvoiceAuthTab('signin')" class="py-2 rounded-lg bg-white text-[#0369a1] shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                                <span>Masuk</span>
+                            </button>
+                            <button type="button" id="login-tab-register" onclick="switchInvoiceAuthTab('register')" class="py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                                <span>Daftar Akun</span>
+                            </button>
+                        </div>
+
+                        <!-- Form Body -->
+                        <form id="login-form" class="mt-4 space-y-3.5" onsubmit="return handleInvoiceLoginSubmit(event);">
+                            <div id="register-name-wrap" class="hidden">
+                                <label for="register-fullname" class="block text-[11px] font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
+                                <div class="relative">
+                                    <i data-lucide="badge-check" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    <input type="text" id="register-fullname" placeholder="Nama lengkap pengguna..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="login-username" class="block text-[11px] font-bold text-slate-700 mb-1.5">Email atau Username <span class="text-rose-500">*</span></label>
+                                <div class="relative">
+                                    <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    <input type="text" id="login-username" autocomplete="username" required placeholder="Email atau username" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="login-password" class="block text-[11px] font-bold text-slate-700 mb-1.5">Kata Sandi <span class="text-rose-500">*</span></label>
+                                <div class="relative">
+                                    <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    <input type="password" id="login-password" autocomplete="current-password" required placeholder="Masukkan kata sandi" class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
+                                    <button type="button" id="btn-toggle-login-pass" onclick="toggleInvoiceLoginPassword()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer" aria-label="Tampilkan kata sandi">
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="register-code-wrap" class="hidden">
+                                <label for="register-security-code" class="block text-[11px] font-bold text-slate-700 mb-1.5">Kode Keamanan Admin <span class="text-rose-500">*</span></label>
+                                <div class="relative">
+                                    <i data-lucide="shield-check" class="w-4 h-4 text-sky-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                    <input type="password" id="register-security-code" placeholder="Masukkan kode keamanan..." class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-sky-200 bg-sky-50/70 text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
+                                    <button type="button" id="btn-toggle-reg-code" onclick="toggleRegisterCodeVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-sky-100/80 transition cursor-pointer" aria-label="Tampilkan kode keamanan">
+                                        <i data-lucide="eye" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <p class="text-[10.5px] text-slate-400 mt-1">Diperlukan untuk pembuatan akun pengguna baru.</p>
+                            </div>
+
+                            <div id="login-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200/90 rounded-xl px-3.5 py-2.5 flex items-center gap-2"></div>
+
+                            <button type="submit" id="login-submit-btn" class="w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-[#075985] to-[#0284c7] hover:from-[#0369a1] hover:to-[#0ea5e9] active:scale-[0.99] text-white text-xs font-bold tracking-wide shadow-md shadow-sky-900/20 hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <i data-lucide="log-in" class="w-4 h-4 text-sky-100"></i>
+                                <span id="login-submit-text">Masuk ke Aplikasi</span>
+                            </button>
+                        </form>
+
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="px-7 py-3.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[10.5px] text-slate-500">
+                        <i data-lucide="lock" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                        <span>Sistem Invoice &amp; Billing</span>
+                        <span class="text-slate-300">|</span>
+                        <strong class="font-bold text-slate-800">PT Marindo Jaya Maros</strong>
                     </div>
                 </div>
-
-                <div>
-                    <label for="login-username" class="block text-[11px] font-bold text-slate-700 mb-1.5">Username <span class="text-rose-500">*</span></label>
-                    <div class="relative">
-                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input type="text" id="login-username" autocomplete="username" required placeholder="Masukkan username..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200/90 bg-[#f1f5fb] text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
-                    </div>
-                </div>
-
-                <div>
-                    <label for="login-password" class="block text-[11px] font-bold text-slate-700 mb-1.5">Password <span class="text-rose-500">*</span></label>
-                    <div class="relative">
-                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input type="password" id="login-password" autocomplete="current-password" required placeholder="Masukkan password..." class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200/90 bg-[#f1f5fb] text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
-                        <button type="button" id="btn-toggle-login-pass" onclick="toggleInvoiceLoginPassword()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer" aria-label="Tampilkan password">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div id="register-code-wrap" class="hidden">
-                    <label for="register-security-code" class="block text-[11px] font-bold text-slate-700 mb-1.5">Kode Keamanan Admin <span class="text-rose-500">*</span></label>
-                    <div class="relative">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-sky-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input type="password" id="register-security-code" placeholder="Masukkan kode keamanan..." class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-sky-200 bg-sky-50/70 text-slate-900 text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-600/10 focus:border-sky-600 transition-all">
-                        <button type="button" id="btn-toggle-reg-code" onclick="toggleRegisterCodeVisibility()" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-sky-100/80 transition cursor-pointer" aria-label="Tampilkan kode keamanan">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                    <p class="text-[10.5px] text-slate-400 mt-1">Diperlukan untuk pembuatan akun pengguna baru.</p>
-                </div>
-
-                <div id="login-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200/90 rounded-xl px-3.5 py-2.5 flex items-center gap-2"></div>
-
-                <button type="submit" id="login-submit-btn" class="w-full mt-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#06182c] to-[#0b2a4d] hover:from-[#0b2a4d] hover:to-[#0284c7] active:scale-[0.99] text-white text-xs font-bold tracking-wide shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
-                    <i data-lucide="log-in" class="w-4 h-4 text-sky-300"></i>
-                    <span id="login-submit-text">Masuk ke Sistem Invoice</span>
-                </button>
-            </form>
-
-            <!-- Footer -->
-            <div class="px-7 py-3.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[10.5px] text-slate-500">
-                <i data-lucide="lock" class="w-3 h-3 text-slate-400 shrink-0"></i>
-                <span>Sistem Invoice &amp; Billing</span>
-                <span class="text-slate-300">|</span>
-                <strong class="font-bold text-slate-800">PT Marindo Jaya Maros</strong>
             </div>
         </div>
     </div>
@@ -2044,7 +2223,7 @@
         </div>
     </div>
 
-    <div id="app-shell-wrap" class="hidden min-h-screen w-full flex bg-slate-50">
+    <div id="app-shell-wrap" class="hidden min-h-screen min-h-[100dvh] w-full flex bg-slate-100/70">
         <!-- Mobile Sidebar Backdrop -->
         <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="no-print fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
 
@@ -2086,10 +2265,41 @@
                     <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
                     <span data-inv-i18n="dash_title" class="truncate">Dashboard</span>
                 </button>
-                    <button type="button" id="tab-btn-editor" onclick="switchTab('editor')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 border-l-2 border-transparent transition cursor-pointer text-left">
-                        <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
-                        <span data-inv-i18n="tab_editor" class="truncate">Invoice &amp; Dokumen</span>
-                    </button>
+                    <div id="sidebar-doc-group" class="space-y-0.5">
+                        <button type="button" id="tab-btn-editor" onclick="toggleSidebarDocMenu()" aria-expanded="false" aria-controls="sidebar-doc-submenu" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 border-l-2 border-transparent transition cursor-pointer text-left">
+                            <span class="flex items-center gap-2.5 truncate">
+                                <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+                                <span data-inv-i18n="tab_editor" class="truncate">Dokumen</span>
+                            </span>
+                            <i id="sidebar-doc-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 text-blue-100/80 transition-transform duration-200"></i>
+                        </button>
+                        <div id="sidebar-doc-submenu" class="hidden ml-5 pl-2.5 border-l border-white/20 space-y-0.5 py-0.5">
+                            <button type="button" data-doc-mode="INVOICE" onclick="openDocumentFromSidebar('INVOICE')" class="sidebar-doc-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11.5px] font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer text-left">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0 opacity-85"></i>
+                                <span class="truncate">Invoice</span>
+                            </button>
+                            <button type="button" data-doc-mode="PROFORMA_INVOICE" onclick="openDocumentFromSidebar('PROFORMA_INVOICE')" class="sidebar-doc-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11.5px] font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer text-left">
+                                <i data-lucide="file-clock" class="w-3.5 h-3.5 shrink-0 opacity-85"></i>
+                                <span class="truncate">Proforma Invoice</span>
+                            </button>
+                            <button type="button" data-doc-mode="PURCHASE_ORDER" onclick="openDocumentFromSidebar('PURCHASE_ORDER')" class="sidebar-doc-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11.5px] font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer text-left">
+                                <i data-lucide="clipboard-list" class="w-3.5 h-3.5 shrink-0 opacity-85"></i>
+                                <span class="truncate">Purchase Order (PO)</span>
+                            </button>
+                            <button type="button" data-doc-mode="PACKING_LIST" onclick="openDocumentFromSidebar('PACKING_LIST')" class="sidebar-doc-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11.5px] font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer text-left">
+                                <i data-lucide="package-check" class="w-3.5 h-3.5 shrink-0 opacity-85"></i>
+                                <span class="truncate">Packing List</span>
+                            </button>
+                            <button type="button" data-doc-mode="DELIVERY_ORDER" onclick="openDocumentFromSidebar('DELIVERY_ORDER')" class="sidebar-doc-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11.5px] font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer text-left">
+                                <i data-lucide="truck" class="w-3.5 h-3.5 shrink-0 opacity-85"></i>
+                                <span data-inv-i18n="nav_doc_sj" class="truncate">Surat Jalan</span>
+                            </button>
+                            <button type="button" data-doc-mode="RECEIPT" onclick="openDocumentFromSidebar('RECEIPT')" class="sidebar-doc-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11.5px] font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer text-left">
+                                <i data-lucide="receipt" class="w-3.5 h-3.5 shrink-0 opacity-85"></i>
+                                <span data-inv-i18n="nav_doc_kw" class="truncate">Kwitansi</span>
+                            </button>
+                        </div>
+                    </div>
                     <button type="button" id="tab-btn-buyers" onclick="switchTab('buyers')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 border-l-2 border-transparent transition cursor-pointer text-left">
                         <span class="flex items-center gap-2.5 truncate">
                             <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
@@ -2130,7 +2340,7 @@
         <!-- Right Main Wrapper -->
         <div class="flex-1 flex flex-col min-w-0">
             <!-- Slim White Top Utility Header -->
-                <header id="app-main-header" class="no-print h-14 bg-white border-b border-slate-200/90 sticky top-0 z-30 px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
+                <header id="app-main-header" class="no-print h-14 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sticky top-0 z-30 px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <button id="btnToggleSidebar" type="button" onclick="toggleSidebarVisibility()" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-sky-700 transition cursor-pointer" title="Tampilkan / Sembunyikan Navigasi" aria-label="Tampilkan atau Sembunyikan Navigasi">
                         <i data-lucide="panel-left" class="w-4 h-4"></i>
@@ -3651,15 +3861,15 @@ const IDLE_LOGOUT_MINUTES = 30;
             const errEl = document.getElementById('login-error');
             if (errEl) errEl.classList.add('hidden');
             if (tabSign) tabSign.className = !isReg
-                ? 'py-2 rounded-lg bg-white text-[#06182c] shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer'
+                ? 'py-2 rounded-lg bg-white text-[#0369a1] shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer'
                 : 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5 cursor-pointer';
             if (tabReg) tabReg.className = isReg
-                ? 'py-2 rounded-lg bg-white text-[#06182c] shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer'
+                ? 'py-2 rounded-lg bg-white text-[#0369a1] shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer'
                 : 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5 cursor-pointer';
             if (nameWrap) nameWrap.classList.toggle('hidden', !isReg);
             if (codeWrap) codeWrap.classList.toggle('hidden', !isReg);
             if (codeInput) codeInput.required = isReg;
-            if (submitText) submitText.textContent = isReg ? 'Daftar & Masuk' : 'Masuk ke Sistem Invoice';
+            if (submitText) submitText.textContent = isReg ? 'Daftar & Masuk' : 'Masuk ke Aplikasi';
         };
 
         function getInvoiceAuthenticatedUser() {
@@ -4967,7 +5177,9 @@ window.addEventListener('load', () => {
                 auth_sec_help: 'Hanya staf yang memiliki Security Code resmi yang dapat mendaftarkan akun baru.',
                 auth_footer_note: 'Akses sistem dilindungi autentikasi & sinkronisasi Cloud',
                 nav_main: 'Utama',
-                tab_editor: 'Invoice & Dokumen',
+                tab_editor: 'Dokumen',
+                nav_doc_sj: 'Surat Jalan',
+                nav_doc_kw: 'Kwitansi',
                 tab_buyers: 'Database Buyer',
                 tab_products: 'Master Produk',
                 tab_rekap: 'Rekapitulasi',
@@ -5212,7 +5424,9 @@ window.addEventListener('load', () => {
                 auth_sec_help: 'Only staff with an official Security Code can register a new account.',
                 auth_footer_note: 'System access is protected by authentication & Cloud sync',
                 nav_main: 'Main Menu',
-                tab_editor: 'Invoice & Documents',
+                tab_editor: 'Documents',
+                nav_doc_sj: 'Delivery Order',
+                nav_doc_kw: 'Receipt',
                 tab_buyers: 'Buyer Database',
                 tab_products: 'Product Master',
                 tab_rekap: 'Recap & Reports',
@@ -6182,6 +6396,7 @@ window.addEventListener('load', () => {
 
         function changeDocumentMode() {
             const mode = getCurrentDocMode();
+            if (typeof syncSidebarDocActive === 'function') syncSidebarDocActive(mode);
             document.body.classList.toggle('packing-list-mode', mode === 'PACKING_LIST');
             const titleBadge = document.getElementById('doc-title-badge');
             const numLabel = document.getElementById('doc-number-label');
@@ -8377,6 +8592,43 @@ window.addEventListener('load', () => {
             `).join('');
         }
 
+        function syncSidebarDocActive(modeOverride) {
+            const sel = document.getElementById('doc-mode-select');
+            const activeMode = modeOverride || (sel ? sel.value : 'INVOICE');
+            document.querySelectorAll('.sidebar-doc-item').forEach(btn => {
+                const isActive = btn.getAttribute('data-doc-mode') === activeMode;
+                if (isActive) {
+                    btn.className = 'sidebar-doc-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11.5px] font-bold bg-white/20 text-white shadow-2xs transition cursor-pointer text-left';
+                } else {
+                    btn.className = 'sidebar-doc-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[11.5px] font-medium text-blue-100/80 hover:text-white hover:bg-white/10 transition cursor-pointer text-left';
+                }
+            });
+        }
+
+        function toggleSidebarDocMenu() {
+            const sub = document.getElementById('sidebar-doc-submenu');
+            const chev = document.getElementById('sidebar-doc-chevron');
+            const btnEd = document.getElementById('tab-btn-editor');
+            if (!sub) {
+                switchTab('editor');
+                return;
+            }
+            const willOpen = sub.classList.contains('hidden');
+            sub.classList.toggle('hidden', !willOpen);
+            if (chev) chev.classList.toggle('rotate-180', willOpen);
+            if (btnEd) btnEd.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (willOpen) syncSidebarDocActive();
+        }
+
+        function openDocumentFromSidebar(mode) {
+            const sel = document.getElementById('doc-mode-select');
+            if (sel && mode) sel.value = mode;
+            if (typeof changeDocumentMode === 'function') changeDocumentMode();
+            if (typeof saveDraftState === 'function') saveDraftState();
+            switchTab('editor');
+            syncSidebarDocActive(mode);
+        }
+
         function switchTab(tabName) {
             if (window.innerWidth < 1024) window.toggleMobileSidebar?.(false);
             const views = {
@@ -8401,7 +8653,7 @@ window.addEventListener('load', () => {
 
             Object.entries(buttons).forEach(([key, btn]) => {
                 if (!btn) return;
-                const isCountBtn = key === 'buyers' || key === 'products' || key === 'rekap';
+                const isCountBtn = key === 'buyers' || key === 'products' || key === 'rekap' || key === 'editor';
                 const baseLayout = isCountBtn ? 'justify-between' : 'gap-2.5';
                 if (key === tabName) {
                     btn.className = `w-full flex items-center ${baseLayout} px-3 py-2 rounded-lg text-xs font-semibold bg-sky-500/25 text-white border-l-2 border-sky-400 shadow-xs transition cursor-pointer text-left`;
@@ -8416,6 +8668,15 @@ window.addEventListener('load', () => {
                 toolbarActions.classList.toggle('flex', tabName === 'editor');
             }
 
+            if (tabName === 'editor') {
+                const sub = document.getElementById('sidebar-doc-submenu');
+                const chev = document.getElementById('sidebar-doc-chevron');
+                const btnEd = document.getElementById('tab-btn-editor');
+                if (sub) sub.classList.remove('hidden');
+                if (chev) chev.classList.add('rotate-180');
+                if (btnEd) btnEd.setAttribute('aria-expanded', 'true');
+                if (typeof syncSidebarDocActive === 'function') syncSidebarDocActive();
+            }
             if (tabName === 'buyers') renderBuyersTable();
             if (tabName === 'products') renderProductsTable();
             if (tabName === 'rekap') renderRekapTable();
@@ -9164,7 +9425,10 @@ window.addEventListener('load', () => {
 
             const parts = [];
             if (modeLabelMap[docMode]) parts.push(modeLabelMap[docMode]);
-            if (invNum) parts.push(cleanPart(invNum));
+            if (invNum) {
+                const formattedInvNum = cleanPart(invNum).replace(/^([A-Za-z]+)\.(\d+)-(\d+)$/, '$1-$2.$3');
+                parts.push(formattedInvNum);
+            }
             if (custName) parts.push(cleanPart(custName));
 
             return parts.length > 0 ? parts.join(' - ') : BASE_APP_DOC_TITLE;
