@@ -4351,7 +4351,24 @@ const IDLE_LOGOUT_MINUTES = 30;
                 const fdb = getInvlocalStore();
                 if (fdb) {
                     try {
-                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(record.invNumber)).set(payload, { merge: true }).catch((err) => { window.showToast?.("Simpan lokal OK; sync Firebase gagal: " + (err?.code || err?.message || "izin"), "warning"); });
+                        const _fbAuthUser = (typeof getInvFirebaseAuth === 'function' ? getInvFirebaseAuth()?.currentUser : null);
+                        if (!_fbAuthUser) {
+                            console.warn('[MJM Sync] Lewati tulis Firestore: firebase.auth().currentUser kosong (Mode Lokal).');
+                            window.showToast?.("Simpan lokal OK; sync Firebase gagal: belum login akun Firebase (Mode Lokal).", "warning");
+                            return true;
+                        }
+                        const _invPath = `artifacts/${INV_APP_ID}/public/data/invoices/${invDocKey(record.invNumber)}`;
+                        fdb.collection('artifacts').doc(INV_APP_ID).collection('public').doc('data').collection('invoices').doc(invDocKey(record.invNumber)).set(payload, { merge: true }).catch((err) => {
+                            console.error('[MJM Sync] Gagal tulis Firestore:', {
+                                path: _invPath,
+                                projectId: window.MJM_FIREBASE_CONFIG?.projectId,
+                                uid: _fbAuthUser?.uid,
+                                email: _fbAuthUser?.email,
+                                code: err?.code,
+                                message: err?.message
+                            });
+                            window.showToast?.("Simpan lokal OK; sync Firebase gagal: " + (err?.code || err?.message || "izin") + " (uid: " + (_fbAuthUser?.email || _fbAuthUser?.uid) + ")", "warning");
+                        });
                         const verifySummary = {
                             invNumber: payload.invNumber || '',
                             mode: payload.docMode || payload.mode || 'INVOICE',
