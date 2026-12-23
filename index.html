@@ -585,7 +585,7 @@
                 height: 18px !important;
                 min-height: 18px !important;
                 background-color: #ffffff !important;
-                border: 0.75pt solid #cbd5e1 !important;
+                border: 1px solid #cbd5e1 !important;
                 border-radius: 5px !important;
                 padding: 2px 6px !important;
                 line-height: 1.25 !important;
@@ -596,6 +596,22 @@
             #company-header-right .has-form-mirror > #inv-number + .form-print-mirror {
                 font-weight: 700 !important;
                 color: #0a182b !important;
+            }
+            #company-header-right td:last-child {
+                width: 40mm !important;
+                min-width: 40mm !important;
+                max-width: 40mm !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+            }
+            #company-header-right td:last-child > div {
+                width: 40mm !important;
+                display: block !important;
+                margin: 0 !important;
+            }
+            #company-header-right .has-form-mirror > #inv-po + .form-print-mirror.empty-print-mirror::before {
+                content: "-";
+                color: #64748b;
             }
             #company-header-right .has-form-mirror > #inv-po + .form-print-mirror {
                 font-weight: 400 !important;
@@ -662,7 +678,7 @@
                 align-items: flex-start !important;
                 gap: 18px !important;
                 padding-top: 2px !important;
-                padding-bottom: 5px !important;
+                padding-bottom: 4px !important;
                 border-bottom: 2px solid #102642 !important;
             }
 
@@ -836,50 +852,77 @@
                 font-size: 10.5px !important;
                 color: #475569 !important;
             }
-            #section-buyer-shipping > div {
-                background-color: #f8fafc !important;
-                border: 0.75pt solid #cbd5e1 !important;
-                border-radius: 8px !important;
-                padding: 7px 9px !important;
+            #section-buyer-shipping {
+                margin-top: 10px !important;
+                margin-bottom: 10px !important;
+                gap: 10px !important;
+                align-items: stretch !important;
             }
-
+            #section-buyer-shipping > div.hidden,
+            #card-shipping-details.hidden {
+                display: none !important;
+            }
+            #section-buyer-shipping > div:not(.hidden) {
+                background-color: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 8px !important;
+                padding: 9px 11px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #section-buyer-shipping > div > div:first-child {
+                padding-bottom: 6px !important;
+                margin-bottom: 7px !important;
+                border-bottom: 1px solid #e2e8f0 !important;
+            }
             #section-buyer-shipping .space-y-2,
             #section-buyer-shipping .flex-col.gap-2 {
-                gap: 4px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 5px !important;
                 --tw-space-y-reverse: 0 !important;
                 margin-top: 0 !important;
             }
-
             #section-buyer-shipping .space-y-2 > :not([hidden]) ~ :not([hidden]) {
-                margin-top: 4px !important;
+                margin-top: 0 !important;
                 margin-bottom: 0 !important;
             }
-
             #section-buyer-shipping .editor-field-group {
                 margin: 0 !important;
                 padding: 0 !important;
-                line-height: 1 !important;
+                line-height: 1.35 !important;
             }
             #section-buyer-shipping .has-form-mirror > .form-print-mirror {
-                display: block !important;
+                display: flex !important;
+                align-items: center !important;
                 width: 100% !important;
                 background-color: #ffffff !important;
-                border: 0.75pt solid #cbd5e1 !important;
+                border: 1px solid #cbd5e1 !important;
                 border-radius: 7px !important;
-                padding: 5px 8px !important;
-                min-height: 28px !important;
-                line-height: 1.3 !important;
+                padding: 5px 9px !important;
+                min-height: 27px !important;
+                line-height: 1.35 !important;
+                font-size: 10.5px !important;
+                color: #1e293b !important;
                 box-sizing: border-box !important;
                 white-space: pre-wrap !important;
                 overflow-wrap: break-word !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #section-buyer-shipping .has-form-mirror > .form-print-mirror.empty-print-mirror::before {
+                content: "-";
+                color: #64748b;
             }
             #section-buyer-shipping #cust-name + .form-print-mirror {
                 font-weight: 700 !important;
-                color: #0f172a !important;
+                color: #0b192c !important;
             }
             #section-buyer-shipping #ship-destination + .form-print-mirror {
                 font-weight: 500 !important;
-                color: #1e293b !important;
+                color: #0f172a !important;
             }
             /* Tampilkan ikon Buyer & Pengiriman pada mode cetak dengan warna sama seperti di layar */
             #section-buyer-shipping span[class*="w-5"][class*="h-5"] {
@@ -911,12 +954,16 @@
                 print-color-adjust: exact !important;
             }
 
-            /* Hilangkan border pada nomor rekening, catatan, dan input lampiran */
+            /* Hilangkan border pada alamat perusahaan, nomor rekening, catatan, dan input lampiran */
+            #company-meta-block #comp-address-wrap > .form-print-mirror,
             #box-bank-info .form-print-mirror,
+            #box-bank-info #bank-account + .form-print-mirror,
             #section-footer-notes .form-print-mirror,
             #container-lampiran-section .has-form-mirror > .form-print-mirror {
                 background: transparent !important;
                 border: none !important;
+                border-width: 0 !important;
+                box-shadow: none !important;
                 border-radius: 0 !important;
                 min-height: 0 !important;
                 height: auto !important;
@@ -927,18 +974,19 @@
                 word-break: break-word !important;
             }
 
-            /* Tata letak dinamis tabel item invoice di kertas F4 */
+            /* Tata letak tabel rincian barang & varian yang jelas dan tajam di kertas F4 */
             #invoice-items-table {
                 width: 100% !important;
                 min-width: 0 !important;
                 max-width: 100% !important;
                 table-layout: auto !important;
+                border-collapse: collapse !important;
+                border: 1px solid #64748b !important;
+                font-variant-numeric: tabular-nums !important;
             }
 
             #invoice-items-table thead {
                 display: table-header-group;
-                height: 30px !important;
-                min-height: 30px !important;
             }
 
             #invoice-items-table tr {
@@ -948,100 +996,111 @@
 
             #invoice-items-table thead th {
                 position: static !important;
-                background-color: #102642 !important;
+                background-color: #0b192c !important;
                 color: #ffffff !important;
-                border-top: none !important;
-                border-left: none !important;
-                border-bottom: 1px solid #94a3b8 !important;
-                border-right: 1px solid #334155 !important;
-                padding: 3.5px 5px !important;
-                font-size: 8.5px !important;
-                line-height: 1.15 !important;
-                height: 30px !important;
-                min-height: 30px !important;
-                max-height: 30px !important;
+                border: 1px solid #334155 !important;
+                border-bottom: 1.5px solid #0b192c !important;
+                padding: 9.5px 6px !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                font-size: 9.5px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.03em !important;
+                line-height: 1.25 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
                 min-width: 0 !important;
                 vertical-align: middle !important;
                 box-sizing: border-box !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
             #invoice-items-table tbody tr {
-                height: 28px !important;
-                min-height: 28px !important;
-                max-height: 30px !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
             }
 
+            #invoice-items-table tbody tr.product-group-start td {
+                border-top: 1px solid #94a3b8 !important;
+            }
+
             #invoice-items-table tbody td {
-                border-top: none !important;
-                border-left: none !important;
-                border-right: 1px solid #94a3b8 !important;
-                border-bottom: 1px solid #94a3b8 !important;
-                padding: 2.5px 5px !important;
-                font-size: 8.75px !important;
-                line-height: 1.2 !important;
-                height: 28px !important;
-                min-height: 28px !important;
-                max-height: 30px !important;
+                border: 1px solid #cbd5e1 !important;
+                padding: 5.5px 6px !important;
+                font-size: 10.5px !important;
+                line-height: 1.35 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
                 min-width: 0 !important;
                 vertical-align: middle !important;
                 box-sizing: border-box !important;
+                color: #0f172a !important;
+                background-color: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            #invoice-items-table tbody td *,
+            #invoice-items-table tfoot td * {
+                color: #0f172a !important;
+            }
+
+            #invoice-items-table thead th * {
+                color: #ffffff !important;
+            }
+
+            #invoice-items-table tbody td.col-desc,
+            #invoice-items-table tbody td.col-desc .print-mirror-text {
+                font-weight: 700 !important;
+                color: #0f172a !important;
+                font-size: 10.75px !important;
+            }
+
+            #invoice-items-table tbody td.col-total {
+                font-weight: 700 !important;
+                color: #0f172a !important;
             }
 
             #invoice-items-table tbody td[rowspan] {
                 height: auto !important;
-                min-height: 28px !important;
+                min-height: 0 !important;
                 max-height: none !important;
+                background-color: #fafbfc !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
             #invoice-items-table tfoot tr {
-                height: 30px !important;
-                min-height: 30px !important;
-                max-height: 30px !important;
-            }
-
-            #invoice-items-table tfoot td {
-                border-top: none !important;
-                border-left: none !important;
-                border-right: 1px solid #94a3b8 !important;
-                border-bottom: 1px solid #94a3b8 !important;
-                padding: 2.5px 5px !important;
-                font-size: 8.75px !important;
-                line-height: 1.15 !important;
-                height: 30px !important;
-                min-height: 30px !important;
-                max-height: 30px !important;
-                min-width: 0 !important;
-                vertical-align: middle !important;
-                box-sizing: border-box !important;
-            }
-
-            #invoice-items-table tbody td[rowspan] {
                 height: auto !important;
-                min-height: 28px !important;
-                max-height: none !important;
-            }
-
-            #invoice-items-table tfoot tr {
-                height: 18px !important;
-                min-height: 18px !important;
+                min-height: 0 !important;
                 max-height: none !important;
             }
 
             #invoice-items-table tfoot td {
-                border-top: none !important;
-                border-left: none !important;
-                border-right: 1px solid #94a3b8 !important;
-                border-bottom: 1px solid #94a3b8 !important;
-                padding: 2.5px 5px !important;
-                font-size: 8.75px !important;
-                line-height: 1.15 !important;
-                height: 18px !important;
-                min-height: 18px !important;
+                background-color: #f1f5f9 !important;
+                color: #0f172a !important;
+                border: 1px solid #94a3b8 !important;
+                border-top: 2px solid #0b192c !important;
+                padding: 9.5px 6px !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                font-size: 10.5px !important;
+                font-weight: 800 !important;
+                line-height: 1.25 !important;
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
                 min-width: 0 !important;
                 vertical-align: middle !important;
                 box-sizing: border-box !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
 
             #invoice-items-table tbody td .print-mirror-text,
@@ -1407,6 +1466,10 @@
                 flex-shrink: 0 !important;
             }
 
+            #box-summary-totals .border-dashed,
+            #box-summary-totals [class*="border-b"] {
+                border-bottom: none !important;
+            }
             #box-summary-totals .form-print-mirror {
                 width: auto !important;
                 min-width: 4ch !important;
@@ -1507,6 +1570,293 @@
         }
         .mjm-login-shake {
             animation: mjmLoginShake 0.28s ease-in-out;
+        }
+    
+        /* --- PRINT PREVIEW MODAL (F4 215 x 330 mm) --- */
+        #print-preview-modal {
+            animation: invPreviewFade 0.16s ease-out;
+        }
+        @keyframes invPreviewFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .pp-paper-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            transform-origin: top center;
+            transition: transform 0.16s ease;
+        }
+        .pp-sheet {
+            width: 215mm !important;
+            min-height: 297mm;
+            background: #ffffff !important;
+            border-radius: 6px !important;
+            box-shadow: 0 22px 50px -12px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(15, 23, 42, 0.08) !important;
+            padding: 10mm 13mm !important;
+            margin: 0 !important;
+            position: relative !important;
+            overflow: visible !important;
+            color: #0f172a;
+        }
+        .pp-sheet .form-print-mirror:not(.empty-print-mirror) {
+            display: block !important;
+        }
+        .pp-sheet .print-mirror-text {
+            display: inline !important;
+        }
+        .pp-sheet .pp-static-val {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            white-space: pre-wrap;
+            word-break: break-word;
+            display: inline-block;
+            width: 100%;
+            line-height: inherit;
+        }
+        .pp-sheet .pp-static-inline {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            display: inline !important;
+        }
+        .pp-sheet .pp-header-section {
+            padding-bottom: 5px !important;
+            margin-bottom: 0 !important;
+            align-items: flex-start !important;
+        }
+        .pp-sheet .pp-header-right #doc-title-badge,
+        .pp-sheet .pp-header-right > div:first-child {
+            margin-bottom: 4px !important;
+            padding-top: 2px !important;
+            padding-bottom: 2px !important;
+        }
+        .pp-sheet .pp-header-right table {
+            border-collapse: separate !important;
+            border-spacing: 0 2px !important;
+            margin-left: auto !important;
+        }
+        .pp-sheet .pp-header-right td:last-child {
+            width: 10.5rem !important;
+            min-width: 10.5rem !important;
+            max-width: 10.5rem !important;
+            padding: 0 !important;
+            text-align: right !important;
+            vertical-align: middle !important;
+        }
+        .pp-sheet .pp-header-right td:last-child > div {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .pp-sheet .pp-header-right .pp-meta-box,
+        .pp-sheet .pp-header-right .form-print-mirror.pp-meta-box,
+        .pp-sheet .pp-meta-box {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            border: 1px solid #cbd5e1 !important;
+            background: #f8fafc !important;
+            border-radius: 6px !important;
+            padding: 0 9px !important;
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            height: 20px !important;
+            text-align: right !important;
+            line-height: 1 !important;
+            box-sizing: border-box !important;
+            white-space: nowrap !important;
+        }
+        .pp-sheet .pp-meta-box-primary {
+            border: 1px solid #94a3b8 !important;
+            background: #f1f5f9 !important;
+            font-weight: 700 !important;
+            color: #0b192c !important;
+        }
+        /* Print Preview: Buyer & Shipping cards matching reference layout (3 left / 4 stacked right, divider, borders) */
+        .pp-sheet .pp-buyer-shipping {
+            margin-top: 10px !important;
+            margin-bottom: 10px !important;
+            gap: 10px !important;
+            align-items: stretch !important;
+        }
+        .pp-sheet .pp-buyer-shipping > div.hidden {
+            display: none !important;
+        }
+        .pp-sheet .pp-buyer-shipping > div:not(.hidden) {
+            background-color: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            padding: 9px 11px !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        .pp-sheet .pp-buyer-shipping > div > div:first-child {
+            padding-bottom: 6px !important;
+            margin-bottom: 7px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        .pp-sheet .pp-buyer-shipping .space-y-2,
+        .pp-sheet .pp-buyer-shipping .flex-col.gap-2 {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 5px !important;
+            --tw-space-y-reverse: 0 !important;
+            margin-top: 0 !important;
+        }
+        .pp-sheet .pp-buyer-shipping .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .pp-sheet .pp-buyer-shipping .editor-field-group {
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 1.35 !important;
+        }
+        .pp-sheet .pp-buyer-shipping .form-print-mirror,
+        .pp-sheet .pp-buyer-shipping .pp-static-val,
+        .pp-sheet .pp-buyer-shipping .pp-static-inline {
+            display: flex !important;
+            align-items: center !important;
+            width: 100% !important;
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 7px !important;
+            padding: 5px 9px !important;
+            margin: 0 !important;
+            min-height: 27px !important;
+            line-height: 1.35 !important;
+            font-size: 10.5px !important;
+            color: #1e293b !important;
+            box-sizing: border-box !important;
+            white-space: pre-wrap !important;
+            overflow-wrap: break-word !important;
+        }
+        .pp-sheet .pp-buyer-shipping .pp-cust-name {
+            font-weight: 700 !important;
+            color: #0b192c !important;
+        }
+        .pp-sheet .pp-buyer-shipping .pp-ship-dest {
+            font-weight: 500 !important;
+            color: #0f172a !important;
+        }
+        .pp-sheet .pp-buyer-shipping span.pp-card-icon {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 20px !important;
+            height: 20px !important;
+            border-radius: 6px !important;
+            background-color: #e0f2fe !important;
+            color: #0369a1 !important;
+            flex-shrink: 0 !important;
+        }
+        .pp-sheet .pp-buyer-shipping span.pp-card-icon svg {
+            width: 13px !important;
+            height: 13px !important;
+            stroke: #0369a1 !important;
+        }
+        /* Print Preview: borderless Company Address, Bank Account, and Footer Notes */
+        .pp-sheet .pp-borderless-mirror,
+        .pp-sheet .pp-comp-address .form-print-mirror,
+        .pp-sheet .pp-bank-info .form-print-mirror,
+        .pp-sheet .pp-footer-notes .form-print-mirror {
+            background: transparent !important;
+            border: none !important;
+            border-width: 0 !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+            line-height: 1.35 !important;
+            white-space: pre-wrap !important;
+            overflow-wrap: break-word !important;
+            word-break: break-word !important;
+        }
+        /* Print Preview: remove dashed underline on Discount / Freight / DP inside Summary Totals */
+        .pp-sheet .pp-summary-totals .border-dashed,
+        .pp-sheet .pp-summary-totals [class*="border-b"] {
+            border-bottom: none !important;
+        }
+        /* Print Preview: crisp high-contrast Items & Variants Table matching @media print */
+        .pp-sheet .pp-items-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            border-collapse: collapse !important;
+            border: 1px solid #64748b !important;
+            font-variant-numeric: tabular-nums !important;
+        }
+        .pp-sheet .pp-items-table thead th {
+            background-color: #0b192c !important;
+            color: #ffffff !important;
+            border: 1px solid #334155 !important;
+            border-bottom: 1.5px solid #0b192c !important;
+            padding: 9.5px 6px !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            font-size: 9.5px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.03em !important;
+            line-height: 1.25 !important;
+            vertical-align: middle !important;
+        }
+        .pp-sheet .pp-items-table tbody tr.product-group-start td {
+            border-top: 1px solid #94a3b8 !important;
+        }
+        .pp-sheet .pp-items-table tbody td {
+            border: 1px solid #cbd5e1 !important;
+            padding: 5.5px 6px !important;
+            font-size: 10.5px !important;
+            line-height: 1.35 !important;
+            vertical-align: middle !important;
+            color: #0f172a !important;
+            background-color: #ffffff !important;
+        }
+        .pp-sheet .pp-items-table tbody td *,
+        .pp-sheet .pp-items-table tfoot td * {
+            color: #0f172a !important;
+        }
+        .pp-sheet .pp-items-table thead th * {
+            color: #ffffff !important;
+        }
+        .pp-sheet .pp-items-table tbody td.col-desc,
+        .pp-sheet .pp-items-table tbody td.col-desc .print-mirror-text {
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            font-size: 10.75px !important;
+        }
+        .pp-sheet .pp-items-table tbody td.col-total {
+            font-weight: 700 !important;
+            color: #0f172a !important;
+        }
+        .pp-sheet .pp-items-table tbody td[rowspan] {
+            background-color: #fafbfc !important;
+        }
+        .pp-sheet .col-lampiran-unit,
+        .pp-sheet .col-lampiran-unit .lampiran-print-mirror,
+        .pp-sheet .col-lampiran-unit .pp-static-inline {
+            text-align: center !important;
+        }
+        .pp-sheet .pp-items-table tfoot td {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+            border: 1px solid #94a3b8 !important;
+            border-top: 2px solid #0b192c !important;
+            padding: 9.5px 6px !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            font-size: 10.5px !important;
+            font-weight: 800 !important;
+            line-height: 1.25 !important;
+            vertical-align: middle !important;
         }
     </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -1789,9 +2139,17 @@
                         <i data-lucide="file-plus-2" class="w-3.5 h-3.5 text-sky-700 shrink-0"></i>
                         <span data-inv-i18n="btn_new" class="hidden sm:inline">Baru</span>
                     </button>
+                    <button type="button" id="btn-print-preview" onclick="openPrintPreview()" class="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300/80 transition whitespace-nowrap cursor-pointer" title="Pratinjau Cetak (F4 / PDF)">
+                        <i data-lucide="eye" class="w-3.5 h-3.5 text-blue-700 shrink-0"></i>
+                        <span data-inv-i18n="btn_preview" class="mobile-hide-label">Pratinjau</span>
+                    </button>
                     <button type="button" onclick="printInvoiceDocument()" class="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition whitespace-nowrap cursor-pointer" title="Cetak Dokumen (F4 / PDF)">
                         <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
                         <span data-inv-i18n="btn_print" class="mobile-hide-label">Cetak</span>
+                    </button>
+                    <button type="button" id="btn-send-wa" onclick="sendCurrentInvoiceToWhatsApp()" class="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 sm:px-3 rounded-lg text-xs font-semibold bg-[#16a34a] hover:bg-[#15803d] text-white shadow-xs transition whitespace-nowrap cursor-pointer" title="Kirim Ringkasan Invoice ke WhatsApp">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span class="mobile-hide-label">WA</span>
                     </button>
                     <button type="button" onclick="saveInvoiceToRekap()" class="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition whitespace-nowrap cursor-pointer" title="Simpan ke Rekap">
                         <i data-lucide="save" class="w-3.5 h-3.5 shrink-0"></i>
@@ -1929,6 +2287,8 @@
                         <option value="PACKING_LIST" class="text-slate-900">PACKING LIST</option>
                         <option value="DELIVERY_ORDER" data-inv-i18n="opt_sj" class="text-slate-900">SURAT JALAN</option>
                         <option value="RECEIPT" data-inv-i18n="opt_kw" class="text-slate-900">KWITANSI</option>
+                        <option value="PROFORMA_INVOICE" data-inv-i18n="opt_pi" class="text-slate-900">PROFORMA INVOICE</option>
+                        <option value="PURCHASE_ORDER" data-inv-i18n="opt_po" class="text-slate-900">PURCHASE ORDER (PO)</option>
                     </select>
                 </div>
 
@@ -2041,6 +2401,11 @@
                         <span data-inv-i18n="chk_netweight">Tampilkan Net Weight</span>
                     </label>
                     <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 px-2.5 py-1 rounded-lg transition">
+                        <input type="checkbox" id="toggle-unit" checked onchange="onChecklistOptionChange(); toggleUnitColumns(); saveDraftState();" class="w-3.5 h-3.5 rounded text-navy-800 focus:ring-navy-700 border-slate-300">
+                        <i data-lucide="boxes" class="w-3.5 h-3.5 text-ocean-600 shrink-0"></i>
+                        <span data-inv-i18n="chk_unit">Tampilkan Unit</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 px-2.5 py-1 rounded-lg transition">
                         <input type="checkbox" id="toggle-shipping" checked onchange="onChecklistOptionChange(); toggleShippingSection(); saveDraftState();" class="w-3.5 h-3.5 rounded text-navy-800 focus:ring-navy-700 border-slate-300">
                         <i data-lucide="truck" class="w-3.5 h-3.5 text-ocean-600 shrink-0"></i>
                         <span data-inv-i18n="chk_shipping">Pengiriman &amp; Cold Chain</span>
@@ -2063,7 +2428,7 @@
             <!-- KONTEN UTAMA INVOICE (ATAS) -->
             <div class="w-full">
                 <!-- 1. KOP SURAT / HEADER PERUSAHAAN -->
-                <div id="company-header-section" class="flex flex-col sm:flex-row justify-between items-start gap-4 pb-3.5 border-b-2 border-navy-900">
+                <div id="company-header-section" class="flex flex-col sm:flex-row justify-between items-start gap-3 pb-1 border-b-2 border-navy-900">
                     <!-- Identitas Perusahaan -->
                     <div id="company-header-left" class="flex items-start gap-3 w-full sm:w-3/5">
                         <!-- Logo Perusahaan -->
@@ -2115,18 +2480,22 @@
                             <p id="company-tagline-text" class="text-[9px] sm:text-[9.5px] font-semibold text-ocean-600 uppercase tracking-tight leading-none whitespace-nowrap mt-0.5">
                                 Seafood Processing, Cold Storage &amp; Export - Domestic
                             </p>
-                            <div id="company-meta-block" class="mt-1 space-y-1 text-[11px] text-slate-600 leading-snug w-full">
+                            <div id="company-meta-block" class="mt-0.5 space-y-0.5 text-[10.5px] text-slate-600 leading-tight w-full">
                                 <div id="comp-address-wrap" class="w-full">
-                                    <textarea id="comp-address" rows="2" oninput="autoResizeTextarea(this); saveDraftState();" class="doc-input w-full block text-slate-700 font-normal leading-snug px-1.5 py-0.5 bg-slate-50/70 border border-slate-200/80 rounded-md overflow-hidden" placeholder="Alamat Perusahaan...">JL.Dr. Ratulangi (Poros Makassar – Pangkep), Desa/kelurahan Allepolea, Kec.Lau, Kab.Maros, Provinsi Sulawesi Selatan. Kode Pos: 90514</textarea>
+                                    <textarea id="comp-address" rows="2" oninput="autoResizeTextarea(this); saveDraftState();" class="doc-input w-full block text-slate-700 font-normal leading-tight px-1.5 py-0.5 bg-slate-50/70 border border-slate-200/80 rounded-md overflow-hidden resize-none" placeholder="Alamat Perusahaan...">JL.Dr. Ratulangi (Poros Makassar – Pangkep), Kel. Allepolea, Kec.Lau, Kab.Maros, Prov. Sul-Sel - 90514</textarea>
                                 </div>
-                                <div id="company-contact-list" class="flex flex-col items-start gap-y-0.5">
-                                    <div class="flex items-center gap-1">
-                                        <span class="font-semibold text-slate-700 whitespace-nowrap">Telp/WA:</span>
-                                        <input type="text" id="comp-phone" value="0821-8705-1818" oninput="saveDraftState()" class="doc-input w-36 text-slate-600 p-0 leading-snug">
+                                <div id="company-contact-list" class="flex flex-col gap-0.5 leading-tight pt-0.5">
+                                    <div class="flex items-center gap-1 whitespace-nowrap">
+                                        <span class="font-semibold text-slate-700">Telp/WA:</span>
+                                        <input type="text" id="comp-phone" value="0821-8705-1818" oninput="saveDraftState()" class="doc-input w-[6.8rem] text-slate-600 p-0 leading-tight">
                                     </div>
-                                    <div class="flex items-center gap-1">
-                                        <span class="font-semibold text-slate-700 whitespace-nowrap">Email:</span>
-                                        <input type="text" id="comp-email" value="Marindojayamrs@gmail.com" oninput="saveDraftState()" class="doc-input w-52 text-slate-600 p-0 leading-snug">
+                                    <div class="flex items-center gap-1 whitespace-nowrap">
+                                        <span class="font-semibold text-slate-700">Email:</span>
+                                        <input type="text" id="comp-email" value="Marindojayamrs@gmail.com" oninput="saveDraftState()" class="doc-input w-[10.5rem] text-slate-600 p-0 leading-tight">
+                                    </div>
+                                    <div class="flex items-center gap-1 whitespace-nowrap">
+                                        <span class="font-semibold text-slate-700">Website:</span>
+                                        <input type="text" id="comp-website" value="marindojayamaros.com" oninput="saveDraftState()" class="doc-input w-[8.8rem] text-slate-600 p-0 leading-tight">
                                     </div>
                                 </div>
                             </div>
@@ -2135,7 +2504,7 @@
 
                     <!-- Judul Dokumen & Nomor Invoice -->
                     <div id="company-header-right" class="w-full sm:w-2/5 sm:text-right flex flex-col sm:items-end">
-                        <div id="doc-title-badge" class="inline-block bg-navy-900 text-white px-3.5 py-1 rounded-md font-display font-bold text-base sm:text-lg tracking-widest uppercase mb-2">
+                        <div id="doc-title-badge" class="inline-block bg-navy-900 text-white px-3.5 py-0.5 rounded-md font-display font-bold text-base sm:text-lg tracking-widest uppercase mb-1">
                             INVOICE
                         </div>
                         <table class="text-[11px] w-full sm:w-auto">
@@ -2174,7 +2543,7 @@
                 </div>
 
                 <!-- 2. INFORMASI PELANGGAN (BILL TO & SHIP TO) DENGAN MICRO-LABELS NO-PRINT -->
-                <div id="section-buyer-shipping" class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4">
+                <div id="section-buyer-shipping" class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-3">
                     <!-- Ditagihkan Kepada -->
                     <div class="bg-slate-50/90 border border-slate-200/90 hover:border-slate-300 rounded-xl p-3.5 flex flex-col justify-start transition-colors">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-200/80">
@@ -2274,7 +2643,7 @@
                             </tbody>
                             <tfoot id="invoice-items-footer" class="bg-slate-100 border-t-2 border-navy-900 font-bold text-navy-950 text-[11px]">
                                 <tr>
-                                    <td colspan="3" class="py-2.5 px-3 text-right uppercase tracking-wider text-[10px] text-navy-900">
+                                    <td colspan="3" class="py-3 px-3 text-right uppercase tracking-wider text-[10px] text-navy-900">
                                         Total
                                     </td>
                                     <td id="table-total-qty" class="col-equal-spec-group py-2.5 px-1.5 text-center whitespace-nowrap">
@@ -2300,11 +2669,12 @@
                                     <td id="table-total-grossweight" class="col-grossweight hidden py-2.5 px-2 text-center whitespace-nowrap">
                                         0 Kg
                                     </td>
-                                    <td class="col-price py-2.5 px-2 text-center text-slate-400">
-                                        -
-                                    </td>
-                                    <td id="table-total-subtotal" class="col-total py-2.5 px-2.5 text-center font-extrabold text-navy-950 whitespace-nowrap">
-                                        Rp 0
+                                    <td class="col-price py-2.5 px-2 text-center text-slate-400"></td>
+                                    <td id="table-total-subtotal" class="col-total py-2.5 px-2 font-extrabold text-navy-950 whitespace-nowrap">
+                                        <div class="flex items-center justify-between gap-2 w-full">
+                                            <span>Rp</span>
+                                            <span class="text-right">0</span>
+                                        </div>
                                     </td>
                                     <td class="no-print py-2.5 px-1.5"></td>
                                 </tr>
@@ -2953,7 +3323,45 @@
             </div>
         </div>
 
-        <!-- Filter & Pencarian -->
+        <!-- Ringkasan Piutang per Bulan & Filter Status Cepat -->
+        <div id="rekap-piutang-monthly-card" class="bg-white rounded-xl border border-slate-200 shadow-xs mb-5 overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5 bg-slate-50/70">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-navy-900 text-white flex items-center justify-center shrink-0">
+                        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xs sm:text-sm font-bold text-navy-950 leading-tight">Ringkasan Piutang per Bulan</h3>
+                        <p class="text-[11px] text-slate-500">Klik baris bulan atau status di samping untuk memfilter tabel arsip</p>
+                    </div>
+                </div>
+                <div id="rekap-quick-status-chips" class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <button type="button" data-status-chip="ALL" onclick="setRekapStatusQuickFilter('ALL')" class="px-2.5 py-1 rounded-full font-semibold border transition cursor-pointer bg-navy-900 text-white border-navy-900">Semua <span id="chip-cnt-all" class="opacity-80">(0)</span></button>
+                    <button type="button" data-status-chip="Belum Lunas" onclick="setRekapStatusQuickFilter('Belum Lunas')" class="px-2.5 py-1 rounded-full font-semibold border transition cursor-pointer bg-white text-amber-700 border-amber-200 hover:bg-amber-50">Belum Lunas <span id="chip-cnt-unpaid">(0)</span></button>
+                    <button type="button" data-status-chip="DP / Sebagian" onclick="setRekapStatusQuickFilter('DP / Sebagian')" class="px-2.5 py-1 rounded-full font-semibold border transition cursor-pointer bg-white text-sky-700 border-sky-200 hover:bg-sky-50">DP / Sebagian <span id="chip-cnt-dp">(0)</span></button>
+                    <button type="button" data-status-chip="Lunas" onclick="setRekapStatusQuickFilter('Lunas')" class="px-2.5 py-1 rounded-full font-semibold border transition cursor-pointer bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50">Lunas <span id="chip-cnt-paid">(0)</span></button>
+                    <button type="button" data-status-chip="OVERDUE" onclick="setRekapStatusQuickFilter('OVERDUE')" class="px-2.5 py-1 rounded-full font-semibold border transition cursor-pointer bg-white text-rose-700 border-rose-200 hover:bg-rose-50">Jatuh Tempo <span id="chip-cnt-overdue">(0)</span></button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-slate-50 text-slate-600 uppercase text-[10.5px] tracking-wider border-b border-slate-200">
+                        <tr>
+                            <th class="py-2.5 px-4 font-bold">Bulan</th>
+                            <th class="py-2.5 px-3 text-center font-bold">Inv</th>
+                            <th class="py-2.5 px-4 text-right font-bold text-amber-700">Belum Lunas</th>
+                            <th class="py-2.5 px-4 text-right font-bold text-sky-700">DP / Sebagian (Sisa)</th>
+                            <th class="py-2.5 px-4 text-right font-bold text-emerald-700">Lunas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rekap-monthly-summary-body" class="divide-y divide-slate-100">
+                        <tr><td colspan="5" class="py-4 px-4 text-center text-slate-400">Belum ada data invoice.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+                <!-- Filter & Pencarian -->
         <div class="bg-white rounded-t-xl p-4 border border-b-0 border-slate-200 space-y-3 min-w-0 overflow-hidden">
             <div class="flex flex-col xl:flex-row gap-3 justify-between min-w-0">
                 <div class="relative flex-1 max-w-md">
@@ -3825,6 +4233,7 @@ window.addEventListener('load', () => {
             'toggle-shipping',
             'toggle-mcnet',
             'toggle-netweight',
+            'toggle-unit',
             'toggle-container-lampiran'
         ];
 
@@ -3838,6 +4247,7 @@ window.addEventListener('load', () => {
             'toggle-shipping': true,
             'toggle-mcnet': true,
             'toggle-netweight': true,
+            'toggle-unit': true,
             'toggle-container-lampiran': false
         };
 
@@ -3876,6 +4286,7 @@ window.addEventListener('load', () => {
                             manualNetWeight: v?.manualNetWeight !== undefined && v?.manualNetWeight !== null
                                 ? (Number(v.manualNetWeight) || 0)
                                 : undefined,
+                            manualNetWeightEdited: Boolean(v?.manualNetWeightEdited && (Number(v?.manualNetWeight) || 0) > 0),
                             grossWeight: Number(v?.grossWeight) || 0,
                             price: Number(v?.price) || 0
                         }))
@@ -3901,6 +4312,7 @@ window.addEventListener('load', () => {
                             manualNetWeight: entry?.manualNetWeight !== undefined && entry?.manualNetWeight !== null
                                 ? (Number(entry.manualNetWeight) || 0)
                                 : undefined,
+                            manualNetWeightEdited: Boolean(entry?.manualNetWeightEdited && (Number(entry?.manualNetWeight) || 0) > 0),
                             grossWeight: Number(entry?.grossWeight) || 0,
                             price: Number(entry?.price) || 0
                         }
@@ -4128,6 +4540,7 @@ window.addEventListener('load', () => {
                     'toggle-shipping': Boolean(document.getElementById('toggle-shipping')?.checked),
                         'toggle-mcnet': Boolean(document.getElementById('toggle-mcnet')?.checked),
                         'toggle-netweight': Boolean(document.getElementById('toggle-netweight')?.checked),
+                        'toggle-unit': Boolean(document.getElementById('toggle-unit')?.checked),
                         'toggle-container-lampiran': Boolean(document.getElementById('toggle-container-lampiran')?.checked)
                     },
                     items: invoiceItems,
@@ -4334,13 +4747,18 @@ window.addEventListener('load', () => {
             if (!showNet) {
                 invoiceItems.forEach(product => {
                     (product.variants || []).forEach(variant => {
-                        if (variant.manualNetWeight === undefined || variant.manualNetWeight === null || Number(variant.manualNetWeight) === 0) {
-                            if (variant.unit === 'Ton') {
-                                variant.manualNetWeight = (Number(variant.qty) || 0) * 1000;
-                            } else if (variant.unit === 'Kg' || variant.unit === 'Ekor') {
-                                variant.manualNetWeight = (Number(variant.qty) || 0);
+                        if (!variant.manualNetWeightEdited) {
+                            const qtyVal = Number(variant.qty) || 0;
+                            if (qtyVal > 0) {
+                                if (variant.unit === 'Ton') {
+                                    variant.manualNetWeight = qtyVal * 1000;
+                                } else if (variant.unit === 'Kg' || variant.unit === 'Ekor') {
+                                    variant.manualNetWeight = qtyVal;
+                                } else {
+                                    variant.manualNetWeight = qtyVal * (Number(variant.mcNet) || 0);
+                                }
                             } else {
-                                variant.manualNetWeight = (Number(variant.qty) || 0) * (Number(variant.mcNet) || 0);
+                                variant.manualNetWeight = undefined;
                             }
                         }
                     });
@@ -4358,6 +4776,18 @@ window.addEventListener('load', () => {
             });
             const netFooter = document.getElementById('table-total-netweight');
             if (netFooter) netFooter.style.display = showNetWeight ? '' : 'none';
+            renderItemsTable();
+            recalculateAll();
+        }
+
+        function toggleUnitColumns() {
+            const unitEl = document.getElementById('toggle-unit');
+            const showUnit = unitEl ? unitEl.checked : true;
+            document.querySelectorAll('.col-unit').forEach(el => {
+                el.style.display = showUnit ? '' : 'none';
+            });
+            const unitFooter = document.getElementById('table-total-unit-cell');
+            if (unitFooter) unitFooter.style.display = showUnit ? '' : 'none';
             renderItemsTable();
             recalculateAll();
         }
@@ -4386,10 +4816,18 @@ window.addEventListener('load', () => {
             }
             const showNet = document.getElementById('toggle-mcnet') ? document.getElementById('toggle-mcnet').checked : true;
             if (!showNet) {
-                if (variant.manualNetWeight !== undefined && variant.manualNetWeight !== null) {
-                    return Number(variant.manualNetWeight) || 0;
+                const manualVal = Number(variant.manualNetWeight) || 0;
+                if (variant.manualNetWeightEdited && manualVal > 0) {
+                    return manualVal;
                 }
-                return variant.unit === 'Ton' ? qty * 1000 : qty;
+                if (variant.unit === 'Ekor' || variant.unit === 'Kg') {
+                    return qty;
+                }
+                if (variant.unit === 'Ton') {
+                    return qty * 1000;
+                }
+                const net = Number(variant.mcNet) || 0;
+                return qty * net;
             }
             if (variant.unit === 'Ekor' || variant.unit === 'Kg') {
                 return qty;
@@ -4527,6 +4965,7 @@ window.addEventListener('load', () => {
                 cloud_active: 'Cloud Sync Aktif',
                 btn_refresh: 'Refresh',
                 btn_new: 'Baru',
+                btn_preview: 'Pratinjau',
                 btn_print: 'Cetak',
                 btn_pdf: 'PDF',
                 qr_signed_caption: 'Ditandatangani Secara Elektronik',
@@ -4619,6 +5058,7 @@ window.addEventListener('load', () => {
                 chk_due: 'Jatuh Tempo',
                 chk_net: 'Tampilkan Net',
                 chk_netweight: 'Tampilkan Net Weight',
+                chk_unit: 'Tampilkan Unit',
                 chk_shipping: 'Pengiriman & Cold Chain',
                 chk_container: 'Lampiran Kontainer',
                 lamp_total_qty: 'Total Jumlah Muatan',
@@ -4697,6 +5137,8 @@ window.addEventListener('load', () => {
                 lampiran_notes_lbl: 'Catatan Susunan / Stacking Kontainer:',
                 opt_sj: 'SURAT JALAN',
                 opt_kw: 'KWITANSI',
+                opt_pi: 'PROFORMA INVOICE',
+                opt_po: 'PURCHASE ORDER (PO)',
                 opt_unpaid: 'Belum Lunas',
                 opt_dp: 'DP / Sebagian',
                 opt_paid: 'Lunas',
@@ -4768,6 +5210,7 @@ window.addEventListener('load', () => {
                 cloud_active: 'Cloud Sync Active',
                 btn_refresh: 'Refresh',
                 btn_new: 'New',
+                btn_preview: 'Preview',
                 btn_print: 'Print',
                 btn_pdf: 'PDF',
                 qr_signed_caption: 'Electronically Signed',
@@ -4860,6 +5303,7 @@ window.addEventListener('load', () => {
                 chk_due: 'Due Date',
                 chk_net: 'Show Net',
                 chk_netweight: 'Show Net Weight',
+                chk_unit: 'Show Unit',
                 chk_shipping: 'Shipping & Cold Chain',
                 chk_container: 'Container Attachment',
                 lamp_total_qty: 'Total Loading Quantity',
@@ -4938,6 +5382,8 @@ window.addEventListener('load', () => {
                 lampiran_notes_lbl: 'Container Stacking / Stowage Notes:',
                 opt_sj: 'DELIVERY ORDER',
                 opt_kw: 'OFFICIAL RECEIPT',
+                opt_pi: 'PROFORMA INVOICE',
+                opt_po: 'PURCHASE ORDER (PO)',
                 opt_unpaid: 'Unpaid',
                 opt_dp: 'DP / Partial',
                 opt_paid: 'Paid',
@@ -5325,11 +5771,11 @@ window.addEventListener('load', () => {
                         <input type="number" value="${displayQty}" placeholder="0" min="0" step="any" oninput="updateContainerRow(${idx}, 'jumlah', this.value)" class="table-field-input w-20 px-2 py-1 text-center font-bold text-navy-950 placeholder:font-normal placeholder:text-slate-300">
                         <div class="lampiran-print-mirror hidden text-center font-bold text-navy-950">${qtyVal > 0 ? formatWeightNumber(qtyVal) : '0'}</div>
                     </td>
-                    <td class="col-lampiran-unit has-lampiran-mirror py-1.5 px-1.5 text-left border border-slate-300 whitespace-nowrap">
-                        <select onchange="updateContainerRow(${idx}, 'unit', this.value)" class="table-field-input px-1.5 py-1 text-left text-slate-800 font-semibold cursor-pointer">
+                    <td class="col-lampiran-unit has-lampiran-mirror py-1.5 px-1.5 text-center border border-slate-300 whitespace-nowrap">
+                        <select onchange="updateContainerRow(${idx}, 'unit', this.value)" class="table-field-input px-1.5 py-1 text-center text-slate-800 font-semibold cursor-pointer mx-auto" style="text-align-last: center;">
                             ${unitOptions}
                         </select>
-                        <div class="lampiran-print-mirror hidden text-center font-semibold text-slate-800">${escapeHtml(currentUnit)}</div>
+                        <div class="lampiran-print-mirror hidden text-center font-semibold text-slate-800 w-full">${escapeHtml(currentUnit)}</div>
                     </td>
                     <td class="no-print py-1.5 px-1 text-center border border-slate-300 whitespace-nowrap">
                         <div class="inline-flex items-center justify-center gap-0.5">
@@ -5594,6 +6040,8 @@ window.addEventListener('load', () => {
             if (toggleMcNetEl) toggleMcNetEl.checked = inv.includeMcNet !== undefined ? Boolean(inv.includeMcNet) : true;
             const toggleNetWeightEl = document.getElementById('toggle-netweight');
             if (toggleNetWeightEl) toggleNetWeightEl.checked = inv.includeNetWeight !== undefined ? Boolean(inv.includeNetWeight) : true;
+            const toggleUnitEl = document.getElementById('toggle-unit');
+            if (toggleUnitEl) toggleUnitEl.checked = inv.includeUnit !== undefined ? Boolean(inv.includeUnit) : true;
             document.getElementById('inv-po').value = inv.invPo || '';
             document.getElementById('inv-status').value = inv.status || 'Belum Lunas';
 
@@ -5738,7 +6186,7 @@ window.addEventListener('load', () => {
             const notesInput = document.getElementById('inv-footer-notes');
 
             const isGrossVisible = mode === 'PACKING_LIST';
-            const isPriceVisible = mode === 'INVOICE';
+            const isPriceVisible = mode === 'INVOICE' || mode === 'PROFORMA_INVOICE' || mode === 'PURCHASE_ORDER';
 
             document.querySelectorAll('.col-grossweight').forEach(el => {
                 el.style.display = isGrossVisible ? '' : 'none';
@@ -5816,6 +6264,44 @@ window.addEventListener('load', () => {
                     autoResizeTextarea(notesInput);
                 }
                 updateReceiptPreviewData();
+            } else if (mode === 'PROFORMA_INVOICE') {
+                if (titleBadge) titleBadge.textContent = 'PROFORMA INVOICE';
+                if (numLabel) numLabel.textContent = isEn ? 'Proforma No.' : 'No. Proforma';
+                if (dateLabel) dateLabel.textContent = isEn ? 'Proforma Date' : 'Tanggal Proforma';
+                if (billToText) billToText.textContent = isEn ? 'Bill To (Buyer / Customer):' : 'Ditagihkan Kepada (Buyer / Customer):';
+                itemsSection?.classList.remove('hidden');
+                receiptSection?.classList.add('hidden');
+                bankBox?.classList.remove('hidden');
+                totalsBox?.classList.remove('hidden');
+                terbilangBox?.classList.remove('hidden');
+                doReceiverBox?.classList.add('hidden');
+                if (notesTitle) notesTitle.textContent = isEn ? 'Proforma Notes & Payment Terms:' : 'Catatan Proforma & Syarat Pembayaran:';
+                if (notesInput && !notesInput.dataset.customEdited) {
+                    notesInput.value = isEn
+                        ? '1. This Proforma Invoice is a preliminary payment request prior to final commercial invoice issuance.\n2. Final weight and quantity will be confirmed upon loading/shipment.'
+                        : '1. Dokumen ini merupakan Proforma Invoice (tagihan sementara) sebelum Invoice komersial resmi diterbitkan.\n2. Berat dan jumlah akhir akan dikonfirmasi kembali saat proses muat/pengiriman.';
+                    autoResizeTextarea(notesInput);
+                }
+                recalculateAll();
+            } else if (mode === 'PURCHASE_ORDER') {
+                if (titleBadge) titleBadge.textContent = 'PURCHASE ORDER';
+                if (numLabel) numLabel.textContent = isEn ? 'PO No.' : 'No. PO';
+                if (dateLabel) dateLabel.textContent = isEn ? 'PO Date' : 'Tanggal PO';
+                if (billToText) billToText.textContent = isEn ? 'To Supplier / Vendor:' : 'Kepada Supplier / Vendor:';
+                itemsSection?.classList.remove('hidden');
+                receiptSection?.classList.add('hidden');
+                bankBox?.classList.add('hidden');
+                totalsBox?.classList.remove('hidden');
+                terbilangBox?.classList.remove('hidden');
+                doReceiverBox?.classList.add('hidden');
+                if (notesTitle) notesTitle.textContent = isEn ? 'Purchase Order Terms:' : 'Syarat & Ketentuan Purchase Order:';
+                if (notesInput && !notesInput.dataset.customEdited) {
+                    notesInput.value = isEn
+                        ? '1. Please deliver goods according to the agreed specifications, quality, and schedule.\n2. Reference this PO Number on your Delivery Order and Invoice.'
+                        : '1. Mohon kirim barang sesuai spesifikasi, kualitas, dan jadwal yang telah disepakati.\n2. Harap cantumkan Nomor PO ini pada Surat Jalan dan Invoice tagihan.';
+                    autoResizeTextarea(notesInput);
+                }
+                recalculateAll();
             } else {
                 if (titleBadge) titleBadge.textContent = 'INVOICE';
                 if (numLabel) numLabel.textContent = isEn ? 'Invoice No.' : 'No. Invoice';
@@ -6010,9 +6496,11 @@ window.addEventListener('load', () => {
             const currency = getCurrentCurrency();
             const showNet = document.getElementById('toggle-mcnet') ? document.getElementById('toggle-mcnet').checked : true;
             const showNetWeight = document.getElementById('toggle-netweight') ? document.getElementById('toggle-netweight').checked : true;
+            const showUnit = document.getElementById('toggle-unit') ? document.getElementById('toggle-unit').checked : true;
+            const unitDisplayStyle = showUnit ? '' : 'display: none;';
             const docMode = getCurrentDocMode();
             const showGrossWeight = docMode === 'PACKING_LIST';
-            const showPriceCols = docMode === 'INVOICE';
+            const showPriceCols = docMode === 'INVOICE' || docMode === 'PROFORMA_INVOICE' || docMode === 'PURCHASE_ORDER';
             const netDisplayStyle = showNet ? '' : 'display: none;';
             const netWeightDisplayStyle = showNetWeight ? '' : 'display: none;';
             const grossWeightDisplayStyle = showGrossWeight ? '' : 'display: none;';
@@ -6023,6 +6511,10 @@ window.addEventListener('load', () => {
             });
             document.querySelectorAll('#invoice-items-table .col-netweight').forEach(el => {
                 el.style.display = showNetWeight ? '' : 'none';
+            });
+            document.querySelectorAll('#invoice-items-table .col-unit').forEach(el => {
+                el.style.display = showUnit ? '' : 'none';
+                el.classList.toggle('hidden', !showUnit);
             });
             document.querySelectorAll('#invoice-items-table .col-grossweight').forEach(el => {
                 el.style.display = showGrossWeight ? '' : 'none';
@@ -6038,7 +6530,11 @@ window.addEventListener('load', () => {
                 footerLabelCell.colSpan = 3;
             }
             const totalUnitCell = document.getElementById('table-total-unit-cell');
-            if (totalUnitCell) totalUnitCell.colSpan = 1;
+            if (totalUnitCell) {
+                totalUnitCell.colSpan = 1;
+                totalUnitCell.style.display = showUnit ? '' : 'none';
+                totalUnitCell.classList.toggle('hidden', !showUnit);
+            }
             const footerNetCell = document.querySelector('#invoice-items-footer td.col-net');
             if (footerNetCell) footerNetCell.style.display = showNet ? '' : 'none';
             const footerNetWeightCell = document.getElementById('table-total-netweight');
@@ -6122,7 +6618,7 @@ window.addEventListener('load', () => {
                             <input type="number" value="${displayQty}" placeholder="0" min="0" step="any" oninput="resizeTableInput(this, 4); updateVariant(${pIdx}, ${vIdx}, 'qty', this.value)" style="width: ${qtyLen}ch;" class="no-print table-field-input min-w-[4ch] max-w-[14ch] px-1.5 py-1 text-center font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-300">
                             <div class="print-mirror-text hidden text-center font-semibold text-slate-900 whitespace-nowrap">${qtyVal > 0 ? qtyVal.toLocaleString('id-ID') : '0'}</div>
                         </td>
-                        <td class="col-unit col-equal-spec-group py-1 px-1.5 text-center border border-slate-300 align-middle whitespace-nowrap">
+                        <td style="${unitDisplayStyle}" class="col-unit col-equal-spec-group ${showUnit ? '' : 'hidden'} py-1 px-1.5 text-center border border-slate-300 align-middle whitespace-nowrap">
                             <select onchange="updateVariant(${pIdx}, ${vIdx}, 'unit', this.value)" class="no-print table-field-input px-1.5 py-1 text-center text-slate-700 cursor-pointer">
                                 ${unitOptions}
                             </select>
@@ -6246,7 +6742,12 @@ window.addEventListener('load', () => {
             const variant = product.variants[vIdx];
 
             if (field === 'qty' || field === 'price' || field === 'mcNet' || field === 'manualNetWeight' || field === 'grossWeight') {
-                variant[field] = Math.max(0, parseFloat(value) || 0);
+                const normalizedVal = (typeof value === 'string') ? value.replace(/,/g, '.') : value;
+                const parsedVal = Math.max(0, parseFloat(normalizedVal) || 0);
+                variant[field] = parsedVal;
+                if (field === 'manualNetWeight') {
+                    variant.manualNetWeightEdited = parsedVal > 0;
+                }
             } else {
                 variant[field] = value;
             }
@@ -6286,6 +6787,13 @@ window.addEventListener('load', () => {
                 const staticSpan = weightCell.querySelector('.netweight-static-val');
                 if (staticSpan) {
                     staticSpan.textContent = formattedWeightText;
+                }
+                if (field !== 'manualNetWeight' && !variant.manualNetWeightEdited) {
+                    const manualInput = weightCell.querySelector('input[type="number"]');
+                    if (manualInput) {
+                        manualInput.value = rowWeight > 0 ? rowWeight : '';
+                        resizeTableInput(manualInput, 5);
+                    }
                 }
                 const mirrorDiv = weightCell.querySelector('.print-mirror-text');
                 if (mirrorDiv) {
@@ -6439,7 +6947,10 @@ window.addEventListener('load', () => {
             if (totalQtyEl) totalQtyEl.textContent = formatWeightNumber(totalQty);
             if (totalNetWeightEl) totalNetWeightEl.textContent = `${formatWeightNumber(totalKg)} Kg`;
             if (totalGrossWeightEl) totalGrossWeightEl.textContent = `${formatWeightNumber(totalGrossKg)} Kg`;
-            if (totalSubEl) totalSubEl.textContent = formatCurrency(subtotal, currency);
+            if (totalSubEl) {
+                const subSymbol = currency === 'USD' ? '$' : 'Rp';
+                totalSubEl.innerHTML = `<div class="flex items-center justify-between gap-2 w-full"><span>${subSymbol}</span><span class="text-right">${formatPlainNumber(subtotal, currency)}</span></div>`;
+            }
 
             const includeDiscount = document.getElementById('toggle-discount')?.checked;
             const rowDiscount = document.getElementById('row-discount');
@@ -6683,7 +7194,8 @@ window.addEventListener('load', () => {
                 signTitle: document.getElementById('sign-title').value.trim(),
                 compAddress: document.getElementById('comp-address').value.trim(),
                 compPhone: document.getElementById('comp-phone').value.trim(),
-                compEmail: document.getElementById('comp-email').value.trim()
+                compEmail: document.getElementById('comp-email').value.trim(),
+                compWebsite: (document.getElementById('comp-website')?.value || 'marindojayamaros.com').trim()
             };
             if (window.CloudBridge && window.CloudBridge.isReady()) {
                 try {
@@ -6716,6 +7228,7 @@ window.addEventListener('load', () => {
             }
             if (s.compPhone) document.getElementById('comp-phone').value = s.compPhone;
             if (s.compEmail) document.getElementById('comp-email').value = s.compEmail;
+            if (s.compWebsite && document.getElementById('comp-website')) document.getElementById('comp-website').value = s.compWebsite;
         }
 
         function loadBankSettings() {
@@ -7273,6 +7786,7 @@ window.addEventListener('load', () => {
                 includeShipping: document.getElementById('toggle-shipping') ? Boolean(document.getElementById('toggle-shipping').checked) : true,
                 includeMcNet: Boolean(document.getElementById('toggle-mcnet')?.checked),
                 includeNetWeight: Boolean(document.getElementById('toggle-netweight')?.checked),
+                includeUnit: document.getElementById('toggle-unit') ? Boolean(document.getElementById('toggle-unit').checked) : true,
                 includeDiscount: Boolean(document.getElementById('toggle-discount')?.checked),
                 includeFreight: Boolean(document.getElementById('toggle-freight')?.checked),
                 includePpn: Boolean(document.getElementById('toggle-ppn')?.checked),
@@ -7521,6 +8035,7 @@ window.addEventListener('load', () => {
             setText('stat-unpaid-amount-idr', formatCurrency(unpaidIdr, 'IDR'));
             setText('stat-unpaid-amount-usd', formatCurrency(unpaidUsd, 'USD'));
             setText('stat-unpaid-count', `${unpaidCountIdr} IDR • ${unpaidCountUsd} USD ${isEn ? 'pending' : 'tertunda'}`);
+            if (typeof renderRekapMonthlySummary === 'function') renderRekapMonthlySummary(allList, currencyFilter, statusFilter);
 
             tbody.innerHTML = '';
             if (filtered.length === 0) {
@@ -7587,6 +8102,9 @@ window.addEventListener('load', () => {
                             <button type="button" onclick="openLogisticsDocFromRekap('${escapeHtml(inv.invNumber)}', 'RECEIPT')" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 transition cursor-pointer" title="${isEn ? 'Open as Receipt' : 'Buka sebagai Kwitansi'}">
                                 <i data-lucide="receipt" class="w-4 h-4"></i>
                             </button>
+                            <button type="button" onclick="sendRekapInvoiceToWhatsApp('${escapeHtml(inv.invNumber)}')" class="p-1.5 rounded-lg bg-[#f0fdf4] hover:bg-[#16a34a] text-[#15803d] hover:text-white border border-green-200 transition cursor-pointer" title="${isEn ? 'Send Summary via WhatsApp' : 'Kirim Ringkasan ke WhatsApp'}">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                            </button>
                             <button type="button" onclick="deleteInvoiceFromRekap('${escapeHtml(inv.invNumber)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="${isEn ? 'Delete from Recap' : 'Hapus dari Rekap'}">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
@@ -7615,7 +8133,9 @@ window.addEventListener('load', () => {
             const labelMap = {
                 PACKING_LIST: 'Packing List',
                 DELIVERY_ORDER: 'Surat Jalan',
-                RECEIPT: 'Kwitansi'
+                RECEIPT: 'Kwitansi',
+                PROFORMA_INVOICE: 'Proforma Invoice',
+                PURCHASE_ORDER: 'Purchase Order'
             };
             showToast(`${labelMap[targetMode] || 'Dokumen'} untuk ${invNumber} siap dibuka.`, 'info');
         }
@@ -7955,9 +8475,18 @@ window.addEventListener('load', () => {
                 const val = (field.value || '').trim();
                 const mirror = document.createElement('div');
                 if (field.tagName === 'TEXTAREA') { mirror.style.whiteSpace = 'pre-wrap'; mirror.style.overflowWrap = 'break-word'; }
-                mirror.className = 'form-print-mirror hidden ' + (field.className || '')
+                let cleanedFieldCls = (field.className || '')
                     .replace(/\bdoc-input(-box)?\b/g, '')
                     .replace(/\btable-field-input\b/g, '');
+                if (field.id === 'comp-address' || field.id === 'bank-account' || field.closest('#box-bank-info') || field.closest('#section-footer-notes')) {
+                    cleanedFieldCls = cleanedFieldCls
+                        .replace(/\bborder(-[^\s]*)?\b/g, '')
+                        .replace(/\bbg-[^\s]+\b/g, '')
+                        .replace(/\brounded(-[^\s]*)?\b/g, '')
+                        .replace(/\bpx-[^\s]+\b/g, '')
+                        .replace(/\bpy-[^\s]+\b/g, '');
+                }
+                mirror.className = 'form-print-mirror hidden ' + cleanedFieldCls;
                 if (!val) {
                     mirror.classList.add('empty-print-mirror');
                 }
@@ -8020,6 +8549,7 @@ window.addEventListener('load', () => {
                 includeShipping: document.getElementById('toggle-shipping') ? Boolean(document.getElementById('toggle-shipping').checked) : true,
                     includeMcNet: Boolean(document.getElementById('toggle-mcnet')?.checked),
                     includeNetWeight: Boolean(document.getElementById('toggle-netweight')?.checked),
+                includeUnit: document.getElementById('toggle-unit') ? Boolean(document.getElementById('toggle-unit').checked) : true,
                     includeDiscount: Boolean(document.getElementById('toggle-discount')?.checked),
                     includeFreight: Boolean(document.getElementById('toggle-freight')?.checked),
                     includePpn: Boolean(document.getElementById('toggle-ppn')?.checked),
@@ -8118,6 +8648,8 @@ window.addEventListener('load', () => {
                 const modeLabels = {
                     INVOICE: 'INVOICE',
                     PACKING_LIST: 'PACKING LIST',
+                    PROFORMA_INVOICE: 'PROFORMA INVOICE',
+                    PURCHASE_ORDER: 'PURCHASE ORDER',
                     SURAT_JALAN: 'SURAT JALAN / DELIVERY ORDER',
                     KWITANSI: 'KWITANSI / OFFICIAL RECEIPT'
                 };
@@ -8323,6 +8855,323 @@ window.addEventListener('load', () => {
             if (window.lucide) window.lucide.createIcons();
         };
 
+        // --- FITUR PRATINJAU CETAK (F4 / PDF) ---
+        let ppCurrentZoom = 1;
+        let ppAutoFit = true;
+
+        function convertLiveCanvasToImg(srcRoot, cloneRoot) {
+            const srcCanvases = srcRoot.querySelectorAll('canvas');
+            const dstCanvases = cloneRoot.querySelectorAll('canvas');
+            srcCanvases.forEach((sc, i) => {
+                const dc = dstCanvases[i];
+                if (!dc) return;
+                try {
+                    const img = document.createElement('img');
+                    img.src = sc.toDataURL('image/png');
+                    img.className = sc.className || '';
+                    img.style.cssText = sc.style.cssText || '';
+                    img.style.maxWidth = '100%';
+                    dc.replaceWith(img);
+                } catch (e) {}
+            });
+        }
+
+        function sanitizeClonedSheetForPreview(srcSheet, cloneSheet) {
+            cloneSheet.classList.remove('hidden', 'rounded-none', 'sm:rounded-xl', 'mt-6', 'border', 'border-slate-200/80');
+            cloneSheet.classList.add('pp-sheet');
+            cloneSheet.removeAttribute('id');
+
+            // Copy canvas pixels (QR code, etc.)
+            convertLiveCanvasToImg(srcSheet, cloneSheet);
+
+            // Sync current input/textarea/select values & replace with crisp static text
+            const srcFields = Array.from(srcSheet.querySelectorAll('input, textarea, select'));
+            const dstFields = Array.from(cloneSheet.querySelectorAll('input, textarea, select'));
+
+            dstFields.forEach((df, idx) => {
+                const sf = srcFields[idx];
+                if (!sf || df.classList.contains('no-print') || df.closest('.no-print')) return;
+
+                if (df.type === 'hidden' || df.type === 'file' || df.type === 'checkbox' || df.type === 'radio') {
+                    return;
+                }
+
+                // Skip fields already mirrored by .form-print-mirror (preserve border box on No. Invoice & header metadata!)
+                const parent = df.parentElement;
+                if (parent && parent.querySelector('.form-print-mirror')) {
+                    const existingMirror = parent.querySelector('.form-print-mirror');
+                    if (sf.id === 'inv-number') {
+                        existingMirror.className = 'form-print-mirror pp-meta-box pp-meta-box-primary text-[11px] font-bold text-navy-900';
+                    } else if (sf.id === 'inv-po') {
+                        existingMirror.className = 'form-print-mirror pp-meta-box text-[11px] font-medium text-slate-800';
+                        if (!(sf.value || '').trim()) existingMirror.textContent = '-';
+                    }
+                    df.remove();
+                    return;
+                }
+
+                // Read value safely
+                let val = '';
+                if (sf.tagName === 'SELECT') {
+                    const opt = sf.options && sf.selectedIndex >= 0 ? sf.options[sf.selectedIndex] : null;
+                    val = opt ? opt.text : (sf.value || '');
+                } else {
+                    val = sf.value || '';
+                }
+
+                // Skip inv-date / inv-due-date native pickers (display fields exist)
+                if (sf.id === 'inv-date' || sf.id === 'inv-due-date') {
+                    df.remove();
+                    return;
+                }
+
+                const span = document.createElement(sf.tagName === 'TEXTAREA' ? 'div' : 'span');
+                const cls = (df.className || '')
+                    .replace(/doc-input(-box)?/g, '')
+                    .replace(/table-field-input/g, '')
+                    .replace(/border[^\s]*/g, '')
+                    .replace(/bg-[^\s]*/g, '')
+                    .replace(/focus:[^\s]*/g, '')
+                    .replace(/hidden/g, '');
+                span.className = cls + (sf.tagName === 'TEXTAREA' ? ' pp-static-val' : ' pp-static-inline');
+                span.style.cssText = df.style.cssText || '';
+                if (sf.id === 'inv-number') {
+                    span.className = 'pp-meta-box pp-meta-box-primary text-[11px]';
+                } else if (sf.id === 'inv-date-display' || sf.id === 'inv-due-date-display' || sf.id === 'inv-po') {
+                    span.className = 'pp-meta-box text-[11px] font-medium text-slate-800';
+                    if (sf.id === 'inv-po' && !val.trim()) val = '-';
+                } else if (!df.closest('#section-buyer-shipping')) {
+                    span.style.border = 'none';
+                    span.style.background = 'transparent';
+                }
+                if (sf.id === 'cust-name') span.classList.add('pp-cust-name');
+                if (sf.id === 'ship-destination') span.classList.add('pp-ship-dest');
+                if (df.closest('#section-buyer-shipping') && !String(val || '').trim()) val = '-';
+                span.textContent = val;
+                df.replaceWith(span);
+            });
+
+            // Make lampiran container number print mirror visible
+            const lampPrint = cloneSheet.querySelector('#lampiran-container-no-print');
+            const lampLive = srcSheet.querySelector('#lampiran-container-no');
+            if (lampPrint) {
+                lampPrint.classList.remove('hidden');
+                if (lampLive) lampPrint.textContent = (lampLive.value || '').trim() || '-';
+            }
+
+            // Add class hooks so print/preview styles survive removeAttribute('id')
+            const ppBuyerShip = cloneSheet.querySelector('#section-buyer-shipping');
+            if (ppBuyerShip) ppBuyerShip.classList.add('pp-buyer-shipping');
+            const ppCompAddr = cloneSheet.querySelector('#comp-address-wrap');
+            if (ppCompAddr) ppCompAddr.classList.add('pp-comp-address');
+            const ppBankInfo = cloneSheet.querySelector('#box-bank-info');
+            if (ppBankInfo) ppBankInfo.classList.add('pp-bank-info');
+            const ppFooterNotes = cloneSheet.querySelector('#section-footer-notes');
+            if (ppFooterNotes) ppFooterNotes.classList.add('pp-footer-notes');
+            const ppItemsTbl = cloneSheet.querySelector('#invoice-items-table');
+            if (ppItemsTbl) ppItemsTbl.classList.add('pp-items-table');
+            const ppSummary = cloneSheet.querySelector('#box-summary-totals');
+            if (ppSummary) ppSummary.classList.add('pp-summary-totals');
+            const ppHdrRight = cloneSheet.querySelector('#company-header-right');
+            if (ppHdrRight) ppHdrRight.classList.add('pp-header-right');
+            const ppHdrSec = cloneSheet.querySelector('#company-header-section');
+            if (ppHdrSec) ppHdrSec.classList.add('pp-header-section');
+
+            // Keep small Buyer & Shipping header icons in Print Preview (matching @media print)
+            cloneSheet.querySelectorAll('#section-buyer-shipping span.bg-ocean-100, #section-buyer-shipping span.bg-sky-100').forEach(icon => {
+                icon.classList.remove('no-print');
+                icon.classList.add('pp-card-icon');
+            });
+
+            // Ensure all 3 rows in Buyer & Shipping cards always render crisp bordered boxes ('-' when empty)
+            cloneSheet.querySelectorAll('#section-buyer-shipping .editor-field-group').forEach(grp => {
+                const mirror = grp.querySelector('.form-print-mirror, .pp-static-val, .pp-static-inline');
+                if (!mirror) return;
+                const txt = (mirror.textContent || '').trim();
+                if (!txt || mirror.classList.contains('empty-print-mirror')) {
+                    mirror.classList.remove('empty-print-mirror');
+                    mirror.textContent = '-';
+                }
+            });
+            const ppCustMirror = cloneSheet.querySelector('#section-buyer-shipping #cust-name');
+            if (ppCustMirror) ppCustMirror.classList.add('pp-cust-name');
+            const ppShipDestMirror = cloneSheet.querySelector('#section-buyer-shipping #ship-destination');
+            if (ppShipDestMirror) ppShipDestMirror.classList.add('pp-ship-dest');
+
+            // Strip all no-print UI controls
+            cloneSheet.querySelectorAll('.no-print').forEach(el => el.remove());
+
+            // Ensure print-only mirrors are visible
+            cloneSheet.querySelectorAll('.print-mirror-text').forEach(el => el.classList.remove('hidden'));
+            cloneSheet.querySelectorAll('.form-print-mirror').forEach(el => {
+                if (!el.classList.contains('empty-print-mirror')) el.classList.remove('hidden');
+            });
+
+            // Remove duplicate IDs inside preview clone so live DOM stays unique
+            cloneSheet.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        }
+
+        function applyPreviewZoom(scale) {
+            ppCurrentZoom = Math.max(0.35, Math.min(1.6, scale));
+            const host = document.getElementById('pp-scale-host');
+            const lbl = document.getElementById('pp-zoom-label');
+            if (host) {
+                host.style.transform = `scale(${ppCurrentZoom})`;
+                // Adjust bottom margin so scrollable container fits scaled height cleanly
+                const naturalH = host.scrollHeight || 0;
+                host.style.marginBottom = ppCurrentZoom < 1
+                    ? `${-(naturalH * (1 - ppCurrentZoom)) + 32}px`
+                    : `${(naturalH * (ppCurrentZoom - 1)) + 32}px`;
+            }
+            if (lbl) lbl.textContent = `${Math.round(ppCurrentZoom * 100)}%`;
+        }
+
+        function fitPreviewZoom() {
+            ppAutoFit = true;
+            const stage = document.getElementById('pp-stage');
+            if (!stage) return;
+            const stageWidth = stage.clientWidth - (window.innerWidth < 640 ? 24 : 64);
+            const f4Px = 215 * 3.7795275591; // ~812.6px at 96dpi
+            const scale = Math.min(1.05, Math.max(0.35, stageWidth / f4Px));
+            applyPreviewZoom(scale);
+        }
+
+        function adjustPreviewZoom(delta) {
+            ppAutoFit = false;
+            applyPreviewZoom(ppCurrentZoom + delta);
+        }
+
+        function openPrintPreview() {
+            // Prepare live document data exactly like printing
+            try { updateElectronicSignatureQR(); } catch (e) {}
+            try { toggleContainerLampiran(); } catch (e) {}
+            try { updatePrintTimestamp(); } catch (e) {}
+            try { recalculateAll(); } catch (e) {}
+            try { prepareCleanPrintMirrors(); } catch (e) {}
+
+            const editor = document.getElementById('view-editor');
+            const host = document.getElementById('pp-scale-host');
+            const modal = document.getElementById('print-preview-modal');
+            const countEl = document.getElementById('pp-page-count');
+            const titleEl = document.getElementById('pp-modal-title');
+            const btnPrintLbl = document.getElementById('pp-btn-print-label');
+            if (!editor || !host || !modal) return;
+
+            const isEn = (typeof currentInvLang !== 'undefined' && currentInvLang === 'en');
+            if (titleEl) titleEl.textContent = isEn ? 'Print Preview (F4)' : 'Pratinjau Cetak (F4)';
+            if (btnPrintLbl) btnPrintLbl.textContent = isEn ? 'Print Now' : 'Cetak Sekarang';
+
+            host.innerHTML = '';
+
+            // Collect active sheets (main invoice + optional lampiran if visible)
+            const sheets = [];
+            const mainSheet = editor.querySelector('.a4-paper:not(#container-lampiran-section)');
+            if (mainSheet) sheets.push(mainSheet);
+            const lampiranSheet = document.getElementById('container-lampiran-section');
+            if (lampiranSheet && !lampiranSheet.classList.contains('hidden')) {
+                sheets.push(lampiranSheet);
+            }
+
+            sheets.forEach((src, i) => {
+                const clone = src.cloneNode(true);
+                sanitizeClonedSheetForPreview(src, clone);
+                const pageWrap = document.createElement('div');
+                pageWrap.className = 'flex flex-col items-center gap-1.5';
+                const badge = document.createElement('div');
+                badge.className = 'text-[10.5px] font-semibold uppercase tracking-wider text-slate-300/90';
+                badge.textContent = i === 0
+                    ? (isEn ? `Page 1 of ${sheets.length} — Main Document` : `Halaman 1 dari ${sheets.length} — Dokumen Utama`)
+                    : (isEn ? `Page ${i + 1} of ${sheets.length} — Container Attachment` : `Halaman ${i + 1} dari ${sheets.length} — Lampiran Kontainer`);
+                pageWrap.appendChild(badge);
+                pageWrap.appendChild(clone);
+                host.appendChild(pageWrap);
+            });
+
+            if (countEl) {
+                countEl.textContent = isEn
+                    ? `${sheets.length} Page${sheets.length > 1 ? 's' : ''}`
+                    : `${sheets.length} Halaman${sheets.length > 1 ? ' (+ Lampiran)' : ''}`;
+            }
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            if (window.lucide) window.lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                fitPreviewZoom();
+            });
+        }
+
+        function closePrintPreview() {
+            const modal = document.getElementById('print-preview-modal');
+            if (modal) modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function printFromPreview() {
+            closePrintPreview();
+            setTimeout(() => {
+                printInvoiceDocument();
+            }, 120);
+        }
+
+        window.addEventListener('resize', () => {
+            const modal = document.getElementById('print-preview-modal');
+            if (modal && !modal.classList.contains('hidden') && ppAutoFit) {
+                fitPreviewZoom();
+            }
+        });
+
+        document.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Escape') {
+                const modal = document.getElementById('print-preview-modal');
+                if (modal && !modal.classList.contains('hidden')) {
+                    closePrintPreview();
+                }
+            }
+        });
+
+        const BASE_APP_DOC_TITLE = document.title;
+
+        function buildDocumentPdfTitle() {
+            const invNum = (document.getElementById('inv-number')?.value || '').trim();
+            const custName = (document.getElementById('cust-name')?.value || '').trim();
+            const docMode = (typeof getCurrentDocMode === 'function') ? getCurrentDocMode() : 'INVOICE';
+            const modeLabelMap = {
+                PACKING_LIST: 'Packing List',
+                DELIVERY_ORDER: 'Surat Jalan',
+                RECEIPT: 'Kwitansi',
+                PROFORMA_INVOICE: 'Proforma Invoice',
+                PURCHASE_ORDER: 'Purchase Order'
+            };
+            const cleanPart = (s) => String(s || '')
+                .replace(/[\\/:*?"<>|]/g, '-')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            const parts = [];
+            if (modeLabelMap[docMode]) parts.push(modeLabelMap[docMode]);
+            if (invNum) parts.push(cleanPart(invNum));
+            if (custName) parts.push(cleanPart(custName));
+
+            return parts.length > 0 ? parts.join(' - ') : BASE_APP_DOC_TITLE;
+        }
+
+        function applyDocumentPdfTitle() {
+            const pdfTitle = buildDocumentPdfTitle();
+            if (pdfTitle) document.title = pdfTitle;
+            return pdfTitle;
+        }
+
+        function restoreBaseDocumentTitle() {
+            if (BASE_APP_DOC_TITLE) document.title = BASE_APP_DOC_TITLE;
+        }
+
+        window.addEventListener('beforeprint', applyDocumentPdfTitle);
+        window.addEventListener('afterprint', () => {
+            setTimeout(restoreBaseDocumentTitle, 200);
+        });
+
         function printInvoiceDocument() {
             if (isPrintInProgress) return;
             isPrintInProgress = true;
@@ -8332,18 +9181,240 @@ window.addEventListener('load', () => {
             updatePrintTimestamp();
             recalculateAll();
             prepareCleanPrintMirrors();
+            applyDocumentPdfTitle();
             setTimeout(() => {
                 try {
                     window.print();
                 } finally {
                     setTimeout(() => {
+                        restoreBaseDocumentTitle();
                         isPrintInProgress = false;
                     }, 300);
                 }
             }, 80);
         }
 
-        function showToast(message, type = 'info') {
+        function normalizeWhatsAppPhone(rawContact) {
+            const matches = String(rawContact || '').match(/(?:\+?62|0)\s*8[0-9\s\-().]{7,15}/g);
+            if (!matches || matches.length === 0) return '';
+            let digits = matches[0].replace(/\D/g, '');
+            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+            return digits.length >= 10 ? digits : '';
+        }
+
+        function buildWhatsAppInvoiceMessage(data) {
+            const curr = data.currency === 'USD' ? 'USD' : 'IDR';
+            const grandTotal = Number(data.grandTotal) || 0;
+            const dpAmount = Number(data.dpAmount) || 0;
+            const balanceDue = Math.max(0, grandTotal - dpAmount);
+            const bankName = (data.bankName || document.getElementById('bank-name')?.value || 'PT Bank Central Asia Tbk').trim();
+            const bankHolder = (data.bankHolder || document.getElementById('bank-holder')?.value || 'MARINDO JAYA MAROS PT').trim();
+            const bankAccount = (data.bankAccount || document.getElementById('bank-account')?.value || '').trim();
+            const buyer = (data.custName || 'Pelanggan').trim();
+            const invNo = (data.invNumber || '-').trim();
+            const status = (data.status || 'Belum Lunas').trim();
+            const dueText = (data.dueDateText || '').trim();
+
+            const lines = [
+                `Halo *${buyer}*,`,
+                `Berikut ringkasan invoice dari *PT Marindo Jaya Maros*:`,
+                ``,
+                `• No. Invoice: *${invNo}*`,
+                `• Total Tagihan: *${formatCurrency(grandTotal, curr)}*`
+            ];
+            if (status === 'DP / Sebagian' && dpAmount > 0) {
+                lines.push(`• Uang Muka / DP: ${formatCurrency(dpAmount, curr)}`);
+                lines.push(`• Sisa Tagihan: *${formatCurrency(balanceDue, curr)}*`);
+            }
+            lines.push(`• Status: ${status}`);
+            if (dueText && status !== 'Lunas') {
+                lines.push(`• Jatuh Tempo: *${dueText}*`);
+            }
+            lines.push(``);
+            lines.push(`*Rekening Pembayaran:*`);
+            lines.push(`${bankName} — a.n. ${bankHolder}`);
+            if (bankAccount) lines.push(`${bankAccount}`);
+            lines.push(``);
+            lines.push(`Terima kasih atas kerja samanya.`);
+            lines.push(`_PT Marindo Jaya Maros_`);
+            return lines.join('\n');
+        }
+
+        function openWhatsAppShareUrl(rawContact, messageText) {
+            const phone = normalizeWhatsAppPhone(rawContact);
+            const encoded = encodeURIComponent(messageText);
+            const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            showToast(phone ? `Membuka WhatsApp (${phone})...` : 'Membuka WhatsApp — silakan pilih kontak tujuan.', 'success');
+        }
+
+        function sendCurrentInvoiceToWhatsApp() {
+            const calc = recalculateAll();
+            const invNumber = (document.getElementById('inv-number')?.value || '').trim();
+            const custName = (document.getElementById('cust-name')?.value || '').trim();
+            const custContact = (document.getElementById('cust-contact')?.value || '').trim();
+            const status = document.getElementById('inv-status')?.value || 'Belum Lunas';
+            const includeDue = Boolean(document.getElementById('toggle-duedate')?.checked);
+            const dueDateText = includeDue ? (document.getElementById('inv-due-date-display')?.value || '').trim() : '';
+
+            if (!invNumber) {
+                showToast('Isi Nomor Invoice terlebih dahulu.', 'warning');
+                return;
+            }
+            const msg = buildWhatsAppInvoiceMessage({
+                invNumber,
+                custName,
+                currency: calc.currency,
+                grandTotal: calc.grandTotal,
+                dpAmount: calc.dpAmount,
+                status,
+                dueDateText
+            });
+            openWhatsAppShareUrl(custContact, msg);
+        }
+
+        function sendRekapInvoiceToWhatsApp(invNumber) {
+            const inv = getRekapList().find(item => item.invNumber === invNumber);
+            if (!inv) {
+                showToast('Data invoice tidak ditemukan.', 'warning');
+                return;
+            }
+            const dueText = inv.dueDate ? formatDateLong(inv.dueDate) : '';
+            const msg = buildWhatsAppInvoiceMessage({
+                invNumber: inv.invNumber,
+                custName: inv.custName,
+                currency: inv.currency,
+                grandTotal: inv.grandTotal,
+                dpAmount: inv.dpAmount,
+                status: inv.status,
+                dueDateText: dueText
+            });
+            openWhatsAppShareUrl(inv.custContact || '', msg);
+        }
+
+        function setRekapStatusQuickFilter(statusVal) {
+            const sel = document.getElementById('rekap-filter-status');
+            if (sel) sel.value = statusVal;
+            renderRekapTable();
+        }
+
+        function filterRekapByMonthKey(monthKey) {
+            const monthEl = document.getElementById('rekap-filter-month');
+            if (!monthEl) return;
+            if (monthEl.value === monthKey) {
+                monthEl.value = '';
+                const s = document.getElementById('rekap-filter-start');
+                const e = document.getElementById('rekap-filter-end');
+                if (s) s.value = '';
+                if (e) e.value = '';
+                renderRekapTable();
+                return;
+            }
+            monthEl.value = monthKey;
+            handleRekapMonthFilter();
+        }
+
+        function renderRekapMonthlySummary(allList, currencyFilter, activeStatus) {
+            const body = document.getElementById('rekap-monthly-summary-body');
+            if (!body) return;
+
+            const currScoped = (allList || []).filter(inv => {
+                const c = inv.currency === 'USD' ? 'USD' : 'IDR';
+                return currencyFilter === 'ALL' || c === currencyFilter;
+            });
+
+            // Hitung badge jumlah status cepat
+            let cntAll = 0, cntUnpaid = 0, cntDp = 0, cntPaid = 0, cntOverdue = 0;
+            currScoped.forEach(inv => {
+                cntAll++;
+                if (inv.status === 'Lunas') cntPaid++;
+                else if (inv.status === 'DP / Sebagian') cntDp++;
+                else cntUnpaid++;
+                if (isInvoiceOverdue(inv)) cntOverdue++;
+            });
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('chip-cnt-all', `(${cntAll})`);
+            setTxt('chip-cnt-unpaid', `(${cntUnpaid})`);
+            setTxt('chip-cnt-dp', `(${cntDp})`);
+            setTxt('chip-cnt-paid', `(${cntPaid})`);
+            setTxt('chip-cnt-overdue', `(${cntOverdue})`);
+
+            // Highlight chip status aktif
+            document.querySelectorAll('#rekap-quick-status-chips [data-status-chip]').forEach(btn => {
+                const isAct = btn.getAttribute('data-status-chip') === activeStatus;
+                btn.classList.toggle('bg-navy-900', isAct);
+                btn.classList.toggle('text-white', isAct);
+                btn.classList.toggle('border-navy-900', isAct);
+                btn.classList.toggle('bg-white', !isAct);
+            });
+
+            // Kelompokkan piutang per bulan (YYYY-MM)
+            const monthMap = new Map();
+            currScoped.forEach(inv => {
+                const key = (inv.invDate && /^\d{4}-\d{2}/.test(inv.invDate)) ? inv.invDate.slice(0, 7) : 'Tanpa Tanggal';
+                if (!monthMap.has(key)) {
+                    monthMap.set(key, {
+                        key, count: 0,
+                        unpaidIdr: 0, unpaidUsd: 0,
+                        dpRemIdr: 0, dpRemUsd: 0,
+                        paidIdr: 0, paidUsd: 0
+                    });
+                }
+                const g = monthMap.get(key);
+                g.count++;
+                const curr = inv.currency === 'USD' ? 'USD' : 'IDR';
+                const grand = Number(inv.grandTotal) || 0;
+                const dp = Number(inv.dpAmount) || 0;
+                if (inv.status === 'Lunas') {
+                    if (curr === 'USD') g.paidUsd += grand; else g.paidIdr += grand;
+                } else if (inv.status === 'DP / Sebagian') {
+                    const paidPart = Math.min(grand, dp);
+                    const remPart = Math.max(0, grand - paidPart);
+                    if (curr === 'USD') { g.paidUsd += paidPart; g.dpRemUsd += remPart; }
+                    else { g.paidIdr += paidPart; g.dpRemIdr += remPart; }
+                } else {
+                    if (curr === 'USD') g.unpaidUsd += grand; else g.unpaidIdr += grand;
+                }
+            });
+
+            const monthNamesId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const formatMonthLabel = (k) => {
+                if (!/^\d{4}-\d{2}$/.test(k)) return k;
+                const [y, m] = k.split('-');
+                return `${monthNamesId[Math.max(0, parseInt(m, 10) - 1)]} ${y}`;
+            };
+            const fmtPair = (idrVal, usdVal) => {
+                const parts = [];
+                if (idrVal > 0 || (currencyFilter === 'IDR')) parts.push(formatCurrency(idrVal, 'IDR'));
+                if (usdVal > 0 || (currencyFilter === 'USD')) parts.push(formatCurrency(usdVal, 'USD'));
+                return parts.length > 0 ? parts.join('<br>') : '<span class="text-slate-300">-</span>';
+            };
+
+            const sortedKeys = Array.from(monthMap.keys()).sort((a, b) => b.localeCompare(a));
+            const activeMonth = document.getElementById('rekap-filter-month')?.value || '';
+
+            if (sortedKeys.length === 0) {
+                body.innerHTML = '<tr><td colspan="5" class="py-4 px-4 text-center text-slate-400">Belum ada data invoice pada filter ini.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = sortedKeys.map(k => {
+                const g = monthMap.get(k);
+                const isActiveMonth = activeMonth === k;
+                const clickable = /^\d{4}-\d{2}$/.test(k);
+                return `
+                    <tr ${clickable ? `onclick="filterRekapByMonthKey('${k}')"` : ''} class="${clickable ? 'cursor-pointer hover:bg-ocean-50/60' : ''} ${isActiveMonth ? 'bg-ocean-50 ring-1 ring-inset ring-ocean-200' : ''} transition">
+                        <td class="py-2.5 px-4 font-bold text-navy-950 whitespace-nowrap">${escapeHtml(formatMonthLabel(k))}${isActiveMonth ? ' <span class="ml-1 text-[10px] font-semibold text-ocean-700 bg-ocean-100 px-1.5 py-0.5 rounded">Aktif</span>' : ''}</td>
+                        <td class="py-2.5 px-3 text-center font-semibold text-slate-600">${g.count}</td>
+                        <td class="py-2.5 px-4 text-right font-semibold text-amber-700 whitespace-nowrap">${fmtPair(g.unpaidIdr, g.unpaidUsd)}</td>
+                        <td class="py-2.5 px-4 text-right font-semibold text-sky-700 whitespace-nowrap">${fmtPair(g.dpRemIdr, g.dpRemUsd)}</td>
+                        <td class="py-2.5 px-4 text-right font-semibold text-emerald-700 whitespace-nowrap">${fmtPair(g.paidIdr, g.paidUsd)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+                function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
 
@@ -8493,5 +9564,55 @@ window.addEventListener('load', () => {
         })();
 
     </script>
+
+    <!-- MODAL PRATINJAU CETAK (F4 / PDF) -->
+    <div id="print-preview-modal" class="no-print hidden fixed inset-0 z-[9997] flex flex-col bg-slate-800/95 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="pp-modal-title">
+        <!-- Toolbar -->
+        <div class="shrink-0 bg-slate-900 text-white border-b border-white/10 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-blue-600/20 border border-blue-400/30 flex items-center justify-center text-blue-300 shrink-0">
+                    <i data-lucide="file-search" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                    <h3 id="pp-modal-title" class="text-xs sm:text-sm font-bold leading-tight truncate">Pratinjau Cetak (F4)</h3>
+                    <div class="flex items-center gap-2 text-[10.5px] text-slate-300">
+                        <span id="pp-paper-label">215 × 330 mm</span>
+                        <span class="text-slate-600">•</span>
+                        <span id="pp-page-count" class="font-semibold text-sky-300">1 Halaman</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zoom Controls -->
+            <div class="flex items-center gap-1 bg-slate-800 border border-white/10 rounded-lg p-0.5">
+                <button type="button" onclick="adjustPreviewZoom(-0.15)" class="w-7 h-7 rounded-md hover:bg-white/10 flex items-center justify-center text-slate-200 cursor-pointer" title="Perkecil">
+                    <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+                </button>
+                <span id="pp-zoom-label" class="px-2 text-[11px] font-semibold tabular-nums min-w-[46px] text-center">100%</span>
+                <button type="button" onclick="adjustPreviewZoom(0.15)" class="w-7 h-7 rounded-md hover:bg-white/10 flex items-center justify-center text-slate-200 cursor-pointer" title="Perbesar">
+                    <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="fitPreviewZoom()" class="h-7 px-2 rounded-md hover:bg-white/10 text-[11px] font-semibold text-sky-300 cursor-pointer whitespace-nowrap" title="Sesuaikan dengan lebar layar">
+                    Pas Layar
+                </button>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="printFromPreview()" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-xs transition cursor-pointer whitespace-nowrap">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    <span id="pp-btn-print-label">Cetak Sekarang</span>
+                </button>
+                <button type="button" onclick="closePrintPreview()" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" title="Tutup (Esc)">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Scrollable Preview Stage -->
+        <div id="pp-stage" class="flex-1 overflow-auto p-4 sm:p-8 flex justify-center items-start" style="-webkit-overflow-scrolling:touch;" onclick="if(event.target===this) closePrintPreview();">
+            <div id="pp-scale-host" class="pp-paper-wrapper"></div>
+        </div>
+    </div>
 </body>
 </html>
