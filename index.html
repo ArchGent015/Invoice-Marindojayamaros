@@ -526,6 +526,189 @@
         }
 
         /* ===================================================================== */
+        /* OPTIMASI UI SELULAR & LAYAR POTRAIT (SEMUA HALAMAN + TOMBOL JADI IKON) */
+        /* ===================================================================== */
+        @media screen and (max-width: 767px), screen and (orientation: portrait) and (max-width: 900px) {
+            /* Safe-area bawah untuk HP modern */
+            #view-dashboard, #view-editor, #view-buyers, #view-products, #view-rekap {
+                padding-bottom: max(1.75rem, env(safe-area-inset-bottom)) !important;
+            }
+
+            /* Header atas: semua tombol aksi menjadi ikon rapi dalam 1 baris */
+            #app-main-header {
+                height: 54px !important;
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+                gap: 6px !important;
+            }
+            #app-main-header #cloud-sync-pill {
+                display: none !important;
+            }
+            #editor-toolbar-actions {
+                gap: 5px !important;
+                max-width: calc(100vw - 134px) !important;
+                overflow-x: auto !important;
+                scrollbar-width: none;
+            }
+            #editor-toolbar-actions button {
+                width: 34px !important;
+                min-width: 34px !important;
+                height: 34px !important;
+                padding: 0 !important;
+                gap: 0 !important;
+                justify-content: center !important;
+                border-radius: 10px !important;
+            }
+            #editor-toolbar-actions button > span {
+                display: none !important;
+            }
+            #editor-toolbar-actions button svg,
+            #editor-toolbar-actions button i {
+                margin: 0 !important;
+                width: 16px !important;
+                height: 16px !important;
+            }
+
+            /* Dashboard: judul + tombol ikon sejajar rapi */
+            #view-dashboard > div:first-child,
+            #view-buyers > div:first-child,
+            #view-products > div:first-child,
+            #view-rekap > div:first-child {
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                flex-wrap: nowrap !important;
+                gap: 10px !important;
+            }
+            #view-dashboard > div:first-child > div:first-child,
+            #view-buyers > div:first-child > div:first-child,
+            #view-products > div:first-child > div:first-child,
+            #view-rekap > div:first-child > div:first-child {
+                min-width: 0 !important;
+                flex: 1 1 auto !important;
+            }
+            #view-dashboard h2,
+            #view-buyers h2,
+            #view-products h2,
+            #view-rekap h2 {
+                font-size: 1.2rem !important;
+                line-height: 1.25 !important;
+            }
+            #view-dashboard > div:first-child p,
+            #view-buyers > div:first-child p,
+            #view-products > div:first-child p,
+            #view-rekap > div:first-child p {
+                font-size: 0.72rem !important;
+                line-height: 1.35 !important;
+            }
+
+            /* Semua tombol aksi utama di header Dashboard, Buyers, Products, Rekap -> ikon persegi */
+            .mjm-mobile-icon-actions {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                width: auto !important;
+                gap: 6px !important;
+                flex-shrink: 0 !important;
+            }
+            .mjm-mobile-icon-actions button,
+            #view-buyers > div:first-child > button,
+            #view-products > div:first-child > button,
+            #view-rekap > div:first-child button {
+                width: 38px !important;
+                min-width: 38px !important;
+                height: 38px !important;
+                padding: 0 !important;
+                gap: 0 !important;
+                justify-content: center !important;
+                border-radius: 11px !important;
+            }
+            .mjm-mobile-icon-actions button > span,
+            #view-buyers > div:first-child > button > span,
+            #view-products > div:first-child > button > span,
+            #view-rekap > div:first-child button > span {
+                display: none !important;
+            }
+            .mjm-mobile-icon-actions button svg,
+            #view-buyers > div:first-child > button svg,
+            #view-products > div:first-child > button svg,
+            #view-rekap > div:first-child button svg {
+                margin: 0 !important;
+                width: 17px !important;
+                height: 17px !important;
+            }
+
+            /* Editor: tombol aksi tabel & lampiran kontainer jadi ikon rapi */
+            #view-editor button[onclick*="addItemRow"],
+            #view-editor button[onclick*="switchTab('products')"],
+            #view-editor button[onclick*="saveBankSettings"],
+            #view-editor button[onclick*="activateAndAddContainerRow"],
+            #view-editor button[onclick*="syncContainerFromInvoiceItems"],
+            #view-editor button[onclick*="confirmResetContainerLampiran"] {
+                width: 34px !important;
+                min-width: 34px !important;
+                height: 34px !important;
+                padding: 0 !important;
+                gap: 0 !important;
+                justify-content: center !important;
+                border-radius: 9px !important;
+            }
+            #view-editor button[onclick*="addItemRow"] > span,
+            #view-editor button[onclick*="switchTab('products')"] > span,
+            #view-editor button[onclick*="saveBankSettings"] > span,
+            #view-editor button[onclick*="activateAndAddContainerRow"] > span,
+            #view-editor button[onclick*="syncContainerFromInvoiceItems"] > span,
+            #view-editor button[onclick*="confirmResetContainerLampiran"] > span {
+                display: none !important;
+            }
+
+            /* Chip filter status di Rekap: 1 baris geser horizontal halus */
+            #rekap-status-chips,
+            #rekap-piutang-monthly-card .flex.flex-wrap {
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 2px;
+            }
+            #rekap-status-chips::-webkit-scrollbar,
+            #rekap-piutang-monthly-card .flex.flex-wrap::-webkit-scrollbar {
+                display: none;
+            }
+            [data-status-chip] {
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+            }
+
+            /* Print Preview Modal: tombol cetak jadi ikon di layar sempit */
+            #print-preview-modal button[onclick*="printFromPreview"] {
+                width: 34px !important;
+                min-width: 34px !important;
+                height: 34px !important;
+                padding: 0 !important;
+                gap: 0 !important;
+                justify-content: center !important;
+            }
+            #print-preview-modal button[onclick*="printFromPreview"] > span {
+                display: none !important;
+            }
+
+            /* Spacing kartu & tabel lebih lega & bersih di HP */
+            #view-dashboard .rounded-2xl {
+                border-radius: 14px !important;
+            }
+            #view-editor .a4-paper {
+                border-radius: 12px !important;
+                padding: 14px 12px !important;
+            }
+            #view-rekap .overflow-x-auto,
+            #view-buyers .overflow-x-auto,
+            #view-products .overflow-x-auto,
+            #view-editor .overflow-x-auto {
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+
+        /* ===================================================================== */
         /* PENGATURAN KHUSUS HASIL CETAK (PRINT MEDIA F4: 215mm x 330mm)         */
         /* ===================================================================== */
         @media print {
@@ -2437,7 +2620,7 @@
                 <h2 data-inv-i18n="dash_title" class="font-display font-bold text-2xl text-navy-950">Dashboard</h2>
                 <p data-inv-i18n="dash_subtitle" class="text-sm text-slate-500 mt-0.5">Ringkasan cepat invoice, buyer, dan katalog produk.</p>
             </div>
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div class="mjm-mobile-icon-actions grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button type="button" onclick="switchTab('editor')" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
                     <i data-lucide="file-plus-2" class="w-4 h-4 shrink-0"></i>
                     <span data-inv-i18n="dash_btn_new" class="truncate">Buat Invoice</span>
@@ -3479,7 +3662,7 @@
                 <h2 data-inv-i18n="rekap_page_title" class="font-display font-bold text-2xl text-navy-950">Rekapitulasi Invoice</h2>
                 <p data-inv-i18n="rekap_page_sub" class="text-sm text-slate-500">Daftar seluruh invoice PT Marindo Jaya Maros yang tersimpan.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="mjm-mobile-icon-actions flex flex-wrap items-center gap-2">
                 <input type="file" id="restore-backup-input" accept=".json,application/json" onchange="handleRestoreBackupFile(event)" class="hidden">
                 <button type="button" onclick="exportDatabaseBackup()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition cursor-pointer" title="Unduh cadangan seluruh data Rekap, Buyer & Pengaturan (.json)">
                     <i data-lucide="download" class="w-4 h-4 text-ocean-400"></i>
