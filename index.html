@@ -572,13 +572,76 @@
             /* Dashboard: judul + tombol ikon sejajar rapi */
             #view-dashboard > div:first-child,
             #view-buyers > div:first-child,
-            #view-products > div:first-child,
-            #view-rekap > div:first-child {
+            #view-products > div:first-child {
                 flex-direction: row !important;
                 align-items: center !important;
                 justify-content: space-between !important;
                 flex-wrap: nowrap !important;
                 gap: 10px !important;
+            }
+            /* Rekapitulasi mobile: judul full-width di atas, bar 5 tombol ikon rapi di bawah */
+            #view-rekap > div:first-child {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                justify-content: flex-start !important;
+                gap: 12px !important;
+            }
+            #view-rekap .rekap-action-toolbar {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                align-items: center !important;
+                gap: 8px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+                padding: 8px !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                border: 1px solid #e2e8f0 !important;
+                border-radius: 16px !important;
+                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+            }
+            #view-rekap .rekap-action-toolbar > input[type="file"],
+            #view-rekap .rekap-toolbar-divider {
+                display: none !important;
+            }
+            #view-rekap .rekap-action-toolbar > button {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100% !important;
+                height: 44px !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                gap: 0 !important;
+                border-radius: 12px !important;
+                box-sizing: border-box !important;
+            }
+            #view-rekap .rekap-action-toolbar > button > span {
+                display: none !important;
+            }
+            #view-rekap .rekap-action-toolbar > button svg {
+                margin: 0 !important;
+                width: 19px !important;
+                height: 19px !important;
+                flex-shrink: 0 !important;
+            }
+            #rekap-quick-status-chips {
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+                width: 100% !important;
+                padding-bottom: 2px !important;
+                scrollbar-width: none;
+            }
+            #rekap-quick-status-chips::-webkit-scrollbar {
+                display: none;
+            }
+            #rekap-quick-status-chips button {
+                flex-shrink: 0 !important;
+                white-space: nowrap !important;
             }
             #view-dashboard > div:first-child > div:first-child,
             #view-buyers > div:first-child > div:first-child,
@@ -612,8 +675,7 @@
             }
             .mjm-mobile-icon-actions button,
             #view-buyers > div:first-child > button,
-            #view-products > div:first-child > button,
-            #view-rekap > div:first-child button {
+            #view-products > div:first-child > button {
                 width: 38px !important;
                 min-width: 38px !important;
                 height: 38px !important;
@@ -624,14 +686,12 @@
             }
             .mjm-mobile-icon-actions button > span,
             #view-buyers > div:first-child > button > span,
-            #view-products > div:first-child > button > span,
-            #view-rekap > div:first-child button > span {
+            #view-products > div:first-child > button > span {
                 display: none !important;
             }
             .mjm-mobile-icon-actions button svg,
             #view-buyers > div:first-child > button svg,
-            #view-products > div:first-child > button svg,
-            #view-rekap > div:first-child button svg {
+            #view-products > div:first-child > button svg {
                 margin: 0 !important;
                 width: 17px !important;
                 height: 17px !important;
@@ -661,17 +721,26 @@
                 display: none !important;
             }
 
-            /* Chip filter status di Rekap: 1 baris geser horizontal halus */
+            /* Ringkasan Piutang header mobile: judul di atas, chip status geser horizontal rapi di bawah */
+            #rekap-piutang-monthly-card > div:first-child {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 10px !important;
+                overflow: visible !important;
+            }
             #rekap-status-chips,
-            #rekap-piutang-monthly-card .flex.flex-wrap {
+            #rekap-quick-status-chips {
+                display: flex !important;
                 flex-wrap: nowrap !important;
                 overflow-x: auto !important;
                 -webkit-overflow-scrolling: touch;
                 scrollbar-width: none;
+                gap: 6px !important;
                 padding-bottom: 2px;
+                width: 100% !important;
             }
             #rekap-status-chips::-webkit-scrollbar,
-            #rekap-piutang-monthly-card .flex.flex-wrap::-webkit-scrollbar {
+            #rekap-quick-status-chips::-webkit-scrollbar {
                 display: none;
             }
             [data-status-chip] {
@@ -2199,6 +2268,46 @@
             line-height: 1.25 !important;
             vertical-align: middle !important;
         }
+
+        /* Perbaikan iOS Safari / iPadOS: input date & month tidak boleh meluber dari kotak grid */
+        #view-rekap .rekap-period-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+            width: 100%;
+            min-width: 0;
+        }
+        @media screen and (min-width: 560px) {
+            #view-rekap .rekap-period-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+            }
+        }
+        #view-rekap .rekap-period-field {
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+        }
+        #view-rekap .rekap-period-field input[type="month"],
+        #view-rekap .rekap-period-field input[type="date"] {
+            display: block;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            height: 40px !important;
+            box-sizing: border-box !important;
+            -webkit-appearance: none;
+            appearance: none;
+            background-color: #ffffff;
+            padding: 0 10px !important;
+            line-height: 38px;
+            font-size: 13px;
+        }
+        #view-rekap .rekap-period-field input[type="month"]::-webkit-date-and-time-value,
+        #view-rekap .rekap-period-field input[type="date"]::-webkit-date-and-time-value {
+            text-align: left;
+            min-height: 1.2em;
+        }
     </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -2437,10 +2546,10 @@
             <!-- Brand -->
             <div class="px-4 py-4 flex items-center justify-between border-b border-white/10">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-lg bg-white p-1 border border-white/30 flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
+                    <button type="button" onclick="toggleSidebarVisibility()" class="w-9 h-9 rounded-lg bg-white p-1 border border-white/30 flex items-center justify-center shrink-0 shadow-xs overflow-hidden hover:scale-105 hover:ring-2 hover:ring-sky-300/70 active:scale-95 transition cursor-pointer" title="Sembunyikan / Tampilkan Navigasi" aria-label="Sembunyikan atau Tampilkan Navigasi">
                         <img src="https://marindojayamaros.com/LOGO%20MARINDO.png" alt="Logo PT Marindo Jaya Maros" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
                         <i data-lucide="anchor" class="hidden w-4 h-4 text-sky-700"></i>
-                    </div>
+                    </button>
                     <div class="leading-tight">
                         <p class="text-xs font-bold tracking-wide text-white">MARINDO JAYA MAROS</p>
                         <p class="text-[10px] text-sky-300 font-medium">Invoice &amp; Billing</p>
@@ -2451,14 +2560,13 @@
                 </button>
             </div>
 
-            <!-- User Profile Card -->
-            <div class="px-3.5 pt-3.5 pb-2">
-                <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.08] border border-white/10">
-                    <div id="sidebar-user-avatar" class="w-8 h-8 rounded-full bg-sky-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-inner">MJ</div>
-                    <div class="min-w-0">
-                        <p id="active-user-email" class="text-xs font-bold text-white truncate">Staf Marindo</p>
-                        <p class="text-[10px] text-blue-200/75 uppercase tracking-wider truncate">PT Marindo Jaya Maros</p>
-                    </div>
+            <!-- Pencarian Cepat -->
+            <div class="px-3.5 pt-3 pb-2">
+                <!-- Pencarian Cepat (Shortcut) -->
+                <div id="sidebar-quick-search-wrap" class="relative">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-blue-200/70 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="sidebar-quick-search" oninput="handleSidebarQuickSearch(this.value)" onfocus="handleSidebarQuickSearch(this.value)" placeholder="Cari invoice, buyer, produk..." autocomplete="off" class="w-full h-8 pl-8 pr-2.5 rounded-lg bg-white/10 border border-white/15 text-[11.5px] text-white placeholder-blue-200/60 focus:outline-none focus:bg-white/15 focus:border-sky-300/70 transition">
+                    <div id="sidebar-quick-results" class="hidden absolute left-0 right-0 top-9 z-50 max-h-64 overflow-y-auto rounded-xl bg-white text-slate-800 border border-slate-200 shadow-xl py-1 text-xs"></div>
                 </div>
             </div>
 
@@ -2530,15 +2638,37 @@
                         </span>
                     </button>
                 </div>
+
+                <!-- Pengaturan & Utilitas -->
+                <div class="space-y-1 pt-2 border-t border-white/10">
+                    <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-blue-200/50">Pengaturan &amp; Utilitas</p>
+                    <button type="button" id="tab-btn-settings" onclick="switchTab('settings')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 border-l-2 border-transparent transition cursor-pointer text-left">
+                        <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">Pengaturan Perusahaan</span>
+                    </button>
+                    <button type="button" onclick="exportDatabaseBackup()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 border-l-2 border-transparent transition cursor-pointer text-left" title="Unduh cadangan seluruh data (.json)">
+                        <i data-lucide="download" class="w-4 h-4 shrink-0 text-sky-300"></i>
+                        <span data-inv-i18n="rekap_btn_backup" class="truncate">Backup Data</span>
+                    </button>
+                    <button type="button" onclick="document.getElementById('restore-backup-input').click()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-blue-100/80 hover:text-white hover:bg-white/10 border-l-2 border-transparent transition cursor-pointer text-left" title="Pulihkan data dari file backup (.json)">
+                        <i data-lucide="upload" class="w-4 h-4 shrink-0 text-emerald-300"></i>
+                        <span data-inv-i18n="rekap_btn_restore" class="truncate">Restore Data</span>
+                    </button>
+                    <input type="file" id="restore-backup-input" accept=".json,application/json" onchange="handleRestoreBackupFile(event)" class="hidden">
+                </div>
             </nav>
 
             <!-- Sidebar Footer -->
             <div class="p-3 border-t border-white/10 space-y-2">
+                <div id="sidebar-cloud-status" class="flex items-center justify-center gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 text-[10.5px] font-semibold text-amber-200">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                    <span class="truncate">Mode Lokal</span>
+                </div>
                 <button type="button" onclick="logoutInvoiceSession()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-100 hover:text-white transition cursor-pointer">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                     <span data-inv-i18n="btn_logout">Keluar</span>
                 </button>
-                <p class="text-[10px] text-center text-blue-200/45">Marindo Invoice v2.0 • 2026</p>
+                <p class="text-[10px] text-center text-blue-200/45">Marindo TradeDocs v2.0 • 2026</p>
             </div>
         </aside>
 
@@ -2547,16 +2677,14 @@
             <!-- Slim White Top Utility Header -->
                 <header id="app-main-header" class="no-print h-14 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sticky top-0 z-30 px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <button id="btnToggleSidebar" type="button" onclick="toggleSidebarVisibility()" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-sky-700 transition cursor-pointer" title="Tampilkan / Sembunyikan Navigasi" aria-label="Tampilkan atau Sembunyikan Navigasi">
-                        <i data-lucide="panel-left" class="w-4 h-4"></i>
+                    <button id="btnToggleSidebar" type="button" onclick="toggleSidebarVisibility()" class="lg:hidden w-8 h-8 rounded-lg bg-white border border-slate-200/90 p-1 flex items-center justify-center shrink-0 shadow-2xs hover:border-sky-400 hover:shadow-xs active:scale-95 transition cursor-pointer" title="Tampilkan Navigasi" aria-label="Tampilkan Navigasi">
+                        <img src="https://marindojayamaros.com/LOGO%20MARINDO.png" alt="Logo PT Marindo Jaya Maros" class="w-full h-full object-contain" onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');">
+                        <i data-lucide="anchor" class="hidden w-4 h-4 text-sky-700"></i>
                     </button>
-                    <div role="group" aria-label="Pilih Bahasa" class="inline-flex items-center h-8 gap-0.5 p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-bold shrink-0">
-                        <button type="button" data-inv-lang="id" onclick="setInvoiceLanguage('id')" class="inv-lang-btn px-2 h-7 rounded-md bg-sky-700 text-white shadow-2xs transition cursor-pointer">ID</button>
-                        <button type="button" data-inv-lang="en" onclick="setInvoiceLanguage('en')" class="inv-lang-btn px-2 h-7 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">EN</button>
-                    </div>
-                    <div id="cloud-sync-pill" class="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 whitespace-nowrap"><span>Mode Lokal</span></div>
                 </div>
 
+                <!-- Right Area: Editor Toolbar + Active User Pill -->
+                <div class="flex items-center gap-2 min-w-0 shrink-0 ml-auto">
                 <!-- Quick Action Buttons (Visible on Editor Tab) -->
                 <div id="editor-toolbar-actions" class="flex items-center gap-1.5 shrink-0">
                     <button type="button" onclick="refreshPageApp()" class="inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition whitespace-nowrap cursor-pointer" title="Refresh Halaman">
@@ -2583,6 +2711,19 @@
                         <i data-lucide="save" class="w-3.5 h-3.5 shrink-0"></i>
                         <span data-inv-i18n="btn_save" class="mobile-hide-label">Simpan</span>
                     </button>
+                </div>
+
+                <!-- Language Switcher Pill (Matching User Pill Style) -->
+                <div role="group" aria-label="Pilih Bahasa" class="inline-flex items-center h-8 gap-0.5 p-1 rounded-full bg-slate-100/90 border border-slate-200/90 text-[11px] font-bold shrink-0">
+                    <button type="button" data-inv-lang="id" onclick="setInvoiceLanguage('id')" class="inv-lang-btn px-2.5 h-6 rounded-full bg-sky-700 text-white shadow-2xs transition cursor-pointer leading-none">ID</button>
+                    <button type="button" data-inv-lang="en" onclick="setInvoiceLanguage('en')" class="inv-lang-btn px-2.5 h-6 rounded-full text-slate-600 hover:text-slate-900 transition cursor-pointer leading-none">EN</button>
+                </div>
+
+                <!-- User Info Pill (Right Corner of Header Bar) -->
+                <div id="header-user-pill" class="inline-flex items-center gap-2 h-8 pl-1 pr-1 sm:pr-2.5 rounded-full bg-slate-100/90 border border-slate-200/90 shrink-0 max-w-[180px] sm:max-w-[220px]" title="Pengguna Aktif">
+                    <div id="sidebar-user-avatar" class="w-6 h-6 rounded-full bg-sky-700 text-white flex items-center justify-center shrink-0 shadow-2xs"><i data-lucide="user" class="w-3.5 h-3.5"></i></div>
+                    <p id="active-user-email" class="hidden sm:block text-xs font-semibold text-slate-800 truncate leading-none">Staf Marindo</p>
+                </div>
                 </div>
             </header>
 
@@ -2747,7 +2888,7 @@
 
         <!-- Control Bar Seragam dengan Jenis Dokumen + Panel Checklist (No Print) -->
         <div class="no-print max-w-[215mm] mx-auto mb-4 space-y-2 text-xs">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 w-full">
                 <!-- 1. Jenis Dokumen -->
                 <div class="h-10 px-3 flex items-center justify-start gap-1.5 bg-navy-900 text-white border border-navy-800 rounded-lg shadow-2xs w-full min-w-0 text-left">
                     <i data-lucide="file-stack" class="w-4 h-4 text-ocean-400 shrink-0"></i>
@@ -2769,6 +2910,17 @@
                     <select id="inv-currency" onchange="changeCurrency(); saveDraftState();" class="bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer text-left min-w-0 flex-1 truncate">
                         <option value="IDR" class="text-slate-900">IDR (Rp)</option>
                         <option value="USD" class="text-slate-900">USD ($)</option>
+                    </select>
+                </div>
+
+                <!-- 2b. Kategori Invoice -->
+                <div id="category-control-wrap" class="h-10 px-3 flex items-center justify-start gap-1.5 bg-navy-900 text-white border border-navy-800 rounded-lg shadow-2xs w-full min-w-0 text-left">
+                    <i data-lucide="tag" class="w-4 h-4 text-ocean-400 shrink-0"></i>
+                    <span class="hidden sm:inline text-navy-200 font-medium whitespace-nowrap shrink-0">Kategori:</span>
+                    <select id="inv-category-select" onchange="saveDraftState();" class="bg-transparent text-white text-xs font-bold focus:outline-none cursor-pointer text-left min-w-0 flex-1 truncate">
+                        <option value="Penjualan" class="text-slate-900">Penjualan</option>
+                        <option value="Sewa" class="text-slate-900">Sewa</option>
+                        <option value="Sewa dan Produksi" class="text-slate-900">Sewa dan Produksi</option>
                     </select>
                 </div>
 
@@ -2834,6 +2986,11 @@
                         <input type="checkbox" id="toggle-discount" onchange="onChecklistOptionChange(); recalculateAll(); saveDraftState();" class="w-3.5 h-3.5 rounded text-navy-800 focus:ring-navy-700 border-slate-300">
                         <i data-lucide="badge-percent" class="w-3.5 h-3.5 text-ocean-600 shrink-0"></i>
                         <span data-inv-i18n="lbl_discount_short">Diskon / Potongan</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 px-2.5 py-1 rounded-lg transition">
+                        <input type="checkbox" id="toggle-adjustment" onchange="onChecklistOptionChange(); recalculateAll(); saveDraftState();" class="w-3.5 h-3.5 rounded text-navy-800 focus:ring-navy-700 border-slate-300">
+                        <i data-lucide="minus-circle" class="w-3.5 h-3.5 text-rose-600 shrink-0"></i>
+                        <span>Pengurangan Subtotal</span>
                     </label>
                     <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/90 px-2.5 py-1 rounded-lg transition">
                         <input type="checkbox" id="toggle-freight" onchange="onChecklistOptionChange(); recalculateAll(); saveDraftState();" class="w-3.5 h-3.5 rounded text-navy-800 focus:ring-navy-700 border-slate-300">
@@ -3292,7 +3449,7 @@
                     </div>
 
                     <!-- Kolom Kanan: Kalkulasi Nominal & Tanda Tangan -->
-                    <div class="w-full md:w-auto md:min-w-[245px] shrink-0 flex flex-col justify-between space-y-3">
+                    <div class="w-full md:w-auto md:min-w-[245px] md:max-w-[400px] shrink-0 flex flex-col justify-between space-y-3">
                         <div id="box-summary-totals" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-[11px] w-full shadow-2xs">
                             <div class="flex justify-between items-center gap-4 text-slate-600">
                                 <span class="font-medium whitespace-nowrap">Subtotal</span>
@@ -3307,6 +3464,17 @@
                                 <div class="inline-flex items-center justify-between gap-2 min-w-[115px] border-b border-dashed border-slate-300 shrink-0">
                                     <span class="currency-prefix w-4 text-left font-semibold text-slate-800">Rp</span>
                                     <input type="text" id="input-discount" value="0" inputmode="decimal" oninput="handleNumberInput(this); saveDraftState();" onblur="formatNumberBlur(this); saveDraftState();" style="width: 6ch;" class="doc-input flex-1 min-w-[4ch] max-w-[18ch] p-0 text-right font-semibold text-slate-800 rounded-none focus:bg-white">
+                                </div>
+                            </div>
+
+                            <div id="row-adjustment" class="hidden justify-between items-start text-rose-700 gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <textarea id="input-adjustment-note" rows="1" placeholder="Catatan pengurangan..." oninput="autoResizeAdjustmentNote(this); saveDraftState();" class="doc-input w-full min-w-[120px] p-0 text-[11px] leading-snug font-medium text-rose-700 bg-transparent border-b border-dashed border-rose-200 focus:border-rose-400 focus:bg-white rounded-none placeholder-rose-300 resize-none overflow-hidden break-words">Pengurangan karena kesalahan</textarea>
+                                </div>
+                                <div class="inline-flex items-center justify-between gap-1 min-w-[115px] border-b border-dashed border-rose-300 shrink-0">
+                                    <span class="text-[11px] font-bold text-rose-700">-</span>
+                                    <span class="currency-prefix w-4 text-left font-semibold text-rose-700">Rp</span>
+                                    <input type="text" id="input-adjustment" value="0" inputmode="decimal" oninput="handleNumberInput(this); saveDraftState();" onblur="formatNumberBlur(this); saveDraftState();" style="width: 6ch;" class="doc-input flex-1 min-w-[4ch] max-w-[18ch] p-0 text-right font-semibold text-rose-700 rounded-none focus:bg-white">
                                 </div>
                             </div>
 
@@ -3699,26 +3867,22 @@
     <!-- ===================================================================== -->
     <section id="view-rekap" class="no-print hidden w-full min-w-0 py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
 
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-            <div>
-                <h2 data-inv-i18n="rekap_page_title" class="font-display font-bold text-2xl text-navy-950">Rekapitulasi Invoice</h2>
-                <p data-inv-i18n="rekap_page_sub" class="text-sm text-slate-500">Daftar seluruh invoice PT Marindo Jaya Maros yang tersimpan.</p>
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-6">
+            <div class="min-w-0">
+                <h2 data-inv-i18n="rekap_page_title" class="font-display font-bold text-2xl text-navy-950 tracking-tight">Rekapitulasi Invoice</h2>
+                <p data-inv-i18n="rekap_page_sub" class="text-sm text-slate-500 mt-0.5">Daftar seluruh invoice PT Marindo Jaya Maros yang tersimpan.</p>
             </div>
-            <div class="mjm-mobile-icon-actions flex flex-wrap items-center gap-2">
-                <input type="file" id="restore-backup-input" accept=".json,application/json" onchange="handleRestoreBackupFile(event)" class="hidden">
-                <button type="button" onclick="exportDatabaseBackup()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition cursor-pointer" title="Unduh cadangan seluruh data Rekap, Buyer & Pengaturan (.json)">
-                    <i data-lucide="download" class="w-4 h-4 text-ocean-400"></i>
-                    <span data-inv-i18n="rekap_btn_backup">Backup Data</span>
+            <div class="rekap-action-toolbar inline-flex flex-wrap xl:flex-nowrap items-center gap-2 bg-white border border-slate-200/90 rounded-2xl p-1.5 shadow-xs self-start xl:self-auto">
+                <button type="button" onclick="openRekapPrintPreview()" class="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition cursor-pointer whitespace-nowrap shrink-0" title="Pratinjau &amp; Cetak Rekap Invoice">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Pratinjau Cetak</span>
                 </button>
-                <button type="button" onclick="document.getElementById('restore-backup-input').click()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 shadow-xs transition cursor-pointer" title="Pulihkan data dari file backup (.json)">
-                    <i data-lucide="upload" class="w-4 h-4 text-ocean-600"></i>
-                    <span data-inv-i18n="rekap_btn_restore">Restore Data</span>
-                </button>
-                <button onclick="exportRekapToCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+                <button type="button" onclick="exportRekapToCSV()" class="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition cursor-pointer whitespace-nowrap shrink-0" title="Export Excel (CSV)">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                     <span data-inv-i18n="rekap_btn_csv">Export Excel (CSV)</span>
                 </button>
-                <button onclick="switchTab('editor')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 hover:bg-navy-800 text-white shadow-sm transition cursor-pointer">
+                <span class="rekap-toolbar-divider hidden sm:block w-px h-5 bg-slate-200 mx-0.5 shrink-0" aria-hidden="true"></span>
+                <button type="button" onclick="switchTab('editor')" class="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold bg-navy-900 hover:bg-navy-800 text-white shadow-xs transition cursor-pointer whitespace-nowrap shrink-0" title="Buat Invoice Baru">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     <span data-inv-i18n="rekap_btn_new">Buat Invoice Baru</span>
                 </button>
@@ -3836,22 +4000,27 @@
             </div>
         </div>
 
-                <!-- Filter & Pencarian -->
-        <div class="bg-white rounded-t-xl p-4 border border-b-0 border-slate-200 space-y-3 min-w-0 overflow-hidden">
-            <div class="flex flex-col xl:flex-row gap-3 justify-between min-w-0">
-                <div class="relative flex-1 max-w-md">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="rekap-search" oninput="renderRekapTable()" data-inv-ph="rekap_search_ph" placeholder="Cari No. Invoice atau Nama Customer..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-navy-700 focus:bg-white transition">
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <span data-inv-i18n="rekap_lbl_curr" class="text-xs font-semibold text-slate-500">Mata Uang:</span>
-                    <select id="rekap-filter-currency" onchange="renderRekapTable()" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-navy-700">
+        <!-- Filter & Pencarian -->
+        <div class="bg-white rounded-t-2xl p-4 sm:p-5 border border-b-0 border-slate-200 space-y-3.5 min-w-0 overflow-hidden shadow-xs">
+            <!-- Baris 1: Pencarian -->
+            <div class="relative w-full">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="rekap-search" oninput="renderRekapTable()" data-inv-ph="rekap_search_ph" placeholder="Cari No. Invoice atau Nama Customer..." class="w-full h-10 pl-10 pr-4 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+            </div>
+
+            <!-- Baris 2: Filter Utama (Grid Rapi 2 Kolom Mobile / 4 Kolom Desktop) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                <div class="min-w-0">
+                    <label for="rekap-filter-currency" data-inv-i18n="rekap_lbl_curr" class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">Mata Uang</label>
+                    <select id="rekap-filter-currency" onchange="renderRekapTable()" class="w-full h-10 bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-2.5 sm:px-3 focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition cursor-pointer">
                         <option value="ALL" data-inv-i18n="rekap_opt_all_curr">Semua (IDR &amp; USD)</option>
                         <option value="IDR">IDR (Rupiah)</option>
                         <option value="USD">USD ($)</option>
                     </select>
-                    <span data-inv-i18n="rekap_lbl_status" class="text-xs font-semibold text-slate-500 ml-1">Status:</span>
-                    <select id="rekap-filter-status" onchange="renderRekapTable()" class="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-navy-700">
+                </div>
+                <div class="min-w-0">
+                    <label for="rekap-filter-status" data-inv-i18n="rekap_lbl_status" class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">Status</label>
+                    <select id="rekap-filter-status" onchange="renderRekapTable()" class="w-full h-10 bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-2.5 sm:px-3 focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition cursor-pointer">
                         <option value="ALL" data-inv-i18n="rekap_opt_all_status">Semua Status</option>
                         <option value="OVERDUE" data-inv-i18n="rekap_opt_overdue">Jatuh Tempo (Overdue)</option>
                         <option value="Lunas" data-inv-i18n="rekap_opt_paid">Lunas</option>
@@ -3859,30 +4028,53 @@
                         <option value="Belum Lunas" data-inv-i18n="rekap_opt_unpaid">Belum Lunas</option>
                     </select>
                 </div>
+                <div class="min-w-0">
+                    <label for="rekap-filter-category" class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">Kategori</label>
+                    <select id="rekap-filter-category" onchange="renderRekapTable()" class="w-full h-10 bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-2.5 sm:px-3 focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition cursor-pointer">
+                        <option value="ALL">Semua Kategori</option>
+                        <option value="Penjualan">Penjualan</option>
+                        <option value="Sewa">Sewa</option>
+                        <option value="Sewa dan Produksi">Sewa dan Produksi</option>
+                    </select>
+                </div>
+                <div class="min-w-0">
+                    <label for="rekap-sort-order" class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">Urutkan</label>
+                    <select id="rekap-sort-order" onchange="renderRekapTable()" class="w-full h-10 bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-2.5 sm:px-3 focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition cursor-pointer">
+                        <option value="NO_ASC" selected>No. Invoice (001 &rarr; 999)</option>
+                        <option value="NO_DESC">No. Invoice (999 &rarr; 001)</option>
+                        <option value="DATE_DESC">Tanggal Terbaru</option>
+                    </select>
+                </div>
             </div>
 
-            <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-semibold text-slate-600 inline-flex items-center gap-1">
-                        <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-ocean-600"></i>
-                        <span data-inv-i18n="rekap_lbl_month">Periode Bulan:</span>
-                    </span>
-                    <input type="month" id="rekap-filter-month" onchange="handleRekapMonthFilter()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-navy-700">
-
-                    <span data-inv-i18n="rekap_lbl_from" class="font-semibold text-slate-600 ml-1">Dari:</span>
-                    <input type="date" id="rekap-filter-start" onchange="handleRekapDateRangeFilter()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-navy-700">
-
-                    <span data-inv-i18n="rekap_lbl_to" class="font-semibold text-slate-600">Sampai:</span>
-                    <input type="date" id="rekap-filter-end" onchange="handleRekapDateRangeFilter()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-navy-700">
-
-                    <button type="button" id="btn-reset-rekap-period" onclick="resetRekapPeriodFilter()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition cursor-pointer">
-                        <i data-lucide="x" class="w-3 h-3"></i>
-                        <span data-inv-i18n="rekap_btn_reset_period">Reset Periode</span>
-                    </button>
+            <!-- Baris 3: Filter Periode -->
+            <div class="bg-slate-50/90 border border-slate-200/70 rounded-xl p-3 sm:p-3.5 space-y-2.5 text-xs overflow-hidden">
+                <div class="rekap-period-grid">
+                    <div class="rekap-period-field">
+                        <label for="rekap-filter-month" class="flex items-center gap-1.5 h-4 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 leading-none">
+                            <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-ocean-600 shrink-0"></i>
+                            <span data-inv-i18n="rekap_lbl_month">Periode Bulan</span>
+                        </label>
+                        <input type="month" id="rekap-filter-month" onchange="handleRekapMonthFilter()" class="w-full h-10 bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-2.5 focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 transition">
+                    </div>
+                    <div class="rekap-period-field">
+                        <label for="rekap-filter-start" data-inv-i18n="rekap_lbl_from" class="flex items-center h-4 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 leading-none">Dari</label>
+                        <input type="date" id="rekap-filter-start" onchange="handleRekapDateRangeFilter()" class="w-full h-10 bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-2.5 focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 transition">
+                    </div>
+                    <div class="rekap-period-field">
+                        <label for="rekap-filter-end" data-inv-i18n="rekap_lbl_to" class="flex items-center h-4 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 leading-none">Sampai</label>
+                        <input type="date" id="rekap-filter-end" onchange="handleRekapDateRangeFilter()" class="w-full h-10 bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-2.5 focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 transition">
+                    </div>
                 </div>
 
-                <div id="rekap-period-summary-pill" data-inv-i18n="rekap_period_all" class="text-[11px] font-medium text-slate-500">
-                    Menampilkan seluruh periode transaksi
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-0.5">
+                    <div id="rekap-period-summary-pill" data-inv-i18n="rekap_period_all" class="inline-flex items-center justify-center sm:justify-start min-h-8 px-3 py-1 rounded-lg bg-white border border-slate-200/80 text-[11px] font-semibold text-slate-600">
+                        Menampilkan seluruh periode transaksi
+                    </div>
+                    <button type="button" id="btn-reset-rekap-period" onclick="resetRekapPeriodFilter()" class="hidden inline-flex items-center justify-center gap-1 h-8 px-3 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold transition cursor-pointer shrink-0">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        <span data-inv-i18n="rekap_btn_reset_period">Reset Periode</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -3895,6 +4087,7 @@
                         <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-bold tracking-wider border-b border-slate-200">
                             <th data-inv-i18n="rekap_th_inv" class="py-3.5 px-4">No. Invoice</th>
                             <th data-inv-i18n="rekap_th_date" class="py-3.5 px-4">Tanggal &amp; Jatuh Tempo</th>
+                            <th class="py-3.5 px-4 text-center">Kategori</th>
                             <th data-inv-i18n="rekap_th_cust" class="py-3.5 px-4">Customer / Buyer</th>
                             <th data-inv-i18n="rekap_th_item" class="py-3.5 px-4">Item Utama</th>
                             <th data-inv-i18n="rekap_th_curr" class="py-3.5 px-4 text-center">Mata Uang</th>
@@ -3915,6 +4108,163 @@
             </div>
         </div>
     </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: PENGATURAN PERUSAHAAN                                         -->
+    <!-- ===================================================================== -->
+    <section id="view-settings" class="no-print hidden w-full min-w-0 py-6 sm:py-8 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+                <h2 class="font-display font-bold text-2xl text-navy-950 tracking-tight">Pengaturan Perusahaan</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Kelola identitas perusahaan, rekening bank (IDR/USD), penandatangan, format penomoran, dan PPN default.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="loadCompanySettingsToPage(true)" class="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs transition cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 text-sky-600"></i>
+                    <span>Muat Ulang</span>
+                </button>
+                <button type="button" onclick="saveCompanySettingsFromPage()" class="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl text-xs font-semibold bg-navy-900 hover:bg-navy-800 text-white shadow-xs transition cursor-pointer">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Simpan Pengaturan</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Identitas & Alamat Perusahaan -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3.5">
+                <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-navy-950">Identitas &amp; Alamat Perusahaan</h3>
+                        <p class="text-[11px] text-slate-500">Ditampilkan di kop surat &amp; footer dokumen cetak.</p>
+                    </div>
+                </div>
+                <div>
+                    <label for="set-comp-address" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Alamat Perusahaan</label>
+                    <textarea id="set-comp-address" rows="3" placeholder="Alamat lengkap PT Marindo Jaya Maros..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="set-comp-phone" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">No. Telepon / WA</label>
+                        <input type="text" id="set-comp-phone" placeholder="+62..." class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label for="set-comp-email" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Email</label>
+                        <input type="email" id="set-comp-email" placeholder="info@marindojayamaros.com" class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                    </div>
+                </div>
+                <div>
+                    <label for="set-comp-website" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Website</label>
+                    <input type="text" id="set-comp-website" placeholder="marindojayamaros.com" class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                </div>
+            </div>
+
+            <!-- Penandatangan, Penomoran & Pajak Default -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3.5">
+                <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-navy-950">Penandatangan, Nomor &amp; PPN</h3>
+                        <p class="text-[11px] text-slate-500">Digunakan sebagai nilai bawaan saat membuat dokumen baru.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="set-sign-name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Penandatangan</label>
+                        <input type="text" id="set-sign-name" placeholder="Nama lengkap..." class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label for="set-sign-title" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Jabatan</label>
+                        <input type="text" id="set-sign-title" placeholder="Direktur / Manager..." class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                    </div>
+                </div>
+                <div>
+                    <label for="set-inv-prefix" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Format Penomoran Otomatis</label>
+                    <input type="text" id="set-inv-prefix" placeholder="INV.{NO}-{DDMMYY}" class="w-full h-10 px-3 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                    <p class="text-[11px] text-slate-400 mt-1">Gunakan token <code class="px-1 py-0.5 rounded bg-slate-100 text-slate-600">{NO}</code> untuk nomor urut &amp; <code class="px-1 py-0.5 rounded bg-slate-100 text-slate-600">{DDMMYY}</code> untuk tanggal.</p>
+                </div>
+                <div class="pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                    <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                        <input type="checkbox" id="set-tax-enabled" class="w-4 h-4 rounded text-navy-900 accent-navy-900">
+                        <span class="text-xs font-semibold text-slate-700">Aktifkan PPN Default</span>
+                    </label>
+                    <div>
+                        <label for="set-tax-rate" class="block text-[10.5px] font-bold uppercase tracking-wider text-slate-500 mb-1">Tarif PPN Default (%)</label>
+                        <input type="number" id="set-tax-rate" step="0.1" min="0" max="100" value="11" class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rekening Bank Utama (IDR) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3.5">
+                <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="landmark" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-navy-950">Rekening Bank Utama (IDR)</h3>
+                        <p class="text-[11px] text-slate-500">Tersinkron langsung dengan kolom Bank pada Editor Invoice.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="set-bank-name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Bank</label>
+                        <input type="text" id="set-bank-name" placeholder="BANK MANDIRI / BNI / BCA..." class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label for="set-bank-swift" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">SWIFT / Kode Bank</label>
+                        <input type="text" id="set-bank-swift" placeholder="BMRIIDJA..." class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                    </div>
+                </div>
+                <div>
+                    <label for="set-bank-account" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">No. Rekening</label>
+                    <textarea id="set-bank-account" rows="2" placeholder="Nomor rekening IDR..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition"></textarea>
+                </div>
+                <div>
+                    <label for="set-bank-holder" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Atas Nama</label>
+                    <input type="text" id="set-bank-holder" placeholder="PT MARINDO JAYA MAROS" class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                </div>
+            </div>
+
+            <!-- Rekening Bank Valas (USD) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3.5">
+                <div class="flex items-center gap-2.5 pb-2.5 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="dollar-sign" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-navy-950">Rekening Bank Valas (USD)</h3>
+                        <p class="text-[11px] text-slate-500">Cadangan referensi pembayaran ekspor / mata uang USD.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="set-bank-usd-name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Bank (USD)</label>
+                        <input type="text" id="set-bank-usd-name" placeholder="Nama bank penerima USD..." class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label for="set-bank-usd-swift" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">SWIFT Code (USD)</label>
+                        <input type="text" id="set-bank-usd-swift" placeholder="BMRIIDJA..." class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                    </div>
+                </div>
+                <div>
+                    <label for="set-bank-usd-account" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">No. Rekening (USD)</label>
+                    <textarea id="set-bank-usd-account" rows="2" placeholder="Nomor rekening USD..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition"></textarea>
+                </div>
+                <div>
+                    <label for="set-bank-usd-holder" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Atas Nama (USD)</label>
+                    <input type="text" id="set-bank-usd-holder" placeholder="PT MARINDO JAYA MAROS" class="w-full h-10 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-700 focus:bg-white transition">
+                </div>
+            </div>
+        </div>
+    </section>
+
+
 
         </div>
     </div>
@@ -4455,13 +4805,26 @@ const IDLE_LOGOUT_MINUTES = 30;
         const INV_APP_ID = 'marindo-invoice-app';
         function setCloudSyncPill(active, label) {
             const pill = document.getElementById('cloud-sync-pill');
-            if (!pill) return;
-            if (active) {
-                pill.className = 'hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700 whitespace-nowrap';
-                pill.title = `Project: ${label || 'local-app'}`; pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Cloud Sync Aktif</span>`;
-            } else {
-                pill.className = 'hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 whitespace-nowrap';
-                pill.innerHTML = `<span>${label || 'Mode Lokal'}</span>`;
+            if (pill) {
+                if (active) {
+                    pill.className = 'hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700 whitespace-nowrap';
+                    pill.title = `Project: ${label || 'local-app'}`; pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Cloud Sync Aktif</span>`;
+                } else {
+                    pill.className = 'hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 whitespace-nowrap';
+                    pill.innerHTML = `<span>${label || 'Mode Lokal'}</span>`;
+                }
+            }
+            const sbCloud = document.getElementById('sidebar-cloud-status');
+            if (sbCloud) {
+                if (active) {
+                    sbCloud.className = 'flex items-center justify-center gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-300/30 text-[10.5px] font-semibold text-emerald-100';
+                    sbCloud.title = `Cloud aktif: ${label || 'invoice-marindojayamaros'}`;
+                    sbCloud.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span><span class="truncate">Cloud Sync</span>`;
+                } else {
+                    sbCloud.className = 'flex items-center justify-center gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-300/25 text-[10.5px] font-semibold text-amber-200';
+                    sbCloud.title = label || 'Mode Lokal';
+                    sbCloud.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span><span class="truncate">${label || 'Mode Lokal'}</span>`;
+                }
             }
         }
         window.MJM_FIREBASE_CONFIG = {
@@ -4764,6 +5127,7 @@ window.addEventListener('load', () => {
             'toggle-discount',
             'toggle-freight',
             'toggle-ppn',
+            'toggle-adjustment',
             'toggle-dp',
             'toggle-duedate',
             'toggle-po',
@@ -4779,6 +5143,7 @@ window.addEventListener('load', () => {
             'toggle-discount': false,
             'toggle-freight': false,
             'toggle-ppn': false,
+            'toggle-adjustment': false,
             'toggle-dp': false,
             'toggle-duedate': true,
             'toggle-po': true,
@@ -5067,12 +5432,15 @@ window.addEventListener('load', () => {
                     shipMethod: document.getElementById('ship-method')?.value || '',
                     shipNotes: document.getElementById('ship-notes')?.value || '',
                     discount: document.getElementById('input-discount')?.value || '0',
+                    adjustment: document.getElementById('input-adjustment')?.value || '0',
+                    adjustmentNote: document.getElementById('input-adjustment-note')?.value || 'Pengurangan karena kesalahan',
                     freight: document.getElementById('input-freight')?.value || '0',
                     dp: document.getElementById('input-dp')?.value || '0',
                     checklist: {
                         'toggle-discount': Boolean(document.getElementById('toggle-discount')?.checked),
                         'toggle-freight': Boolean(document.getElementById('toggle-freight')?.checked),
                         'toggle-ppn': Boolean(document.getElementById('toggle-ppn')?.checked),
+                        'toggle-adjustment': Boolean(document.getElementById('toggle-adjustment')?.checked),
                         'toggle-dp': Boolean(document.getElementById('toggle-dp')?.checked),
                         'toggle-duedate': Boolean(document.getElementById('toggle-duedate')?.checked),
                         'toggle-po': Boolean(document.getElementById('toggle-po')?.checked),
@@ -5141,6 +5509,15 @@ window.addEventListener('load', () => {
                 if (draft.discount !== undefined && document.getElementById('input-discount')) {
                     document.getElementById('input-discount').value = draft.discount;
                     resizeNumericInput(document.getElementById('input-discount'));
+                }
+                if (draft.adjustment !== undefined && document.getElementById('input-adjustment')) {
+                    document.getElementById('input-adjustment').value = draft.adjustment;
+                    resizeNumericInput(document.getElementById('input-adjustment'));
+                }
+                if (draft.adjustmentNote !== undefined && document.getElementById('input-adjustment-note')) {
+                    const noteEl = document.getElementById('input-adjustment-note');
+                    noteEl.value = draft.adjustmentNote;
+                    autoResizeAdjustmentNote(noteEl);
                 }
                 if (draft.freight !== undefined && document.getElementById('input-freight')) {
                     document.getElementById('input-freight').value = draft.freight;
@@ -5999,8 +6376,8 @@ window.addEventListener('load', () => {
                         : 'inv-lang-btn px-2 py-0.5 rounded-md text-white/80 hover:text-white transition cursor-pointer';
                 } else {
                     btn.className = active
-                        ? 'inv-lang-btn px-2 h-7 rounded-md bg-sky-700 text-white shadow-2xs transition cursor-pointer'
-                        : 'inv-lang-btn px-2 h-7 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                        ? 'inv-lang-btn px-2.5 h-6 rounded-full bg-sky-700 text-white shadow-2xs transition cursor-pointer leading-none'
+                        : 'inv-lang-btn px-2.5 h-6 rounded-full text-slate-600 hover:text-slate-900 transition cursor-pointer leading-none';
                 }
             });
             document.querySelectorAll('[data-inv-ph]').forEach(el => {
@@ -6604,6 +6981,8 @@ window.addEventListener('load', () => {
             if (toggleNetWeightEl) toggleNetWeightEl.checked = inv.includeNetWeight !== undefined ? Boolean(inv.includeNetWeight) : true;
             const toggleQtyEl = document.getElementById('toggle-qty');
             if (toggleQtyEl) toggleQtyEl.checked = inv.includeQty !== undefined ? Boolean(inv.includeQty) : true;
+            const catSelEl = document.getElementById('inv-category-select');
+            if (catSelEl) catSelEl.value = inv.category || 'Penjualan';
             const toggleUnitEl = document.getElementById('toggle-unit');
             if (toggleUnitEl) toggleUnitEl.checked = inv.includeUnit !== undefined ? Boolean(inv.includeUnit) : true;
             document.getElementById('inv-po').value = inv.invPo || '';
@@ -6624,12 +7003,24 @@ window.addEventListener('load', () => {
             syncContainerNoFromInvoice(inv.shipNotes || '');
 
             document.getElementById('input-discount').value = formatPlainNumber(Number(inv.discount) || 0, loadedCurrency);
+            if (document.getElementById('input-adjustment')) {
+                document.getElementById('input-adjustment').value = formatPlainNumber(Number(inv.adjustment) || 0, loadedCurrency);
+                resizeNumericInput(document.getElementById('input-adjustment'));
+            }
+            if (document.getElementById('input-adjustment-note')) {
+                const noteEl = document.getElementById('input-adjustment-note');
+                noteEl.value = inv.adjustmentNote || 'Pengurangan karena kesalahan';
+                autoResizeAdjustmentNote(noteEl);
+            }
             document.getElementById('input-freight').value = formatPlainNumber(Number(inv.freightCost) || 0, loadedCurrency);
             document.getElementById('input-dp').value = formatPlainNumber(Number(inv.dpAmount) || 0, loadedCurrency);
             resizeNumericInput(document.getElementById('input-discount'));
             resizeNumericInput(document.getElementById('input-freight'));
             resizeNumericInput(document.getElementById('input-dp'));
             document.getElementById('toggle-discount').checked = inv.includeDiscount !== undefined ? Boolean(inv.includeDiscount) : (Number(inv.discount) > 0);
+            if (document.getElementById('toggle-adjustment')) {
+                document.getElementById('toggle-adjustment').checked = inv.includeAdjustment !== undefined ? Boolean(inv.includeAdjustment) : (Number(inv.adjustment) > 0);
+            }
             document.getElementById('toggle-freight').checked = inv.includeFreight !== undefined ? Boolean(inv.includeFreight) : (Number(inv.freightCost) > 0);
             document.getElementById('toggle-ppn').checked = Boolean(inv.includePpn);
             document.getElementById('toggle-dp').checked = inv.includeDp !== undefined ? Boolean(inv.includeDp) : (Number(inv.dpAmount) > 0);
@@ -6975,7 +7366,7 @@ window.addEventListener('load', () => {
                 el.textContent = prefix;
             });
 
-            ['input-discount', 'input-freight', 'input-dp'].forEach(id => {
+            ['input-discount', 'input-adjustment', 'input-freight', 'input-dp'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
                     const num = parseCurrencyNumber(el.value, currency === 'USD' ? 'IDR' : 'USD');
@@ -7486,6 +7877,17 @@ window.addEventListener('load', () => {
             recalculateAll();
         }
 
+        
+        function autoResizeAdjustmentNote(el) {
+            if (!el) return;
+            const textLen = (el.value || el.placeholder || '').length;
+            const chWidth = Math.min(34, Math.max(14, textLen + 1));
+            el.style.width = chWidth + 'ch';
+            el.style.maxWidth = '100%';
+            el.style.height = 'auto';
+            el.style.height = el.scrollHeight + 'px';
+        }
+
         function recalculateAll() {
             const currency = getCurrentCurrency();
             const showNetWeight = document.getElementById('toggle-netweight') ? document.getElementById('toggle-netweight').checked : true;
@@ -7551,7 +7953,23 @@ window.addEventListener('load', () => {
                 freightCost = 0;
             }
 
-            const dpp = Math.max(0, subtotal - discountAmount + freightCost);
+            const includeAdjustment = document.getElementById('toggle-adjustment')?.checked;
+            const rowAdjustment = document.getElementById('row-adjustment');
+            let adjustmentAmount = 0;
+
+            if (includeAdjustment) {
+                rowAdjustment?.classList.remove('hidden');
+                rowAdjustment?.classList.add('flex');
+                autoResizeAdjustmentNote(document.getElementById('input-adjustment-note'));
+                adjustmentAmount = parseCurrencyNumber(document.getElementById('input-adjustment')?.value, currency);
+            } else {
+                rowAdjustment?.classList.add('hidden');
+                rowAdjustment?.classList.remove('flex');
+                adjustmentAmount = 0;
+            }
+            const adjustmentNote = (document.getElementById('input-adjustment-note')?.value || '').trim();
+
+            const dpp = Math.max(0, subtotal - discountAmount - adjustmentAmount + freightCost);
 
             const includePpn = document.getElementById('toggle-ppn')?.checked;
             const rowPpn = document.getElementById('row-ppn');
@@ -7644,7 +8062,7 @@ window.addEventListener('load', () => {
                 }
             }
 
-            return { subtotal, discountAmount, freightCost, ppnAmount, grandTotal, dpAmount, balanceDue, currency };
+            return { subtotal, discountAmount, adjustmentAmount, adjustmentNote, freightCost, ppnAmount, grandTotal, dpAmount, balanceDue, currency };
         }
 
         function numberToEnglishWords(n) {
@@ -8358,9 +8776,11 @@ window.addEventListener('load', () => {
                 includeShipping: document.getElementById('toggle-shipping') ? Boolean(document.getElementById('toggle-shipping').checked) : true,
                 includeMcNet: Boolean(document.getElementById('toggle-mcnet')?.checked),
                 includeNetWeight: Boolean(document.getElementById('toggle-netweight')?.checked),
+                category: document.getElementById('inv-category-select')?.value || 'Penjualan',
                 includeQty: document.getElementById('toggle-qty') ? Boolean(document.getElementById('toggle-qty').checked) : true,
                 includeUnit: document.getElementById('toggle-unit') ? Boolean(document.getElementById('toggle-unit').checked) : true,
                 includeDiscount: Boolean(document.getElementById('toggle-discount')?.checked),
+                includeAdjustment: Boolean(document.getElementById('toggle-adjustment')?.checked),
                 includeFreight: Boolean(document.getElementById('toggle-freight')?.checked),
                 includePpn: Boolean(document.getElementById('toggle-ppn')?.checked),
                 includeDp: Boolean(document.getElementById('toggle-dp')?.checked),
@@ -8381,6 +8801,8 @@ window.addEventListener('load', () => {
                 lampiranNotes: document.getElementById('lampiran-notes')?.value || '',
                 subtotal: totals.subtotal,
                 discount: totals.discountAmount,
+                adjustment: totals.adjustmentAmount,
+                adjustmentNote: totals.adjustmentNote,
                 freightCost: totals.freightCost,
                 ppnAmount: totals.ppnAmount,
                 dpAmount: totals.dpAmount,
@@ -8415,6 +8837,26 @@ window.addEventListener('load', () => {
             } catch (err) {
                 showToast('Gagal menyimpan invoice: ' + err.message, 'error');
             }
+        }
+
+        function previewInvoiceFromRekap(invNumber) {
+            const inv = getRekapList().find(item => item.invNumber === invNumber);
+            if (!inv) {
+                showToast('Data dokumen tidak ditemukan.', 'warning');
+                return;
+            }
+            const targetMode = String(inv.docMode || inv.mode || 'INVOICE').toUpperCase();
+            window.__MJM_PREVIEW_RETURN_TAB__ = 'rekap';
+            switchTab('editor');
+            applyRecapRecordToLogisticsDoc(inv, targetMode);
+            if (inv.totalUnit && document.getElementById('table-total-unit')) {
+                document.getElementById('table-total-unit').value = inv.totalUnit;
+                handleTotalUnitChange(inv.totalUnit);
+            }
+            saveDraftState();
+            setTimeout(() => {
+                if (typeof openPrintPreview === 'function') openPrintPreview();
+            }, 60);
         }
 
         function loadInvoiceFromRekap(invNumber) {
@@ -8487,6 +8929,38 @@ window.addEventListener('load', () => {
             }
         }
 
+        async function cycleInvoiceCategoryFromRekap(invNumber) {
+            const inv = getRekapList().find(item => item.invNumber === invNumber);
+            if (!inv) {
+                showToast('Data invoice tidak ditemukan.', 'warning');
+                return;
+            }
+            const catOrder = ['Penjualan', 'Sewa', 'Sewa dan Produksi'];
+            const currentLabel = getRekapCategoryLabel(inv.category);
+            const currentIdx = catOrder.indexOf(currentLabel);
+            const nextCat = catOrder[(currentIdx + 1) % catOrder.length];
+
+            try {
+                await window.CloudBridge.saveInvoice({
+                    ...inv,
+                    category: nextCat,
+                    updatedAt: new Date().toISOString()
+                });
+                if (document.getElementById('inv-number')?.value.trim() === invNumber) {
+                    const catSelect = document.getElementById('inv-category-select');
+                    if (catSelect) {
+                        catSelect.value = nextCat;
+                        saveDraftState();
+                    }
+                }
+                updateRekapBadge();
+                renderRekapTable();
+                showToast(`Kategori ${invNumber} diubah menjadi "${nextCat}".`, 'success');
+            } catch (err) {
+                showToast('Gagal mengubah kategori invoice: ' + err.message, 'error');
+            }
+        }
+
         function handleRekapMonthFilter() {
             const startEl = document.getElementById('rekap-filter-start');
             const endEl = document.getElementById('rekap-filter-end');
@@ -8523,17 +8997,237 @@ window.addEventListener('load', () => {
             renderRekapTable();
         }
 
+        function getRekapCategoryLabel(cat) {
+            const c = String(cat || 'Penjualan').trim();
+            if (c === 'Sewa') return 'Sewa';
+            if (c === 'Sewa dan Produksi') return 'Sewa dan Produksi';
+            return 'Penjualan';
+        }
+
+        function getRekapCategoryButtonHtml(invNumber, cat, isEn) {
+            const label = getRekapCategoryLabel(cat);
+            const title = isEn ? 'Click to change category' : 'Klik untuk ganti kategori';
+            const safeNo = escapeHtml(invNumber);
+            if (label === 'Sewa') {
+                return `<button type="button" onclick="cycleInvoiceCategoryFromRekap('${safeNo}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 transition cursor-pointer" title="${title}">Sewa</button>`;
+            }
+            if (label === 'Sewa dan Produksi') {
+                return `<button type="button" onclick="cycleInvoiceCategoryFromRekap('${safeNo}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-100 hover:bg-violet-200 text-violet-800 border border-violet-200 transition cursor-pointer" title="${title}">Sewa &amp; Produksi</button>`;
+            }
+            return `<button type="button" onclick="cycleInvoiceCategoryFromRekap('${safeNo}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-200 transition cursor-pointer" title="${title}">Penjualan</button>`;
+        }
+
+        function getRekapCategoryBadgeHtml(cat) {
+            const label = getRekapCategoryLabel(cat);
+            if (label === 'Sewa') {
+                return `<span class="inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Sewa</span>`;
+            }
+            if (label === 'Sewa dan Produksi') {
+                return `<span class="inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-violet-100 text-violet-800 border border-violet-200">Sewa &amp; Produksi</span>`;
+            }
+            return `<span class="inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-sky-100 text-sky-800 border border-sky-200">Penjualan</span>`;
+        }
+
+        function getFilteredAndSortedRekapList() {
+            const search = (document.getElementById('rekap-search')?.value || '').toLowerCase().trim();
+            const currencyFilter = document.getElementById('rekap-filter-currency')?.value || 'ALL';
+            const statusFilter = document.getElementById('rekap-filter-status')?.value || 'ALL';
+            const categoryFilter = document.getElementById('rekap-filter-category')?.value || 'ALL';
+            const startFilter = document.getElementById('rekap-filter-start')?.value || '';
+            const endFilter = document.getElementById('rekap-filter-end')?.value || '';
+            const sortOrder = document.getElementById('rekap-sort-order')?.value || 'NO_ASC';
+
+            const filtered = getRekapList().filter(inv => {
+                const curr = inv.currency === 'USD' ? 'USD' : 'IDR';
+                if (currencyFilter !== 'ALL' && curr !== currencyFilter) return false;
+                if (categoryFilter !== 'ALL' && getRekapCategoryLabel(inv.category) !== categoryFilter) return false;
+                if (statusFilter === 'OVERDUE') {
+                    if (!isInvoiceOverdue(inv)) return false;
+                } else if (statusFilter !== 'ALL' && inv.status !== statusFilter) {
+                    return false;
+                }
+                if (startFilter && inv.invDate && inv.invDate < startFilter) return false;
+                if (endFilter && inv.invDate && inv.invDate > endFilter) return false;
+
+                if (search) {
+                    const matchInv = (inv.invNumber || '').toLowerCase().includes(search);
+                    const matchCust = (inv.custName || '').toLowerCase().includes(search);
+                    const matchCat = getRekapCategoryLabel(inv.category).toLowerCase().includes(search);
+                    const matchProd = (inv.items || []).some(p => (p.name || '').toLowerCase().includes(search));
+                    if (!matchInv && !matchCust && !matchCat && !matchProd) return false;
+                }
+                return true;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortOrder === 'DATE_DESC') {
+                    const da = String(a.invDate || '');
+                    const db = String(b.invDate || '');
+                    if (db !== da) return db.localeCompare(da);
+                    return String(b.invNumber || '').localeCompare(String(a.invNumber || ''), 'id', { numeric: true, sensitivity: 'base' });
+                }
+                const cmp = String(a.invNumber || '').localeCompare(String(b.invNumber || ''), 'id', { numeric: true, sensitivity: 'base' });
+                return sortOrder === 'NO_DESC' ? -cmp : cmp;
+            });
+            return filtered;
+        }
+
+        function buildRekapPrintHtml(list) {
+            const fmtMoney = (amt, cur) => (typeof formatCurrencyValue === 'function'
+                ? formatCurrencyValue(amt || 0, cur || 'IDR')
+                : `${cur === 'USD' ? '$' : 'Rp'} ${(Number(amt) || 0).toLocaleString('id-ID')}`);
+            const currencyFilter = document.getElementById('rekap-filter-currency')?.value || 'ALL';
+            const statusFilter = document.getElementById('rekap-filter-status')?.value || 'ALL';
+            const categoryFilter = document.getElementById('rekap-filter-category')?.value || 'ALL';
+            const startFilter = document.getElementById('rekap-filter-start')?.value || '';
+            const endFilter = document.getElementById('rekap-filter-end')?.value || '';
+            const sortOrder = document.getElementById('rekap-sort-order')?.value || 'NO_ASC';
+            const sortTxt = sortOrder === 'NO_DESC' ? 'No. Invoice (999→001)' : (sortOrder === 'DATE_DESC' ? 'Tanggal Terbaru' : 'No. Invoice (001→999)');
+            const periodTxt = (startFilter || endFilter) ? `${startFilter || 'Awal'} s/d ${endFilter || 'Sekarang'}` : 'Semua Periode';
+
+            let totalIdr = 0, totalUsd = 0, paidIdr = 0, paidUsd = 0, recvIdr = 0, recvUsd = 0;
+            const rowsHtml = list.map((inv, idx) => {
+                const curr = inv.currency === 'USD' ? 'USD' : 'IDR';
+                const grand = Number(inv.grandTotal) || 0;
+                const dp = Number(inv.dpAmount) || 0;
+                const isPaid = inv.status === 'Lunas';
+                const paidVal = isPaid ? grand : (inv.status === 'DP / Sebagian' ? Math.min(grand, dp) : 0);
+                const remVal = Math.max(0, grand - paidVal);
+                if (curr === 'USD') { totalUsd += grand; paidUsd += paidVal; recvUsd += remVal; }
+                else { totalIdr += grand; paidIdr += paidVal; recvIdr += remVal; }
+                return `<tr>
+                    <td style="text-align:center;">${idx + 1}</td>
+                    <td style="font-weight:700; white-space:nowrap;">${escapeHtml(inv.invNumber || '-')}</td>
+                    <td style="white-space:nowrap;">${escapeHtml(inv.invDate || '-')}</td>
+                    <td style="text-align:center; white-space:nowrap;">${escapeHtml(getRekapCategoryLabel(inv.category))}</td>
+                    <td>${escapeHtml(inv.custName || '-')}</td>
+                    <td style="text-align:center; white-space:nowrap;">${escapeHtml(inv.status || 'Belum Lunas')}</td>
+                    <td style="text-align:right; white-space:nowrap; font-weight:600;">${escapeHtml(fmtMoney(grand, curr))}</td>
+                    <td style="text-align:right; white-space:nowrap;">${remVal > 0 ? escapeHtml(fmtMoney(remVal, curr)) : '-'}</td>
+                </tr>`;
+            }).join('');
+
+            const summaryParts = [];
+            if (totalIdr > 0 || (totalIdr === 0 && totalUsd === 0)) {
+                summaryParts.push(`<div><strong>IDR</strong> — Total: ${escapeHtml(fmtMoney(totalIdr, 'IDR'))} &nbsp;|&nbsp; Lunas/DP: ${escapeHtml(fmtMoney(paidIdr, 'IDR'))} &nbsp;|&nbsp; Sisa Piutang: <strong style="color:#b45309;">${escapeHtml(fmtMoney(recvIdr, 'IDR'))}</strong></div>`);
+            }
+            if (totalUsd > 0) {
+                summaryParts.push(`<div><strong>USD</strong> — Total: ${escapeHtml(fmtMoney(totalUsd, 'USD'))} &nbsp;|&nbsp; Lunas/DP: ${escapeHtml(fmtMoney(paidUsd, 'USD'))} &nbsp;|&nbsp; Sisa Piutang: <strong style="color:#b45309;">${escapeHtml(fmtMoney(recvUsd, 'USD'))}</strong></div>`);
+            }
+
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0b2545; padding-bottom:10px; margin-bottom:14px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <img src="https://marindojayamaros.com/LOGO%20MARINDO.png" alt="Logo" style="height:44px; object-fit:contain;" onerror="this.style.display='none'">
+                        <div>
+                            <div style="font-size:16px; font-weight:800; color:#0b2545; letter-spacing:0.5px;">PT MARINDO JAYA MAROS</div>
+                            <div style="font-size:11px; color:#475569;">Laporan Rekapitulasi Invoice &amp; Penagihan</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right; font-size:10.5px; color:#475569; line-height:1.45;">
+                        <div><strong>Jumlah Data:</strong> ${list.length} Dokumen</div>
+                        <div><strong>Periode:</strong> ${escapeHtml(periodTxt)}</div>
+                        <div><strong>Kategori:</strong> ${escapeHtml(categoryFilter === 'ALL' ? 'Semua' : categoryFilter)} &nbsp;|&nbsp; <strong>Status:</strong> ${escapeHtml(statusFilter === 'ALL' ? 'Semua' : statusFilter)}</div>
+                        <div><strong>Urutan:</strong> ${escapeHtml(sortTxt)} &nbsp;|&nbsp; <strong>Mata Uang:</strong> ${escapeHtml(currencyFilter === 'ALL' ? 'IDR & USD' : currencyFilter)}</div>
+                    </div>
+                </div>
+                <table style="width:100%; border-collapse:collapse; font-size:10.5px;">
+                    <thead>
+                        <tr style="background:#0b2545; color:#ffffff;">
+                            <th style="padding:7px 6px; border:1px solid #0b2545; width:34px;">No</th>
+                            <th style="padding:7px 8px; border:1px solid #0b2545; text-align:left;">No. Invoice</th>
+                            <th style="padding:7px 8px; border:1px solid #0b2545; text-align:left;">Tanggal</th>
+                            <th style="padding:7px 8px; border:1px solid #0b2545;">Kategori</th>
+                            <th style="padding:7px 8px; border:1px solid #0b2545; text-align:left;">Customer / Buyer</th>
+                            <th style="padding:7px 8px; border:1px solid #0b2545;">Status</th>
+                            <th style="padding:7px 8px; border:1px solid #0b2545; text-align:right;">Total Tagihan</th>
+                            <th style="padding:7px 8px; border:1px solid #0b2545; text-align:right;">Sisa Tagihan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml || '<tr><td colspan="8" style="text-align:center; padding:18px; color:#64748b; border:1px solid #cbd5e1;">Tidak ada data sesuai filter.</td></tr>'}
+                    </tbody>
+                </table>
+                <div style="margin-top:14px; padding:10px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; font-size:11px; color:#0f172a; line-height:1.6;">
+                    ${summaryParts.join('')}
+                </div>
+                <div style="margin-top:10px; text-align:right; font-size:10px; color:#64748b;">
+                    Dicetak pada: ${escapeHtml(new Date().toLocaleString('id-ID'))}
+                </div>
+            `;
+        }
+
+        window.openRekapPrintPreview = function() {
+            const list = getFilteredAndSortedRekapList();
+            if (list.length === 0) {
+                showToast('Belum ada data rekap invoice untuk dipratinjau.', 'warning');
+                return;
+            }
+            const modal = document.getElementById('rekap-print-preview-modal');
+            const body = document.getElementById('rekap-print-preview-body');
+            if (!modal || !body) return;
+            body.innerHTML = buildRekapPrintHtml(list);
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.closeRekapPrintPreview = function() {
+            const modal = document.getElementById('rekap-print-preview-modal');
+            if (modal) modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        };
+
+        window.printRekapPreview = function() {
+            const list = getFilteredAndSortedRekapList();
+            const content = buildRekapPrintHtml(list);
+            const win = window.open('', '_blank', 'width=1100,height=750');
+            if (!win) {
+                showToast('Popup diblokir browser. Izinkan popup untuk mencetak rekap.', 'warning');
+                return;
+            }
+            win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Rekap Invoice - PT Marindo Jaya Maros</title>
+                <style>
+                    @page { size: 330mm 215mm; margin: 12mm; }
+                    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 0; padding: 12px; }
+                    td, th { border: 1px solid #cbd5e1; padding: 6px 8px; }
+                    tr:nth-child(even) td { background: #f8fafc; }
+                    @media print { body { padding: 0; } }
+                </style></head><body>${content}
+    <!-- Modal Pratinjau Cetak Rekap Invoice -->
+    <div id="rekap-print-preview-modal" class="no-print hidden fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-xs flex flex-col">
+        <div class="h-14 px-4 sm:px-6 bg-[#06182c] text-white border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-sky-300 shrink-0"></i>
+                <span class="font-display font-bold text-sm truncate">Pratinjau Cetak Rekap Invoice</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="printRekapPreview()" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Cetak / Simpan PDF</span>
+                </button>
+                <button type="button" onclick="closeRekapPrintPreview()" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" title="Tutup Pratinjau" aria-label="Tutup Pratinjau">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+        <div class="flex-1 overflow-auto p-3 sm:p-6">
+            <div id="rekap-print-preview-body" class="max-w-[1120px] mx-auto bg-white rounded-xl shadow-2xl p-5 sm:p-8 text-slate-900 overflow-x-auto"></div>
+        </div>
+    </div>
+</body></html>`);
+            win.document.close();
+            win.focus();
+            setTimeout(() => { win.print(); }, 250);
+        };
+
         function renderRekapTable() {
             const tbody = document.getElementById('rekap-table-body');
             const emptyState = document.getElementById('rekap-empty-state');
             if (!tbody) return;
 
-            const search = (document.getElementById('rekap-search')?.value || '').toLowerCase().trim();
-            const currencyFilter = document.getElementById('rekap-filter-currency')?.value || 'ALL';
-            const statusFilter = document.getElementById('rekap-filter-status')?.value || 'ALL';
             const startFilter = document.getElementById('rekap-filter-start')?.value || '';
             const endFilter = document.getElementById('rekap-filter-end')?.value || '';
-
             const resetPeriodBtn = document.getElementById('btn-reset-rekap-period');
             const periodPill = document.getElementById('rekap-period-summary-pill');
             const hasPeriodFilter = Boolean(startFilter || endFilter);
@@ -8548,25 +9242,9 @@ window.addEventListener('load', () => {
             }
 
             const allList = getRekapList();
-            const filtered = allList.filter(inv => {
-                const curr = inv.currency === 'USD' ? 'USD' : 'IDR';
-                if (currencyFilter !== 'ALL' && curr !== currencyFilter) return false;
-                if (statusFilter === 'OVERDUE') {
-                    if (!isInvoiceOverdue(inv)) return false;
-                } else if (statusFilter !== 'ALL' && inv.status !== statusFilter) {
-                    return false;
-                }
-                if (startFilter && inv.invDate && inv.invDate < startFilter) return false;
-                if (endFilter && inv.invDate && inv.invDate > endFilter) return false;
-
-                if (search) {
-                    const matchInv = (inv.invNumber || '').toLowerCase().includes(search);
-                    const matchCust = (inv.custName || '').toLowerCase().includes(search);
-                    const matchProd = (inv.items || []).some(p => (p.name || '').toLowerCase().includes(search));
-                    if (!matchInv && !matchCust && !matchProd) return false;
-                }
-                return true;
-            });
+            const currencyFilter = document.getElementById('rekap-filter-currency')?.value || 'ALL';
+            const statusFilter = document.getElementById('rekap-filter-status')?.value || 'ALL';
+            const filtered = getFilteredAndSortedRekapList();
 
             // Hitung ringkasan statistik berdasarkan daftar terfilter
             let countIdr = 0, countUsd = 0;
@@ -8644,6 +9322,9 @@ window.addEventListener('load', () => {
                         <div class="font-semibold text-slate-800">${escapeHtml(formatIndonesianLongDate(inv.invDate) || '-')}</div>
                         ${inv.includeDueDate && inv.invDueDate ? `<div class="text-[11px] ${overdue ? 'text-rose-600 font-bold' : 'text-slate-400'}">${isEn ? 'Due' : 'Tempo'}: ${escapeHtml(formatIndonesianLongDate(inv.invDueDate))}</div>` : ''}
                     </td>
+                    <td class="py-3.5 px-4 align-top text-center whitespace-nowrap">
+                        ${getRekapCategoryButtonHtml(inv.invNumber, inv.category, isEn)}
+                    </td>
                     <td class="py-3.5 px-4 align-top">
                         <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(inv.custName || '-')}</div>
                         <div class="text-[11px] text-slate-400 truncate max-w-[200px]">${escapeHtml(inv.shipDestination || '')}</div>
@@ -8663,6 +9344,9 @@ window.addEventListener('load', () => {
                     </td>
                     <td class="py-3.5 px-4 align-top text-center whitespace-nowrap">
                         <div class="inline-flex items-center justify-center gap-1">
+                            <button type="button" onclick="previewInvoiceFromRekap('${escapeHtml(inv.invNumber)}')" class="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 transition cursor-pointer" title="${isEn ? 'View Document Preview' : 'Lihat Pratinjau Dokumen'}">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
                             <button type="button" onclick="loadInvoiceFromRekap('${escapeHtml(inv.invNumber)}')" class="p-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white transition cursor-pointer" title="${isEn ? 'Open & Edit in Invoice' : 'Buka & Edit di Invoice'}">
                                 <i data-lucide="pencil" class="w-4 h-4"></i>
                             </button>
@@ -8714,7 +9398,7 @@ window.addEventListener('load', () => {
         }
 
         function exportRekapToCSV() {
-            const list = getRekapList();
+            const list = getFilteredAndSortedRekapList();
             if (list.length === 0) {
                 showToast('Belum ada data rekap invoice untuk diekspor.', 'warning');
                 return;
@@ -8722,8 +9406,8 @@ window.addEventListener('load', () => {
 
             const isEnCsv = invoiceLang === 'en';
             const headers = isEnCsv
-                ? ['Invoice No.', 'Date', 'Due Date', 'Customer / Buyer', 'Destination', 'Currency', 'Subtotal', 'Discount', 'Freight', 'VAT', 'DP', 'Total Amount', 'Status']
-                : ['No. Invoice', 'Tanggal', 'Jatuh Tempo', 'Customer / Buyer', 'Tujuan', 'Mata Uang', 'Subtotal', 'Diskon', 'Freight', 'PPN', 'DP', 'Total Tagihan', 'Status'];
+                ? ['Invoice No.', 'Category', 'Date', 'Due Date', 'Customer / Buyer', 'Destination', 'Currency', 'Subtotal', 'Discount', 'Freight', 'VAT', 'DP', 'Total Amount', 'Status']
+                : ['No. Invoice', 'Kategori', 'Tanggal', 'Jatuh Tempo', 'Customer / Buyer', 'Tujuan', 'Mata Uang', 'Subtotal', 'Diskon', 'Freight', 'PPN', 'DP', 'Total Tagihan', 'Status'];
             const csvStatus = s => {
                 if (!isEnCsv) return s || '';
                 if (s === 'Lunas') return 'Paid';
@@ -8733,6 +9417,7 @@ window.addEventListener('load', () => {
             };
             const rows = list.map(inv => [
                 `"${(inv.invNumber || '').replace(/"/g, '""')}"`,
+                `"${getRekapCategoryLabel(inv.category).replace(/"/g, '""')}"`,
                 `"${inv.invDate || ''}"`,
                 `"${inv.invDueDate || ''}"`,
                 `"${(inv.custName || '').replace(/"/g, '""')}"`,
@@ -8845,11 +9530,14 @@ window.addEventListener('load', () => {
             }
             const isHidden = sb.classList.contains('lg:hidden');
             const shouldShow = typeof forceShow === 'boolean' ? forceShow : isHidden;
+            const hdrBtn = document.getElementById('btnToggleSidebar');
             if (shouldShow) {
                 sb.classList.remove('lg:hidden');
+                if (hdrBtn) hdrBtn.classList.add('lg:hidden');
                 try { localStorage.setItem('mjm_sidebar_hidden_v1', '0'); } catch (e) {}
             } else {
                 sb.classList.add('lg:hidden');
+                if (hdrBtn) hdrBtn.classList.remove('lg:hidden');
                 try { localStorage.setItem('mjm_sidebar_hidden_v1', '1'); } catch (e) {}
             }
         };
@@ -8858,6 +9546,7 @@ window.addEventListener('load', () => {
             try {
                 if (window.innerWidth >= 1024 && localStorage.getItem('mjm_sidebar_hidden_v1') === '1') {
                     document.getElementById('appSidebar')?.classList.add('lg:hidden');
+                    document.getElementById('btnToggleSidebar')?.classList.remove('lg:hidden');
                 }
             } catch (e) {}
         })();
@@ -9138,14 +9827,16 @@ window.addEventListener('load', () => {
                 editor: document.getElementById('view-editor'),
                 buyers: document.getElementById('view-buyers'),
                 products: document.getElementById('view-products'),
-                rekap: document.getElementById('view-rekap')
+                rekap: document.getElementById('view-rekap'),
+                settings: document.getElementById('view-settings')
             };
             const buttons = {
                 dashboard: document.getElementById('tab-btn-dashboard'),
                 editor: document.getElementById('tab-btn-editor'),
                 buyers: document.getElementById('tab-btn-buyers'),
                 products: document.getElementById('tab-btn-products'),
-                rekap: document.getElementById('tab-btn-rekap')
+                rekap: document.getElementById('tab-btn-rekap'),
+                settings: document.getElementById('tab-btn-settings')
             };
 
             Object.entries(views).forEach(([key, el]) => {
@@ -9183,6 +9874,7 @@ window.addEventListener('load', () => {
             if (tabName === 'buyers') renderBuyersTable();
             if (tabName === 'products') renderProductsTable();
             if (tabName === 'rekap') renderRekapTable();
+            if (tabName === 'settings' && typeof loadCompanySettingsToPage === 'function') loadCompanySettingsToPage(false);
             if (window.lucide) window.lucide.createIcons();
         }
 
@@ -9209,6 +9901,9 @@ window.addEventListener('load', () => {
                     document.getElementById('ship-method').value = '';
                     document.getElementById('ship-notes').value = '';
                     document.getElementById('input-discount').value = '0';
+                    if (document.getElementById('input-adjustment')) document.getElementById('input-adjustment').value = '0';
+                    if (document.getElementById('input-adjustment-note')) document.getElementById('input-adjustment-note').value = 'Pengurangan karena kesalahan';
+                    if (document.getElementById('toggle-adjustment')) document.getElementById('toggle-adjustment').checked = false;
                     document.getElementById('input-freight').value = '0';
                     document.getElementById('input-dp').value = '0';
 
@@ -9326,9 +10021,11 @@ window.addEventListener('load', () => {
                 includeShipping: document.getElementById('toggle-shipping') ? Boolean(document.getElementById('toggle-shipping').checked) : true,
                     includeMcNet: Boolean(document.getElementById('toggle-mcnet')?.checked),
                     includeNetWeight: Boolean(document.getElementById('toggle-netweight')?.checked),
+                category: document.getElementById('inv-category-select')?.value || 'Penjualan',
                 includeQty: document.getElementById('toggle-qty') ? Boolean(document.getElementById('toggle-qty').checked) : true,
                 includeUnit: document.getElementById('toggle-unit') ? Boolean(document.getElementById('toggle-unit').checked) : true,
                     includeDiscount: Boolean(document.getElementById('toggle-discount')?.checked),
+                includeAdjustment: Boolean(document.getElementById('toggle-adjustment')?.checked),
                     includeFreight: Boolean(document.getElementById('toggle-freight')?.checked),
                     includePpn: Boolean(document.getElementById('toggle-ppn')?.checked),
                     includeDp: Boolean(document.getElementById('toggle-dp')?.checked),
@@ -9349,6 +10046,8 @@ window.addEventListener('load', () => {
                     lampiranNotes: document.getElementById('lampiran-notes')?.value || '',
                     subtotal: totals.subtotal,
                     discount: totals.discountAmount,
+                adjustment: totals.adjustmentAmount,
+                adjustmentNote: totals.adjustmentNote,
                     freightCost: totals.freightCost,
                     ppnAmount: totals.ppnAmount,
                     dpAmount: totals.dpAmount,
@@ -9899,6 +10598,11 @@ window.addEventListener('load', () => {
             const modal = document.getElementById('print-preview-modal');
             if (modal) modal.classList.add('hidden');
             document.body.style.overflow = '';
+            if (window.__MJM_PREVIEW_RETURN_TAB__) {
+                const returnTab = window.__MJM_PREVIEW_RETURN_TAB__;
+                window.__MJM_PREVIEW_RETURN_TAB__ = null;
+                if (typeof switchTab === 'function') switchTab(returnTab);
+            }
         }
 
         function printFromPreview() {
@@ -10381,8 +11085,8 @@ window.addEventListener('load', () => {
                 document.querySelectorAll('.inv-lang-btn').forEach(btn => {
                     const active = btn.getAttribute('data-inv-lang') === resolved;
                     btn.className = active
-                        ? 'inv-lang-btn px-2 h-7 rounded-md bg-sky-700 text-white shadow-2xs transition cursor-pointer'
-                        : 'inv-lang-btn px-2 h-7 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                        ? 'inv-lang-btn px-2.5 h-6 rounded-full bg-sky-700 text-white shadow-2xs transition cursor-pointer leading-none'
+                        : 'inv-lang-btn px-2.5 h-6 rounded-full text-slate-600 hover:text-slate-900 transition cursor-pointer leading-none';
                 });
             };
             window.setInvoiceLanguage = function(lang) {
@@ -10394,6 +11098,213 @@ window.addEventListener('load', () => {
                 window.showToast?.(resolved === 'en' ? 'Language switched to English (EN)' : 'Bahasa diubah ke Indonesia (ID)', 'info');
             };
         })();
+
+    
+        // =====================================================================
+        // PENGATURAN PERUSAHAAN & PENCARIAN CEPAT SIDEBAR
+        // =====================================================================
+        const MJM_EXTRA_SETTINGS_KEY = 'mjm_company_extra_settings_v1';
+
+        function getMergedCompanySettings() {
+            let base = {};
+            try {
+                if (window.CloudBridge && window.CloudBridge.isReady() && typeof window.CloudBridge.getBankSettings === 'function') {
+                    base = Object.assign({}, window.CloudBridge.getBankSettings() || {});
+                }
+            } catch (e) {}
+            let extra = {};
+            try {
+                extra = JSON.parse(localStorage.getItem(MJM_EXTRA_SETTINGS_KEY) || '{}') || {};
+            } catch (e) {}
+            return Object.assign({}, extra, base);
+        }
+
+        function loadCompanySettingsToPage(showFeedback) {
+            const s = getMergedCompanySettings();
+            const valOr = (key, fallbackElId) => {
+                if (s[key] !== undefined && s[key] !== null && String(s[key]).trim() !== '') return String(s[key]);
+                const fb = fallbackElId ? document.getElementById(fallbackElId) : null;
+                return fb ? fb.value : '';
+            };
+            const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+
+            setV('set-comp-address', valOr('compAddress', 'comp-address'));
+            setV('set-comp-phone', valOr('compPhone', 'comp-phone'));
+            setV('set-comp-email', valOr('compEmail', 'comp-email'));
+            setV('set-comp-website', valOr('compWebsite', 'comp-website') || 'marindojayamaros.com');
+            setV('set-sign-name', valOr('signName', 'sign-name'));
+            setV('set-sign-title', valOr('signTitle', 'sign-title'));
+            setV('set-bank-name', valOr('bankName', 'bank-name'));
+            setV('set-bank-swift', valOr('bankSwift', 'bank-swift'));
+            setV('set-bank-account', valOr('bankAccount', 'bank-account'));
+            setV('set-bank-holder', valOr('bankHolder', 'bank-holder'));
+
+            setV('set-bank-usd-name', s.bankUsdName || '');
+            setV('set-bank-usd-swift', s.bankUsdSwift || '');
+            setV('set-bank-usd-account', s.bankUsdAccount || '');
+            setV('set-bank-usd-holder', s.bankUsdHolder || '');
+            setV('set-inv-prefix', s.invNumberPrefix || 'INV.{NO}-{DDMMYY}');
+
+            const taxChk = document.getElementById('set-tax-enabled');
+            if (taxChk) taxChk.checked = Boolean(s.defaultTaxEnabled);
+            setV('set-tax-rate', (s.defaultTaxRate !== undefined && s.defaultTaxRate !== '') ? String(s.defaultTaxRate) : '11');
+
+            if (showFeedback && typeof showToast === 'function') {
+                showToast('Pengaturan perusahaan dimuat ulang.', 'info');
+            }
+        }
+
+        async function saveCompanySettingsFromPage() {
+            const g = (id) => (document.getElementById(id)?.value || '').trim();
+            const settings = {
+                bankName: g('set-bank-name'),
+                bankSwift: g('set-bank-swift'),
+                bankAccount: g('set-bank-account'),
+                bankHolder: g('set-bank-holder'),
+                signName: g('set-sign-name'),
+                signTitle: g('set-sign-title'),
+                compAddress: g('set-comp-address'),
+                compPhone: g('set-comp-phone'),
+                compEmail: g('set-comp-email'),
+                compWebsite: g('set-comp-website') || 'marindojayamaros.com',
+                bankUsdName: g('set-bank-usd-name'),
+                bankUsdSwift: g('set-bank-usd-swift'),
+                bankUsdAccount: g('set-bank-usd-account'),
+                bankUsdHolder: g('set-bank-usd-holder'),
+                invNumberPrefix: g('set-inv-prefix') || 'INV.{NO}-{DDMMYY}',
+                defaultTaxEnabled: Boolean(document.getElementById('set-tax-enabled')?.checked),
+                defaultTaxRate: parseFloat(g('set-tax-rate')) || 11
+            };
+
+            try {
+                localStorage.setItem(MJM_EXTRA_SETTINGS_KEY, JSON.stringify(settings));
+            } catch (e) {}
+
+            if (typeof applyBankSettingsObject === 'function') {
+                applyBankSettingsObject(settings);
+            }
+
+            if (window.CloudBridge && window.CloudBridge.isReady() && typeof window.CloudBridge.saveBankSettings === 'function') {
+                try {
+                    await window.CloudBridge.saveBankSettings(settings);
+                    showToast('Pengaturan perusahaan tersimpan ke Cloud & Editor!', 'success');
+                } catch (err) {
+                    showToast('Tersimpan lokal, gagal sinkron Cloud: ' + err.message, 'warning');
+                }
+            } else {
+                showToast('Pengaturan perusahaan tersimpan di perangkat ini.', 'success');
+            }
+        }
+
+        function handleSidebarQuickSearch(rawQuery) {
+            const box = document.getElementById('sidebar-quick-results');
+            if (!box) return;
+            const q = String(rawQuery || '').trim().toLowerCase();
+            if (!q) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+
+            const results = [];
+            // Invoices
+            try {
+                const invs = (typeof getRekapList === 'function') ? getRekapList() : [];
+                invs.filter(inv =>
+                    String(inv.invNumber || '').toLowerCase().includes(q) ||
+                    String(inv.customer || '').toLowerCase().includes(q)
+                ).slice(0, 4).forEach(inv => {
+                    results.push({
+                        type: 'invoice',
+                        badge: 'INV',
+                        badgeClass: 'bg-sky-100 text-sky-700',
+                        title: inv.invNumber || '-',
+                        sub: inv.customer || 'Customer',
+                        val: String(inv.invNumber || '')
+                    });
+                });
+            } catch (e) {}
+
+            // Buyers
+            try {
+                const buyers = (typeof getBuyersList === 'function') ? getBuyersList() : [];
+                buyers.filter(b =>
+                    String(b.name || '').toLowerCase().includes(q) ||
+                    String(b.address || '').toLowerCase().includes(q)
+                ).slice(0, 3).forEach(b => {
+                    results.push({
+                        type: 'buyer',
+                        badge: 'BUYER',
+                        badgeClass: 'bg-emerald-100 text-emerald-700',
+                        title: b.name || '-',
+                        sub: (b.address || '').split('\n')[0] || 'Database Buyer',
+                        val: String(b.name || '')
+                    });
+                });
+            } catch (e) {}
+
+            // Products
+            try {
+                const prods = (typeof getProductsList === 'function') ? getProductsList() : [];
+                prods.filter(p =>
+                    String(p.name || '').toLowerCase().includes(q) ||
+                    String(p.code || '').toLowerCase().includes(q)
+                ).slice(0, 3).forEach(p => {
+                    results.push({
+                        type: 'product',
+                        badge: 'PRODUK',
+                        badgeClass: 'bg-amber-100 text-amber-700',
+                        title: p.name || '-',
+                        sub: p.code || 'Master Produk',
+                        val: String(p.name || '')
+                    });
+                });
+            } catch (e) {}
+
+            if (!results.length) {
+                box.innerHTML = `<div class="px-3 py-2.5 text-center text-slate-400">Tidak ada hasil untuk "${q.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}"</div>`;
+            } else {
+                const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                box.innerHTML = results.map(r => `
+                    <button type="button" onclick="openQuickSearchResult('${r.type}', '${esc(r.val)}')" class="w-full px-2.5 py-2 flex items-center gap-2 hover:bg-slate-50 text-left border-b border-slate-100 last:border-b-0 cursor-pointer">
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${r.badgeClass}">${r.badge}</span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block font-semibold text-slate-800 truncate">${esc(r.title)}</span>
+                            <span class="block text-[10px] text-slate-400 truncate">${esc(r.sub)}</span>
+                        </span>
+                    </button>
+                `).join('');
+            }
+            box.classList.remove('hidden');
+        }
+
+        function openQuickSearchResult(type, val) {
+            const box = document.getElementById('sidebar-quick-results');
+            const input = document.getElementById('sidebar-quick-search');
+            if (box) box.classList.add('hidden');
+            if (input) input.value = '';
+
+            if (type === 'invoice') {
+                switchTab('rekap');
+                const rs = document.getElementById('rekap-search');
+                if (rs) {
+                    rs.value = val;
+                    if (typeof renderRekapTable === 'function') renderRekapTable();
+                }
+            } else if (type === 'buyer') {
+                switchTab('buyers');
+            } else if (type === 'product') {
+                switchTab('products');
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('sidebar-quick-search-wrap');
+            const box = document.getElementById('sidebar-quick-results');
+            if (wrap && box && !wrap.contains(e.target)) {
+                box.classList.add('hidden');
+            }
+        });
 
     </script>
 
