@@ -2308,6 +2308,181 @@
             text-align: left;
             min-height: 1.2em;
         }
+
+        /* Perapihan baris Pengurangan Subtotal (Editor, Pratinjau & Cetak F4) */
+        #row-adjustment .adj-note-field {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            line-height: 1.3 !important;
+        }
+        #row-adjustment .adj-note-field:focus {
+            background: #fff1f2 !important;
+            border-radius: 3px !important;
+            outline: 1px dashed #fda4af !important;
+        }
+        #row-adjustment .adj-amount-wrap {
+            border-bottom: 1px dashed #fda4af;
+            padding-bottom: 1px;
+        }
+        #row-adjustment .adj-amount-input {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            min-width: 0 !important;
+            width: auto !important;
+            flex: 1 1 auto !important;
+            text-align: right !important;
+        }
+        #row-adjustment .adj-amount-input:focus {
+            background: #fff1f2 !important;
+            border-radius: 3px !important;
+            outline: none !important;
+        }
+        @media print {
+            #row-adjustment .adj-amount-wrap {
+                border-bottom: none !important;
+                padding-bottom: 0 !important;
+            }
+            #row-adjustment .adj-note-field,
+            #row-adjustment .adj-amount-input {
+                border: none !important;
+                background: transparent !important;
+                outline: none !important;
+            }
+        }
+        #pp-scale-host #row-adjustment,
+        #print-preview-modal #row-adjustment,
+        .print-preview-sheet #row-adjustment {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 24px !important;
+        }
+        #pp-scale-host #row-adjustment.hidden,
+        #print-preview-modal #row-adjustment.hidden,
+        .print-preview-sheet #row-adjustment.hidden {
+            display: none !important;
+        }
+        #pp-scale-host #row-adjustment .adj-amount-wrap,
+        #print-preview-modal #row-adjustment .adj-amount-wrap,
+        .print-preview-sheet #row-adjustment .adj-amount-wrap {
+            border-bottom: none !important;
+            padding-bottom: 0 !important;
+            position: relative !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            min-width: 115px !important;
+            flex-shrink: 0 !important;
+        }
+        #pp-scale-host #row-adjustment .adj-note-field,
+        #print-preview-modal #row-adjustment .adj-note-field,
+        .print-preview-sheet #row-adjustment .adj-note-field,
+        #pp-scale-host #row-adjustment span:first-child {
+            border: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            white-space: nowrap !important;
+            font-size: 11px !important;
+            line-height: 1.25 !important;
+        }
+        @media print {
+            #row-adjustment {
+                gap: 24px !important;
+                align-items: center !important;
+            }
+            #row-adjustment .adj-note-field {
+                white-space: nowrap !important;
+                height: auto !important;
+            }
+        }
+
+        /* Perataan vertikal mutlak kolom Rp di seluruh baris #box-summary-totals */
+        #box-summary-totals > div:not(#row-adjustment) > div:last-child,
+        #box-summary-totals .adj-amount-wrap {
+            width: 128px !important;
+            min-width: 128px !important;
+            max-width: 128px !important;
+            flex: 0 0 128px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 6px !important;
+            box-sizing: border-box !important;
+        }
+        #box-summary-totals .currency-prefix,
+        #box-summary-totals #balance-prefix {
+            width: 22px !important;
+            min-width: 22px !important;
+            text-align: left !important;
+            flex-shrink: 0 !important;
+        }
+        #box-summary-totals > div:not(#row-adjustment) > div:last-child > span:last-child,
+        #box-summary-totals > div:not(#row-adjustment) > div:last-child > input,
+        #box-summary-totals .adj-amount-wrap > input,
+        #box-summary-totals .adj-amount-wrap > .form-print-mirror {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            text-align: right !important;
+        }
+        /* Kunci urutan flex pada #row-adjustment agar TIDAK terbalik saat mirror cetak/pratinjau aktif */
+        #row-adjustment > .adj-note-field,
+        #row-adjustment > .form-print-mirror {
+            order: 1 !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            width: auto !important;
+            text-align: left !important;
+            white-space: nowrap !important;
+            color: #be123c !important;
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        #row-adjustment > .adj-note-wrap,
+        #row-adjustment > .adj-note-wrap > .form-print-mirror {
+            order: 1 !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            text-align: left !important;
+            white-space: nowrap !important;
+            color: #be123c !important;
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            background: transparent !important;
+        }
+        #row-adjustment > .adj-amount-wrap {
+            order: 2 !important;
+            position: relative !important;
+        }
+        /* Total Tagihan box compensated for its own horizontal padding so Rp is 0px offset */
+        #box-summary-totals > div.bg-white {
+            margin-left: -6px !important;
+            margin-right: -6px !important;
+            padding-left: 6px !important;
+            padding-right: 6px !important;
+        }
+        /* Minus sign stays just left of the Rp column without shifting Rp */
+        #row-adjustment .adj-minus {
+            position: absolute !important;
+            left: -10px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+        }
     </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -3467,14 +3642,14 @@
                                 </div>
                             </div>
 
-                            <div id="row-adjustment" class="hidden justify-between items-start text-rose-700 gap-3">
-                                <div class="min-w-0 flex-1">
-                                    <textarea id="input-adjustment-note" rows="1" placeholder="Catatan pengurangan..." oninput="autoResizeAdjustmentNote(this); saveDraftState();" class="doc-input w-full min-w-[120px] p-0 text-[11px] leading-snug font-medium text-rose-700 bg-transparent border-b border-dashed border-rose-200 focus:border-rose-400 focus:bg-white rounded-none placeholder-rose-300 resize-none overflow-hidden break-words">Pengurangan karena kesalahan</textarea>
+                            <div id="row-adjustment" class="hidden justify-between items-center text-rose-700 gap-6">
+                                <div class="adj-note-wrap flex-1 min-w-0 text-left">
+                                    <textarea id="input-adjustment-note" rows="1" placeholder="Catatan pengurangan..." oninput="autoResizeAdjustmentNote(this); saveDraftState();" class="adj-note-field w-full p-0 m-0 text-[11px] leading-tight font-medium text-rose-700 bg-transparent border-0 outline-none resize-none overflow-hidden whitespace-nowrap">Pengurangan karena kesalahan</textarea>
                                 </div>
-                                <div class="inline-flex items-center justify-between gap-1 min-w-[115px] border-b border-dashed border-rose-300 shrink-0">
-                                    <span class="text-[11px] font-bold text-rose-700">-</span>
-                                    <span class="currency-prefix w-4 text-left font-semibold text-rose-700">Rp</span>
-                                    <input type="text" id="input-adjustment" value="0" inputmode="decimal" oninput="handleNumberInput(this); saveDraftState();" onblur="formatNumberBlur(this); saveDraftState();" style="width: 6ch;" class="doc-input flex-1 min-w-[4ch] max-w-[18ch] p-0 text-right font-semibold text-rose-700 rounded-none focus:bg-white">
+                                <div class="adj-amount-wrap relative inline-flex items-center justify-between gap-2 min-w-[115px] shrink-0 whitespace-nowrap font-semibold text-rose-700">
+                                    <span class="adj-minus absolute -left-2.5 text-[11px] font-bold text-rose-700 leading-none select-none">&minus;</span>
+                                    <span class="currency-prefix w-4 text-left shrink-0">Rp</span>
+                                    <input type="text" id="input-adjustment" value="0" inputmode="decimal" oninput="handleNumberInput(this); saveDraftState();" onblur="formatNumberBlur(this); saveDraftState();" class="adj-amount-input p-0 m-0 text-right font-semibold text-rose-700 bg-transparent border-0 outline-none">
                                 </div>
                             </div>
 
@@ -3502,7 +3677,7 @@
                                 </div>
                             </div>
 
-                            <div class="border-t border-slate-300 pt-2 flex justify-between items-center gap-4 bg-white px-2 py-1.5 rounded-lg border border-slate-200/80">
+                            <div class="border-t border-slate-300 pt-2 flex justify-between items-center gap-4 bg-white -mx-1 px-1.5 py-1.5 rounded-lg border border-slate-200/80">
                                 <span data-inv-i18n="doc_grand_total" class="font-display font-bold text-xs text-navy-950 uppercase whitespace-nowrap">Total Tagihan</span>
                                 <div class="inline-flex items-center justify-between gap-2 min-w-[115px] font-display font-extrabold text-sm sm:text-base text-navy-900 whitespace-nowrap">
                                     <span class="currency-prefix w-4 text-left text-xs sm:text-sm">Rp</span>
@@ -7880,12 +8055,9 @@ window.addEventListener('load', () => {
         
         function autoResizeAdjustmentNote(el) {
             if (!el) return;
-            const textLen = (el.value || el.placeholder || '').length;
-            const chWidth = Math.min(34, Math.max(14, textLen + 1));
-            el.style.width = chWidth + 'ch';
-            el.style.maxWidth = '100%';
+            el.style.width = '100%';
             el.style.height = 'auto';
-            el.style.height = el.scrollHeight + 'px';
+            el.style.height = Math.max(16, el.scrollHeight) + 'px';
         }
 
         function recalculateAll() {
